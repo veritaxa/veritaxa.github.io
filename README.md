@@ -1,47 +1,31 @@
-# VERITAXA — Micro-SaaS Self-Service de Perícia Bancária & Auditoria de Juros (BR + EN)
+# VERITAXA PRO — Suíte Jurídico-Pericial Bancária, Impugnação de Cálculos (IA) & Grafos Forenses
 
-Ferramenta tecnológica **100% automatizada (zero interação humana)** e **custo zero de hospedagem (R$ 0/mês)** para auditoria matemática de contratos bancários com a **Taxa Média Oficial do Banco Central do Brasil (API SGS ao vivo)**.
+Plataforma oficial ao vivo em **[https://veritaxa.pages.dev/](https://veritaxa.pages.dev/)** — 100% bilíngue (`PT-BR` / `EN`), matemática financeira determinística (zero alucinação), séries públicas oficiais do **Banco Central do Brasil (API SGS)**, visualização em **Grafos Forenses Interativos** e liberação self-service instantânea via Pix/Cartão.
 
-## O Que o Sistema Faz (Paridade Python + Web Client-Side)
-1. **Auditoria de Contratos Bancários & Taxa Efetiva Real (TIR):**
-   - Consulta automaticamente em tempo real as **15 séries oficiais SGS do Banco Central** (`25468` Consignado INSS, `25467` Público, `25466` Privado, `25464` Pessoal, `25471` Veículos CDC, `25441`/`25442`/`25444` Capital de Giro PJ, `25498`/`25497` Imobiliário SFH/SFI, `25463` Cheque Especial, `25477`/`25478`/`25479` Cartão) com fallback automático para snapshot auditado de 10 anos;
-   - Apura a **TIR real sobre o valor líquido liberado** (expondo juros ocultos de seguros prestamista e tarifas embutidas);
-   - Recalcula parcela a parcela em **3 metodologias**: **Tabela Price (BACEN)**, **Sistema SAC (BACEN)** e **Método de Gauss / MAJS (Juros Simples)**;
-   - Calcula economia total, restituição simples e em dobro (art. 42 CDC) + gráfico SVG comparativo.
-2. **Simulador Pericial RMC / RCC:** converte cartão de crédito consignado (desconto contínuo) em empréstimo consignado tradicional à Série `25468`.
-3. **Auditoria Forense — Lei de Benford (1º Dígito):** teste de Nigrini (MAD e Qui-Quadrado) para triagem de extratos e faturas.
-4. **Exportação Instantânea Self-Service:**
-   - **Planilha Excel com fórmulas abertas** (3 abas: Resumo Pericial, Evolução Price BACEN e Evolução Gauss/MAJS);
-   - **Memória de Cálculo Técnica em PDF** (impressão limpa via `@media print`);
-   - Motor Python (`engine/excel_report.py`) gera `.xlsx` nativo via `openpyxl` com fórmulas abertas para laudos em lote, pesquisa **ANPEC-FEBRABAN (R$ 15 mil)** e dossiê **FAPDF 2027 (R$ 53k–200k)**.
+## Módulos Principais da Suíte (6 Ferramentas + Guia Educacional + Biblioteca BACEN)
+1. **[Impugnação Automática de Cálculos (IA Híbrida)](https://veritaxa.pages.dev/impugnacao-de-calculos/):** confronta Sentença × Laudo/Planilha Contrária (PDF local — LGPD), apura o **Excesso de Execução (art. 525, § 4º do CPC)** rubrica por rubrica e redige os tópicos da impugnação com rigor matemático + Excel aberto + Grafo de Divergências.
+2. **[Revisão Bancária & Superendividamento em Lote para Escritórios](https://veritaxa.pages.dev/revisao-em-lote/):** auditoria simultânea de múltiplos PDFs de CCBs ou CSV contra as séries oficiais do BACEN, com Petição Inicial integrada ao lote, Grafo da Carteira e envio em 1 clique para o Plano de 60 meses.
+3. **[Auditoria de Contratos Bancários & Séries Oficiais BACEN](https://veritaxa.pages.dev/consignado/):** TIR efetiva real sobre o líquido liberado, efeito cascata de Seguro Prestamista e tarifas (STJ Temas 972, 958 e 618), comparativo **Price × SAC × Gauss (MAJS)**, Excel de fórmulas abertas e Minuta + 8 Quesitos.
+   - Páginas dedicadas: [Consignado INSS/Público/Privado](https://veritaxa.pages.dev/consignado/) • [Conversão RMC/RCC](https://veritaxa.pages.dev/rmc-rcc/) • [Financiamento de Veículos CDC](https://veritaxa.pages.dev/veiculos-cdc/) • [Capital de Giro PJ](https://veritaxa.pages.dev/capital-de-giro/) • [Imobiliário SFH/SFI](https://veritaxa.pages.dev/imobiliario/) • [Superendividamento 60m](https://veritaxa.pages.dev/superendividamento/).
+4. **[Como Funciona (Guia Visual Educacional em Grafo)](https://veritaxa.pages.dev/como-funciona/):** explicação didática e interativa (PT-BR e [English](https://veritaxa.pages.dev/en/how-it-works/)) do ecossistema VERITAXA sem poluição visual.
+5. **[Guias Técnicos & Tabelas Históricas Oficiais do BACEN (2017–2026)](https://veritaxa.pages.dev/guias/):**
+   - [Tabela Taxa Média BACEN — Consignado INSS (25468), Público (25467) e Privado (25466)](https://veritaxa.pages.dev/guias/tabela-taxa-media-bacen-consignado-inss-25468/)
+   - [Guia de Impugnação de Excesso de Execução (Art. 525, § 4º CPC)](https://veritaxa.pages.dev/guias/impugnacao-excesso-execucao-art-525-cpc/)
+   - [Efeito Cascata do Seguro Prestamista (Tema 972 STJ) e Tarifas](https://veritaxa.pages.dev/guias/efeito-cascata-seguro-prestamista-tema-972-stj/)
+   - [Revisão de RMC e RCC: Conversão em Consignado Tradicional](https://veritaxa.pages.dev/guias/revisao-rmc-rcc-cartao-consignado-calculo/)
+   - [Plano de Superendividamento em 60 Meses (Art. 104-A CDC — Lei 14.181/2021)](https://veritaxa.pages.dev/guias/plano-superendividamento-60-meses-art-104a-cdc/)
+   - [Tabela Taxa Média BACEN — Veículos CDC (25471), Capital de Giro PJ (25442) e SFH (25498)](https://veritaxa.pages.dev/guias/tabela-taxa-media-bacen-veiculos-cdc-25471-capital-giro/)
 
-## Arquitetura de SEO Orgânico Custo Zero (7 Páginas Dedicadas + Sitemap + JSON-LD)
-- `/` — Hub Principal (Perícia Bancária & Taxa Média BACEN)
-- `/consignado/` — Calculadora de Juros Abusivos em Empréstimo Consignado
-- `/rmc-rcc/` — Simulador de Revisão RMC e RCC
-- `/veiculos-cdc/` — Calculadora Revisional de Financiamento de Veículos (CDC)
-- `/capital-de-giro/` — Auditoria de Capital de Giro Empresarial (PJ)
-- `/imobiliario/` — Perícia de Financiamento Imobiliário SFH / SFI
-- `/en/` — Versão Global em Inglês (*VERITAXA Forensic Loan & APR Auditor*)
-
-## Como Publicar a Custo R$ 0 e Ligar a Monetização Self-Service (Pix / Cartão)
-1. **Hospedagem Gratuita (R$ 0/mês):**
-   - Suba este repositório no GitHub e ative **Settings → Pages → Source: GitHub Actions** (o workflow `.github/workflows/deploy_pages.yml` publica o site e atualiza automaticamente o snapshot do BACEN todo dia 5 de cada mês!).
-   - *Alternativa ainda mais rápida:* conecte o repositório no **Cloudflare Pages** (diretório de build: `web`, custo R$ 0/mês, HTTPS e CDN global).
-2. **Indexação Orgânica no Google (R$ 0):**
-   - Cadastre a URL publicada no **Google Search Console** e envie `sitemap.xml`.
-3. **Ativar Cobrança Automática Pix / Cartão (Zero Contato Humano):**
-   - Crie 1 produto digital na **Kiwify / Asaas / Mercado Pago / Stripe** (ex.: *Acesso Pro VERITAXA — R$ 49 avulso ou R$ 147/mês*) configurando a URL de redirecionamento pós-pagamento para `https://SEU-SITE/?pro=VERITAXA2027`.
-   - Em `web/assets/app.js`, altere `VERITAXA_PAYWALL.enabled = true` e preencha `checkoutUrl` com o link do seu checkout.
+## Arquitetura & Qualidade
+- **Frontend Estático Global (Cloudflare Pages):** 19 páginas HTML indexáveis, JSON-LD (`SoftwareApplication`, `Article`, `BreadcrumbList`, `FAQPage`), `og:image`, `sitemap.xml` e processamento de PDFs 100% client-side (LGPD).
+- **Backend Serverless (Cloudflare Workers + KV):** checkout automático via Mercado Pago (Pix/Cartão), validação de licenças `VTX-...` assinadas em HMAC-SHA256 e redação jurídica híbrida com IA.
+- **Dúvidas & Suporte:** `peritojudicialfinanceiro@gmail.com` • WhatsApp `(61) 98355-5185`.
 
 ## Comandos Locais
 ```powershell
-# Reconstruir snapshot oficial do BACEN (10 anos reais) e gerar todas as 7 páginas SEO
+# Reconstruir todas as 19 páginas SEO e tabelas oficiais do BACEN
 .\.venv\Scripts\python.exe -m engine.build_site
 
-# Rodar todos os testes automatizados (matemática, Excel com fórmulas e SEO)
+# Rodar todos os testes automatizados (matemática, Excel com fórmulas, SEO, bilíngue e guias)
 .\.venv\Scripts\python.exe -m pytest -v
-
-# Abrir pré-visualização local no navegador
-.\.venv\Scripts\python.exe serve_veritaxa.py
 ```

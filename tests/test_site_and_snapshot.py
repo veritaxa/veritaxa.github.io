@@ -1,4 +1,4 @@
-"""Validação do site estático SEO v3.0 (10 páginas BR + EN), sitemap, robots, módulos v3.0 e snapshot BACEN."""
+"""Validação do site estático SEO v3.3 (19 páginas: 10 suíte + 2 educacionais + 7 guias/tabelas BACEN), suporte, og:image, sitemap e snapshot BACEN."""
 from __future__ import annotations
 
 import json
@@ -6,6 +6,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
+
+EXPECTED_GUIDES = [
+    "tabela-taxa-media-bacen-consignado-inss-25468",
+    "impugnacao-excesso-execucao-art-525-cpc",
+    "efeito-cascata-seguro-prestamista-tema-972-stj",
+    "revisao-rmc-rcc-cartao-consignado-calculo",
+    "plano-superendividamento-60-meses-art-104a-cdc",
+    "tabela-taxa-media-bacen-veiculos-cdc-25471-capital-giro",
+]
 
 
 def test_bacen_snapshot_integrity() -> None:
@@ -17,6 +26,12 @@ def test_bacen_snapshot_integrity() -> None:
     for key in ("consignado_inss", "veiculos_pf", "capital_giro_acima_365", "imobiliario_sfh", "cartao_rotativo_pf"):
         assert key in series
         assert len(series[key]["values"]) >= 60
+
+
+def test_social_og_image_exists() -> None:
+    og_img = WEB / "assets" / "og-veritaxa.png"
+    assert og_img.exists(), "Missing og-veritaxa.png social cover"
+    assert og_img.stat().st_size > 20000
 
 
 def test_seo_pages_and_structured_data() -> None:
@@ -38,17 +53,26 @@ def test_seo_pages_and_structured_data() -> None:
         assert '"@type": "SoftwareApplication"' in html
         assert '"@type": "FAQPage"' in html
         assert 'rel="canonical"' in html
+        assert 'property="og:image"' in html
+        assert "og-veritaxa.png" in html
+        assert 'name="twitter:card"' in html
+        assert "peritojudicialfinanceiro@gmail.com" in html
+        assert "https://wa.me/5561983555185" in html
         assert "Lote B2B" not in html
         if page.parent.name == "en":
             assert "how-it-works/" in html
             assert "Law Firm Batch" in html
             assert "1. Calculation Challenge (AI)" in html
             assert "Official Data Source:" in html
+            assert "Support & Inquiries:" in html
+            assert "+55 (61) 98355-5185" in html
             for forbidden_pt in (
                 "Impugnação de Cálculos",
                 "Sentença × Laudo",
                 "Auditar Excesso de Execução",
                 "Fonte Oficial de Dados:",
+                "Dúvidas e Suporte:",
+                "Guias Técnicos",
                 "Dados do Contrato Bancário",
                 "Orçamento Familiar",
                 "Acesso / Código VTX",
@@ -56,8 +80,11 @@ def test_seo_pages_and_structured_data() -> None:
                 assert forbidden_pt not in html, f"Untranslated PT string found in /en/: {forbidden_pt}"
         else:
             assert "como-funciona/" in html
+            assert "guias/" in html
             assert "Lote para Escritórios" in html
             assert "Como Funciona" in html
+            assert "Dúvidas e Suporte:" in html
+            assert "(61) 98355-5185" in html
         assert "math_engine.js" in html
         assert "bacen_client.js" in html
         assert "ccb_parser.js" in html
@@ -77,6 +104,9 @@ def test_seo_pages_and_structured_data() -> None:
     assert "eduEcosystemGraph" in edu_pt_html
     assert "eduAnatomyExplorer" in edu_pt_html
     assert '"isEducational": true' in edu_pt_html
+    assert "peritojudicialfinanceiro@gmail.com" in edu_pt_html
+    assert "https://wa.me/5561983555185" in edu_pt_html
+    assert "og-veritaxa.png" in edu_pt_html
     assert "impPrincipal" not in edu_pt_html
 
     edu_en = WEB / "en" / "how-it-works" / "index.html"
@@ -87,12 +117,63 @@ def test_seo_pages_and_structured_data() -> None:
     assert "../../como-funciona/" in edu_en_html
     assert '"lang": "en"' in edu_en_html
     assert '"isEducational": true' in edu_en_html
-    for forbidden_pt in ("Razão de Existir", "O que é o VERITAXA", "Fonte Oficial de Dados:", "Acesso / Código VTX", "Como Funciona"):
+    assert "peritojudicialfinanceiro@gmail.com" in edu_en_html
+    assert "https://wa.me/5561983555185" in edu_en_html
+    assert "Support & Inquiries:" in edu_en_html
+    assert "og-veritaxa.png" in edu_en_html
+    for forbidden_pt in (
+        "Razão de Existir",
+        "O que é o VERITAXA",
+        "Fonte Oficial de Dados:",
+        "Dúvidas e Suporte:",
+        "Guias Técnicos",
+        "Acesso / Código VTX",
+        "Como Funciona",
+    ):
         assert forbidden_pt not in edu_en_html, f"Untranslated PT string found in /en/how-it-works/: {forbidden_pt}"
 
+
+def test_seo_guides_hub_and_bacen_tables() -> None:
+    hub = WEB / "guias" / "index.html"
+    assert hub.exists(), "Missing /guias/index.html"
+    hub_html = hub.read_text(encoding="utf-8")
+    assert '"@type": "CollectionPage"' in hub_html
+    assert "peritojudicialfinanceiro@gmail.com" in hub_html
+    assert "https://wa.me/5561983555185" in hub_html
+    assert "og-veritaxa.png" in hub_html
+
+    for slug in EXPECTED_GUIDES:
+        assert f"{slug}/" in hub_html
+        g_file = WEB / "guias" / slug / "index.html"
+        assert g_file.exists(), f"Missing guide page: {g_file}"
+        g_html = g_file.read_text(encoding="utf-8")
+        assert '"@type": "Article"' in g_html
+        assert '"@type": "BreadcrumbList"' in g_html
+        assert '"@type": "FAQPage"' in g_html
+        assert 'property="og:image"' in g_html
+        assert "peritojudicialfinanceiro@gmail.com" in g_html
+        assert "https://wa.me/5561983555185" in g_html
+        assert "btnEduOpenPlans" in g_html
+
+    # Historical official BACEN tables rendered dynamically from snapshot
+    inss_guide = (WEB / "guias" / "tabela-taxa-media-bacen-consignado-inss-25468" / "index.html").read_text(encoding="utf-8")
+    assert "SGS #25468" in inss_guide
+    assert "SGS #25467" in inss_guide
+    assert "SGS #25466" in inss_guide
+    assert "<strong>2025</strong>" in inss_guide or "<strong>2026</strong>" in inss_guide
+
+    veic_guide = (WEB / "guias" / "tabela-taxa-media-bacen-veiculos-cdc-25471-capital-giro" / "index.html").read_text(encoding="utf-8")
+    assert "SGS #25471" in veic_guide
+    assert "SGS #25442" in veic_guide
+    assert "SGS #25498" in veic_guide
+    assert "<strong>2025</strong>" in veic_guide or "<strong>2026</strong>" in veic_guide
+
     sitemap = (WEB / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<url>") == 12
+    assert sitemap.count("<url>") == 19
     assert "https://veritaxa.pages.dev/como-funciona/" in sitemap
     assert "https://veritaxa.pages.dev/en/how-it-works/" in sitemap
+    assert "https://veritaxa.pages.dev/guias/" in sitemap
+    for slug in EXPECTED_GUIDES:
+        assert f"https://veritaxa.pages.dev/guias/{slug}/" in sitemap
     robots = (WEB / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots

@@ -471,6 +471,13 @@
           <button id="vtxBtnVerifyCode" class="btn btn-sm btn-outline" type="button">${isEn ? "Activate Code" : "Ativar Código"}</button>
           <span id="vtxVerifyMsg" class="hint" style="margin:0;font-weight:700;"></span>
         </div>
+
+        <div class="vtx-support-strip">
+          <strong>${isEn ? "Questions?" : "Dúvidas?"}</strong>
+          <a href="mailto:peritojudicialfinanceiro@gmail.com">peritojudicialfinanceiro@gmail.com</a>
+          <span>•</span>
+          <a href="https://wa.me/5561983555185?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA." target="_blank" rel="noopener noreferrer">WhatsApp: ${isEn ? "+55 (61) 98355-5185" : "(61) 98355-5185"}</a>
+        </div>
       </div>`;
     document.body.appendChild(div);
     $("vtxModalClose").addEventListener("click", closePayModal);

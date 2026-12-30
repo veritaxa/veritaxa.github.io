@@ -1,4 +1,4 @@
-"""Gerador estático de SEO programático do VERITAXA v3.2 (12 páginas 100% bilíngues PT-BR + EN, JSON-LD pago, sitemap.xml, robots.txt e snapshot BACEN)."""
+"""Gerador estático de SEO programático do VERITAXA v3.3 (19 páginas: 10 suíte + 2 educacionais + 7 guias/tabelas BACEN, suporte E-mail/WhatsApp, og:image, JSON-LD, sitemap.xml e robots.txt)."""
 from __future__ import annotations
 
 import json
@@ -8,11 +8,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from engine.bacen import build_bacen_snapshot
+from engine.guides_data import GUIDES, render_guides_hub, render_single_guide
 
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://veritaxa.pages.dev"
 GSC_TOKEN = "qMlfA9Z-RoUoKCqY-fnS0aMi3BN7A_kAeBvF-9k6fK0"
+SUPPORT_EMAIL = "peritojudicialfinanceiro@gmail.com"
+SUPPORT_WA_DIGITS = "5561983555185"
+SUPPORT_WA_DISPLAY_PT = "(61) 98355-5185"
+SUPPORT_WA_DISPLAY_EN = "+55 (61) 98355-5185"
 
 
 @dataclass(frozen=True)
@@ -319,11 +324,50 @@ def _build_nav_html(slug: str, is_en: bool, prefix: str, default_mode: str = "",
         en_href = f"{prefix}en/how-it-works/"
     elif slug == "":
         en_href = "en/"
+    elif slug == "guias" or slug.startswith("guias/"):
+        en_href = f"{prefix}en/"
     else:
         qs = f"?mode={default_mode}&mod={default_mod}" if default_mode else ""
         en_href = f"{prefix}en/{qs}"
     nav_html.append(f'<a href="{en_href}" class="lang-pill">EN</a>')
     return "".join(nav_html)
+
+
+def _render_footer(is_en: bool, prefix: str) -> str:
+    t = lambda pt, en: en if is_en else pt
+    year = datetime.now(timezone.utc).year
+    wa_text = (
+        "Hello%2C%20I%20have%20a%20question%20about%20VERITAXA."
+        if is_en
+        else "Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA."
+    )
+    wa_href = f"https://wa.me/{SUPPORT_WA_DIGITS}?text={wa_text}"
+    wa_disp = SUPPORT_WA_DISPLAY_EN if is_en else SUPPORT_WA_DISPLAY_PT
+    guides_line = (
+        ""
+        if is_en
+        else f'<br><a href="{prefix}guias/">Guias Técnicos &amp; Tabelas BACEN</a>'
+    )
+    return f"""  <footer class="footer">
+    <div class="footer-inner">
+      <div style="max-width:520px;">
+        <strong>VERITAXA PRO — {t('Suíte Automatizada de Cálculos Bancários, Impugnação e Grafos Forenses', 'Deterministic Legal-Financial Software Suite')}</strong><br>
+        {t('O VERITAXA é uma suíte tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios, grafos e minutas destinam-se a subsídio técnico conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.', 'VERITAXA is an automated mathematical software suite powered by official public Central Bank series (BCB/SGS). Its reports, interactive graphs, and drafts provide auditable technical support and do not constitute legal advice or personal judicial technical-assistant representation.')}
+      </div>
+      <div>
+        <strong>{t('Dúvidas e Suporte:', 'Support & Inquiries:')}</strong>
+        <ul class="footer-support-list">
+          <li>{t('E-mail:', 'Email:')} <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a></li>
+          <li>WhatsApp: <a href="{wa_href}" target="_blank" rel="noopener noreferrer">{wa_disp}</a></li>
+        </ul>
+      </div>
+      <div>
+        <strong>{t('Fonte Oficial de Dados:', 'Official Data Source:')}</strong><br>
+        {t('Banco Central do Brasil (API Pública SGS)', 'Central Bank of Brazil (Public SGS API)')}{guides_line}<br>
+        &copy; {year} VERITAXA PRO
+      </div>
+    </div>
+  </footer>"""
 
 
 def _render_page(spec: PageSpec) -> str:
@@ -370,6 +414,11 @@ def _render_page(spec: PageSpec) -> str:
   <meta property="og:description" content="{spec.meta_desc}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{BASE_URL}/assets/og-veritaxa.png">
   <link rel="stylesheet" href="{asset_base}style.css">
   <script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>
   <script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>
@@ -756,22 +805,20 @@ def _render_page(spec: PageSpec) -> str:
     <div class="card">
       <h2 class="card-title">{t('Base Técnica, Metodologia Pericial & Perguntas Frequentes', 'Methodology & Frequently Asked Questions')}</h2>
       {faqs_html}
+      {'' if is_en else f'''<div class="seo-guides-strip">
+        <strong style="font-size:12.5px;color:#526377;">Guias Técnicos &amp; Tabelas Oficiais BACEN:</strong>
+        <a href="{prefix}guias/">Biblioteca Completa</a>
+        <a href="{prefix}guias/tabela-taxa-media-bacen-consignado-inss-25468/">Tabela BACEN Consignado (25468)</a>
+        <a href="{prefix}guias/impugnacao-excesso-execucao-art-525-cpc/">Excesso de Execução (Art. 525 CPC)</a>
+        <a href="{prefix}guias/efeito-cascata-seguro-prestamista-tema-972-stj/">Efeito Cascata Seguro (Tema 972 STJ)</a>
+        <a href="{prefix}guias/revisao-rmc-rcc-cartao-consignado-calculo/">Revisão RMC/RCC</a>
+        <a href="{prefix}guias/plano-superendividamento-60-meses-art-104a-cdc/">Superendividamento 60m</a>
+        <a href="{prefix}guias/tabela-taxa-media-bacen-veiculos-cdc-25471-capital-giro/">Tabela Veículos (25471) &amp; PJ</a>
+      </div>'''}
     </div>
   </section>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <div style="max-width:740px;">
-        <strong>VERITAXA PRO — {t('Suíte Automatizada de Cálculos Bancários, Impugnação e Grafos Forenses', 'Deterministic Legal-Financial Software Suite')}</strong><br>
-        {t('O VERITAXA é uma suíte tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios, grafos e minutas destinam-se a subsídio técnico conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.', 'VERITAXA is an automated mathematical software suite powered by official public Central Bank series (BCB/SGS). Its reports, interactive graphs, and drafts provide auditable technical support and do not constitute legal advice or personal judicial technical-assistant representation.')}
-      </div>
-      <div>
-        <strong>{t('Fonte Oficial de Dados:', 'Official Data Source:')}</strong><br>
-        {t('Banco Central do Brasil (API Pública SGS)', 'Central Bank of Brazil (Public SGS API)')}<br>
-        &copy; {datetime.now(timezone.utc).year} VERITAXA PRO
-      </div>
-    </div>
-  </footer>
+{_render_footer(is_en, prefix)}
 
   <script>window.VERITAXA_PAGE = {page_cfg_json};</script>
   <script src="{asset_base}math_engine.js"></script>
@@ -856,6 +903,11 @@ def _render_educational_page(is_en: bool = False) -> str:
   <meta property="og:description" content="{ld['description']}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{BASE_URL}/assets/og-veritaxa.png">
   <link rel="stylesheet" href="{asset_base}style.css">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -958,23 +1010,13 @@ def _render_educational_page(is_en: bool = False) -> str:
       <div class="btn-row" style="justify-content:center;">
         <button id="btnEduOpenPlans" type="button" class="btn btn-gold">{t('Ver Planos &amp; Liberar Acesso', 'View Plans &amp; Unlock Access')}</button>
         <a href="{suite_href}" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">{t('Ir para a Suíte de Ferramentas', 'Open the Forensic Suite')}</a>
+        {'' if is_en else '<a href="../guias/" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">Guias &amp; Tabelas BACEN</a>'}
       </div>
+      <div class="edu-support-note">{t('Dúvidas?', 'Questions?')} <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> &bull; <a href="https://wa.me/{SUPPORT_WA_DIGITS}?text={'Hello%2C%20I%20have%20a%20question%20about%20VERITAXA.' if is_en else 'Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA.'}" target="_blank" rel="noopener noreferrer">WhatsApp: {SUPPORT_WA_DISPLAY_EN if is_en else SUPPORT_WA_DISPLAY_PT}</a></div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <div style="max-width:740px;">
-        <strong>VERITAXA PRO — {t('Suíte Automatizada de Cálculos Bancários, Impugnação e Grafos Forenses', 'Deterministic Legal-Financial Software Suite')}</strong><br>
-        {t('O VERITAXA é uma suíte tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios, grafos e minutas destinam-se a subsídio técnico conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.', 'VERITAXA is an automated mathematical software suite powered by official public Central Bank series (BCB/SGS). Its reports, interactive graphs, and drafts provide auditable technical support and do not constitute legal advice or personal judicial technical-assistant representation.')}
-      </div>
-      <div>
-        <strong>{t('Fonte Oficial de Dados:', 'Official Data Source:')}</strong><br>
-        {t('Banco Central do Brasil (API Pública SGS)', 'Central Bank of Brazil (Public SGS API)')}<br>
-        &copy; {year} VERITAXA PRO
-      </div>
-    </div>
-  </footer>
+{_render_footer(is_en, '../../' if is_en else '../')}
 
   <script>window.VERITAXA_PAGE = {page_cfg_json};</script>
   <script src="{asset_base}graph_engine.js"></script>
@@ -1010,9 +1052,32 @@ def build_all(root_dir: Path, refresh_bacen: bool = True) -> None:
         urls.append(f"{BASE_URL}/{rel}/")
         logger.info("Generated Educational page: %s", edu_file)
 
+    # Hub de Guias Técnicos & Tabelas Históricas Oficiais BACEN (7 páginas SEO)
+    guias_dir = web_dir / "guias"
+    guias_dir.mkdir(parents=True, exist_ok=True)
+    hub_nav = _build_nav_html("guias", False, "../")
+    hub_footer = _render_footer(False, "../")
+    (guias_dir / "index.html").write_text(
+        render_guides_hub(BASE_URL, GSC_TOKEN, hub_nav, hub_footer), encoding="utf-8"
+    )
+    urls.append(f"{BASE_URL}/guias/")
+    logger.info("Generated Guides Hub: %s", guias_dir / "index.html")
+
+    for guide in GUIDES:
+        g_dir = guias_dir / guide.slug
+        g_dir.mkdir(parents=True, exist_ok=True)
+        g_nav = _build_nav_html(f"guias/{guide.slug}", False, "../../")
+        g_footer = _render_footer(False, "../../")
+        (g_dir / "index.html").write_text(
+            render_single_guide(guide, root_dir, BASE_URL, GSC_TOKEN, g_nav, g_footer),
+            encoding="utf-8",
+        )
+        urls.append(f"{BASE_URL}/guias/{guide.slug}/")
+        logger.info("Generated Guide page: %s", g_dir / "index.html")
+
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_entries = "\n".join(
-        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.95' if ('como-funciona' in u or 'how-it-works' in u) else '0.90' if ('impugnacao' in u or 'lote' in u) else '0.85'}</priority></url>"
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.95' if ('como-funciona' in u or 'how-it-works' in u) else '0.90' if ('impugnacao' in u or 'lote' in u or '/guias/' in u) else '0.85'}</priority></url>"
         for u in urls
     )
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>

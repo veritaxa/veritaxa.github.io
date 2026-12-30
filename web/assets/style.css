@@ -1128,3 +1128,109 @@ details.stj-accordion summary {
 }
 .edu-cta-banner h2 { margin: 0 0 10px; font-size: 24px; color: #f8de9d; }
 .edu-cta-banner p { margin: 0 auto 22px; max-width: 600px; font-size: 15px; color: #d6e2ef; }
+
+/* Support Links (Footer, Modal & Guides) */
+.footer a { color: #fde68a; text-decoration: none; font-weight: 600; }
+.footer a:hover { text-decoration: underline; color: #fff; }
+.footer-support-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.vtx-support-strip {
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 12px;
+  color: #334155;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.vtx-support-strip a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.vtx-support-strip a:hover { text-decoration: underline; color: var(--emerald); }
+.edu-support-note {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #cbd9e8;
+}
+.edu-support-note a { color: #fde68a; font-weight: 700; text-decoration: none; }
+.edu-support-note a:hover { text-decoration: underline; }
+
+/* ==================== HUB DE GUIAS TÉCNICOS & TABELAS BACEN (/guias/) ==================== */
+.guide-article {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 38px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 680px) { .guide-article { padding: 24px 18px; } }
+.guide-breadcrumb {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.guide-breadcrumb a { color: var(--navy); font-weight: 600; text-decoration: none; }
+.guide-breadcrumb a:hover { text-decoration: underline; }
+.guide-article h2 {
+  margin: 28px 0 10px;
+  font-size: 21px;
+  color: var(--navy);
+  font-weight: 800;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 6px;
+}
+.guide-article h3 { margin: 20px 0 8px; font-size: 16.5px; color: var(--navy-2); font-weight: 800; }
+.guide-article p { margin: 0 0 14px; font-size: 15px; line-height: 1.72; color: #243447; }
+.guide-article ul, .guide-article ol { margin: 0 0 16px; padding-left: 22px; font-size: 14.5px; line-height: 1.7; color: #243447; }
+.guide-article li { margin-bottom: 6px; }
+.guide-callout {
+  background: var(--gold-soft);
+  border: 1px solid #ead39c;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 20px 0;
+  font-size: 14px;
+  color: #3d2c0b;
+}
+.guide-cta-inline {
+  background: linear-gradient(135deg, var(--navy) 0%, #163759 100%);
+  border: 1px solid rgba(200, 155, 60, 0.55);
+  border-radius: 14px;
+  padding: 24px 26px;
+  color: #fff;
+  margin: 28px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.guide-cta-inline h3 { margin: 0 0 4px; font-size: 18px; color: #f8de9d; }
+.guide-cta-inline p { margin: 0; font-size: 13.5px; color: #d6e2ef; max-width: 560px; }
+.seo-guides-strip {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.seo-guides-strip a {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  background: #f0f4f8;
+  border: 1px solid var(--border);
+  padding: 5px 11px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.seo-guides-strip a:hover { background: var(--navy); color: #fde68a; border-color: var(--navy); }

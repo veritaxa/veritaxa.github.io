@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://veritaxa.pages.dev/sitemap.xml
+Sitemap: https://spoudaioscof-dotcom.github.io/veritaxa/sitemap.xml

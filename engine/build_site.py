@@ -294,6 +294,7 @@ def _render_page(spec: PageSpec) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="qMlfA9Z-RoUoKCqY-fnS0aMi3BN7A_kAeBvF-9k6fK0">
   <title>{spec.title}</title>
   <meta name="description" content="{spec.meta_desc}">
   <link rel="canonical" href="{canonical}">

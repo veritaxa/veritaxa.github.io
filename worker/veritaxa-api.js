@@ -406,14 +406,17 @@ ${sentenceExcerpt || "(Parâmetros informados manualmente pelo advogado)"}
 TRECHO DO LAUDO / CÁLCULO IMPUGNADO:
 ${calcExcerpt || "(Parâmetros informados manualmente pelo advogado)"}`;
 
-  const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  const models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
   for (const model of models) {
     try {
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.GEMINI_API_KEY,
+          },
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
             generationConfig: { temperature: 0.2, maxOutputTokens: 2800 },
@@ -449,7 +452,7 @@ export default {
         return jsonResponse(request, {
           ok: true,
           service: "veritaxa-api",
-          version: "3.0.0",
+          version: "3.0.1",
           mpConfigured: Boolean(env.MP_ACCESS_TOKEN),
           aiConfigured: Boolean(env.GEMINI_API_KEY),
           pricing: PRICING_CONFIG,

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VERITAXA — Global Forensic Loan, APR & Interest-Rate Auditor</title>
+  <meta name="description" content="Deterministic forensic loan auditing engine: compute true effective APR/IRR on net cash released, detect hidden fees, compare Fixed/SAC/Simple-Interest amortization, run Benford's Law tests, and export auditable Excel spreadsheets.">
+  <link rel="canonical" href="https://veritaxa.pages.dev/en/">
+  <meta property="og:title" content="VERITAXA — Global Forensic Loan, APR & Interest-Rate Auditor">
+  <meta property="og:description" content="Deterministic forensic loan auditing engine: compute true effective APR/IRR on net cash released, detect hidden fees, compare Fixed/SAC/Simple-Interest amortization, run Benford's Law tests, and export auditable Excel spreadsheets.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veritaxa.pages.dev/en/">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "VERITAXA", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "url": "https://veritaxa.pages.dev/en/", "description": "Deterministic forensic loan auditing engine: compute true effective APR/IRR on net cash released, detect hidden fees, compare Fixed/SAC/Simple-Interest amortization, run Benford's Law tests, and export auditable Excel spreadsheets.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why use a deterministic forensic engine instead of asking an LLM to check loan math?", "acceptedAnswer": {"@type": "Answer", "text": "Large Language Models routinely hallucinate compound-interest IRR and amortization tables. VERITAXA performs exact numerical root-finding (IRR/APR) and generates full row-by-row schedules with open Excel formulas that any auditor or court expert can independently verify."}}, {"@type": "Question", "name": "What does the embedded fee audit reveal?", "acceptedAnswer": {"@type": "Answer", "text": "When origination fees, credit insurance, or bundled add-ons are financed into the loan principal rather than disbursed to the borrower, the true effective APR on net cash received can be substantially higher than the headline stated rate."}}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <div class="brand-mark">V</div>
+        <div>
+          <span class="brand-name">VERITAXA</span>
+          <span class="brand-sub">Forensic Loan & APR Auditor</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="../index.html" class="">Hub</a><a href="../consignado/" class="">Payroll</a><a href="../rmc-rcc/" class="">RMC/RCC</a><a href="../veiculos-cdc/" class="">Auto CDC</a><a href="../capital-de-giro/" class="">Corporate</a><a href="../imobiliario/" class="">Mortgage</a><a href="../index.html" class="lang-pill">PT-BR</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Deterministic Math Engine • Zero-Hallucination Loan & APR Forensics</div>
+      <h1>VERITAXA — Forensic Loan, APR & Interest-Rate Auditor</h1>
+      <p>Verify true effective interest rates (IRR/APR) on net proceeds, expose hidden embedded fees, compare amortization schedules (Price, Constant Principal SAC, Linear Simple-Interest Gauss), and run Benford's Law forensic tests on statements.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="print-only-header" id="printMeta"></div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="contract" type="button">
+        1. Loan & APR Forensic Audit
+      </button>
+      <button class="mode-tab" data-mode="rmc" type="button">
+        2. Revolving-to-Installment (RMC/RCC)
+      </button>
+      <button class="mode-tab" data-mode="benford" type="button">
+        3. Benford Law Statement Forensics
+      </button>
+    </div>
+
+    <!-- ==================== PAINEL 1: AUDITORIA DE CONTRATO ==================== -->
+    <section id="panelContract">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Contract Parameters</h2>
+
+          <div class="form-group">
+            <label for="contractLabel">Contract Reference</label>
+            <input id="contractLabel" type="text" value="Consumer Installment Loan — Forensic APR Audit">
+          </div>
+
+          <div class="form-group">
+            <label for="modality">Credit Modality (Official BCB Series)</label>
+            <select id="modality"></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contractDate">Origination Month</label>
+              <input id="contractDate" type="month" value="2024-06">
+            </div>
+            <div class="form-group">
+              <label for="bacenRate">Benchmark Rate (% mo)</label>
+              <input id="bacenRate" type="number" step="0.01" min="0.01" value="1.80">
+            </div>
+          </div>
+
+          <div id="bacenStatus" class="bacen-pill loading">
+            Loading official Central Bank rate...
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="principal">Contracted Principal (USD)</label>
+              <input id="principal" type="number" step="100" min="1" value="30000.00">
+            </div>
+            <div class="form-group">
+              <label for="embeddedFees">Hidden Fees/Insurance (USD)</label>
+              <input id="embeddedFees" type="number" step="50" min="0" value="1800.00">
+              <div class="hint">Optional: insurance, origination fees</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="installment">Monthly Payment (USD)</label>
+              <input id="installment" type="number" step="10" min="1" value="895.00">
+            </div>
+            <div class="form-group">
+              <label for="declaredRate">Stated Rate (% mo, opt.)</label>
+              <input id="declaredRate" type="number" step="0.01" min="0" value="2.10">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="totalInstallments">Total Term (months)</label>
+              <input id="totalInstallments" type="number" step="1" min="1" max="600" value="84">
+            </div>
+            <div class="form-group">
+              <label for="paidInstallments">Installments Paid</label>
+              <input id="paidInstallments" type="number" step="1" min="0" max="600" value="24">
+            </div>
+          </div>
+
+          <button id="btnCalculate" class="btn btn-primary" type="button">
+            Run Forensic Recalculation
+          </button>
+        </div>
+
+        <div>
+          <div class="card">
+            <div id="verdictBanner" class="verdict-banner CONFORME">
+              <div>
+                <div id="verdictTitle" class="verdict-title">...</div>
+                <div id="verdictSub" class="verdict-sub">...</div>
+              </div>
+              <div id="verdictRatio" class="verdict-ratio">1,00x</div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi bad">
+                <div class="kpi-label">True Effective IRR</div>
+                <div id="kpiRealRate" class="kpi-val">—</div>
+                <div id="kpiRealRateSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Benchmark Rate</div>
+                <div id="kpiBacenRate" class="kpi-val">—</div>
+                <div id="kpiBacenRateSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good accent">
+                <div class="kpi-label">Total Contract Savings</div>
+                <div id="kpiSavings" class="kpi-val">—</div>
+                <div id="kpiSavingsSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good">
+                <div class="kpi-label">Paid Overcharge (1x)</div>
+                <div id="kpiRefund" class="kpi-val">—</div>
+                <div id="kpiRefundSub" class="kpi-sub">—</div>
+              </div>
+            </div>
+
+            <h3 class="card-title">Recalculation Scenarios Comparison</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Scenario</th>
+                    <th>1st Payment</th>
+                    <th>Bank Total</th>
+                    <th>Fair Total</th>
+                    <th>Total Savings</th>
+                    <th>Paid Overcharge (1x)</th>
+                    <th>Double (2x)</th>
+                  </tr>
+                </thead>
+                <tbody id="scenariosBody"></tbody>
+              </table>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-legend">
+                <span><i class="dot" style="background:#b91c1c"></i>Bank Original Balance</span>
+                <span><i class="dot" style="background:#0f766e"></i>Benchmark Rate (Price)</span>
+                <span><i class="dot" style="background:#c89b3c"></i>Simple Interest (Gauss/MAJS)</span>
+              </div>
+              <div id="balanceChart"></div>
+            </div>
+
+            <div class="pro-box no-print">
+              <h3>Auditable Forensic Package (Open Formulas Excel + PDF Memo)</h3>
+              <p>Instant self-service export — no meetings or manual turnaround. Every formula is unlocked for independent audit.</p>
+              <div class="pro-features">
+                <div>&#10003; 3-Tab Excel Workbook with live formulas</div>
+                <div>&#10003; Price + SAC + Gauss/MAJS side-by-side</div>
+                <div>&#10003; Printable Executive PDF Technical Memo</div>
+              </div>
+              <div class="btn-row">
+                <button id="btnDownloadExcel" class="btn btn-gold" type="button">
+                  Download Open-Formula Excel (.xls)
+                </button>
+                <button id="btnPrintPdf" class="btn btn-outline" type="button">
+                  Export / Print Technical PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Installment-by-Installment Audit Table (Benchmark Price)</span>
+              <label class="no-print" style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer;">
+                <input id="showAllRows" type="checkbox" style="width:auto;">
+                <span>Show all rows</span>
+              </label>
+            </div>
+            <div id="scheduleLimitNote" class="hint" style="margin-bottom:8px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Bank Pmt</th>
+                    <th>Bank Int.</th>
+                    <th>Bank Bal.</th>
+                    <th>Fair Pmt</th>
+                    <th>Fair Int.</th>
+                    <th>Fair Bal.</th>
+                    <th>Diff/Mo</th>
+                    <th>Cumul. Diff</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 2: CONVERSÃO RMC / RCC ==================== -->
+    <section id="panelRmc" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">RMC / RCC to Standard Payroll Loan Conversion</h2>
+          <div class="form-group">
+            <label for="rmcWithdrawn">Initial Cash Withdrawn</label>
+            <input id="rmcWithdrawn" type="number" step="100" value="4500.00">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rmcDeduction">Monthly Deduction</label>
+              <input id="rmcDeduction" type="number" step="10" value="180.00">
+            </div>
+            <div class="form-group">
+              <label for="rmcMonths">Months Already Deducted</label>
+              <input id="rmcMonths" type="number" step="1" value="48">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rmcBacenRate">Payroll Benchmark Rate (% mo)</label>
+              <input id="rmcBacenRate" type="number" step="0.01" value="1.80">
+            </div>
+            <div class="form-group">
+              <label for="rmcTerm">Target Standard Term (mo)</label>
+              <input id="rmcTerm" type="number" step="1" value="84">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">RMC / RCC Forensic Diagnosis</h2>
+          <div class="kpi-grid">
+            <div class="kpi bad">
+              <div class="kpi-label">Total Deducted So Far</div>
+              <div id="rmcTotalDeducted" class="kpi-val">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Fair Payroll Payment</div>
+              <div id="rmcFairPmt" class="kpi-val">—</div>
+              <div class="kpi-sub">Total justo contrato: <span id="rmcFairTotal">—</span></div>
+            </div>
+            <div class="kpi good accent">
+              <div class="kpi-label">Overpayment Paid (1x)</div>
+              <div id="rmcExcessSimple" class="kpi-val">—</div>
+              <div class="kpi-sub">Em dobro (CDC): <span id="rmcExcessDouble">—</span></div>
+            </div>
+            <div class="kpi good">
+              <div class="kpi-label">Surplus After Full Payoff</div>
+              <div id="rmcFullPayoff" class="kpi-val">—</div>
+              <div class="kpi-sub">Saldo justo remanescente: <span id="rmcRemBal">—</span></div>
+            </div>
+          </div>
+          <p class="hint">
+            Compares perpetual minimum-payment revolving deductions against a standard fixed-term payroll loan at the official Central Bank average rate (SGS 25468).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 3: LEI DE BENFORD ==================== -->
+    <section id="panelBenford" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Benford Law First-Digit Forensic Audit</h2>
+          <div class="form-group">
+            <label for="benfordInput">Paste transaction amounts (one per line or separated by spaces/semicolons)</label>
+            <textarea id="benfordInput" rows="10" placeholder="1250.40&#10;3490.00&#10;890.50"></textarea>
+          </div>
+          <div class="btn-row">
+            <button id="btnBenfordRun" class="btn btn-primary" style="flex:1" type="button">Run Benford Audit</button>
+            <button id="btnBenfordSample" class="btn btn-outline" type="button">Load Sample</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Statistical Conformity (Nigrini MAD & Chi-Square)</h2>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Sample Size (N)</div><div id="benfordN" class="kpi-val">0</div></div>
+            <div class="kpi"><div class="kpi-label">MAD</div><div id="benfordMad" class="kpi-val">0.00000</div></div>
+            <div class="kpi"><div class="kpi-label">Chi-Square</div><div id="benfordChi" class="kpi-val">0.00</div></div>
+            <div class="kpi accent"><div class="kpi-label">Forensic Verdict</div><div id="benfordStatus" class="kpi-val" style="font-size:14px">—</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Digit</th>
+                  <th>Count</th>
+                  <th>Observed %</th>
+                  <th>Benford Expected %</th>
+                  <th>Deviation (p.p.)</th>
+                </tr>
+              </thead>
+              <tbody id="benfordBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="seo-section">
+    <div class="card">
+      <h2 class="card-title">Methodology & Frequently Asked Questions</h2>
+      <div class="faq-item"><div class="faq-q">Why use a deterministic forensic engine instead of asking an LLM to check loan math?</div><p class="faq-a">Large Language Models routinely hallucinate compound-interest IRR and amortization tables. VERITAXA performs exact numerical root-finding (IRR/APR) and generates full row-by-row schedules with open Excel formulas that any auditor or court expert can independently verify.</p></div>
+<div class="faq-item"><div class="faq-q">What does the embedded fee audit reveal?</div><p class="faq-a">When origination fees, credit insurance, or bundled add-ons are financed into the loan principal rather than disbursed to the borrower, the true effective APR on net cash received can be substantially higher than the headline stated rate.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div style="max-width:740px;">
+        <strong>VERITAXA — Deterministic Financial-Forensic Software</strong><br>
+        VERITAXA is an automated mathematical software tool based on public Central Bank series (BCB/SGS). It provides independent preliminary calculations and auditable spreadsheets; it does not constitute legal advice or individual judicial technical-assistant representation.
+      </div>
+      <div>
+        <strong>Official Data Source:</strong><br>
+        Banco Central do Brasil (API Pública SGS)<br>
+        &copy; 2026 VERITAXA
+      </div>
+    </div>
+  </footer>
+
+  <script>window.VERITAXA_PAGE = {"lang": "en", "defaultModality": "consignado_inss", "defaultMode": "contract", "assetBase": "../assets/"};</script>
+  <script src="../assets/math_engine.js"></script>
+  <script src="../assets/bacen_client.js"></script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perícia de Financiamento Imobiliário SFH e SFI (SAC, Price e Gauss) — VERITAXA</title>
+  <meta name="description" content="Simule e audite financiamentos imobiliários SFH (Série BACEN 25498) e SFI (Série 25497). Compare amortização Price, SAC e Método de Gauss (MAJS) com planilha Excel de fórmulas abertas.">
+  <link rel="canonical" href="https://veritaxa.pages.dev/imobiliario/">
+  <meta property="og:title" content="Perícia de Financiamento Imobiliário SFH e SFI (SAC, Price e Gauss) — VERITAXA">
+  <meta property="og:description" content="Simule e audite financiamentos imobiliários SFH (Série BACEN 25498) e SFI (Série 25497). Compare amortização Price, SAC e Método de Gauss (MAJS) com planilha Excel de fórmulas abertas.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://veritaxa.pages.dev/imobiliario/">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "VERITAXA", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "url": "https://veritaxa.pages.dev/imobiliario/", "description": "Simule e audite financiamentos imobiliários SFH (Série BACEN 25498) e SFI (Série 25497). Compare amortização Price, SAC e Método de Gauss (MAJS) com planilha Excel de fórmulas abertas.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Qual a diferença entre as séries 25498 e 25497 do BACEN?", "acceptedAnswer": {"@type": "Answer", "text": "A Série SGS 25498 registra a taxa média mensal de financiamentos imobiliários com taxas reguladas (Sistema Financeiro da Habitação — SFH), enquanto a Série SGS 25497 registra financiamentos imobiliários com taxas de mercado (SFI)."}}, {"@type": "Question", "name": "Por que comparar Price, SAC e Método de Gauss em contratos longos?", "acceptedAnswer": {"@type": "Answer", "text": "Em prazos de 180 a 360 meses, pequenas diferenças na taxa efetiva ou no critério de amortização produzem variações de dezenas ou centenas de milhares de reais no total pago e no saldo devedor intermediário."}}]}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <div class="brand-mark">V</div>
+        <div>
+          <span class="brand-name">VERITAXA</span>
+          <span class="brand-sub">Perícia Bancária & Auditoria de Juros</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="../index.html" class="">Início</a><a href="../consignado/" class="">Consignado</a><a href="../rmc-rcc/" class="">RMC / RCC</a><a href="../veiculos-cdc/" class="">Veículos CDC</a><a href="../capital-de-giro/" class="">Capital de Giro PJ</a><a href="../imobiliario/" class="active">Imobiliário SFH/SFI</a><a href="../en/" class="lang-pill">EN (Global)</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">Séries Oficiais BACEN 25498 (SFH Regulado) • 25497 (SFI Mercado)</div>
+      <h1>Perícia de Financiamento Imobiliário — SFH e SFI (SAC vs. Price vs. Gauss)</h1>
+      <p>Compare a taxa efetiva do contrato habitacional com as séries oficiais do Banco Central para taxas reguladas (SFH) e de mercado (SFI) e visualize a curva de evolução do saldo devedor.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="print-only-header" id="printMeta"></div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="contract" type="button">
+        1. Auditoria de Contrato & Taxa Média BACEN
+      </button>
+      <button class="mode-tab" data-mode="rmc" type="button">
+        2. Conversão RMC / RCC (Cartão Consignado)
+      </button>
+      <button class="mode-tab" data-mode="benford" type="button">
+        3. Auditoria Forense (Lei de Benford)
+      </button>
+    </div>
+
+    <!-- ==================== PAINEL 1: AUDITORIA DE CONTRATO ==================== -->
+    <section id="panelContract">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Dados do Contrato Bancário</h2>
+
+          <div class="form-group">
+            <label for="contractLabel">Identificação do Contrato (opcional)</label>
+            <input id="contractLabel" type="text" value="Financiamento Imobiliário SFH — 240 meses">
+          </div>
+
+          <div class="form-group">
+            <label for="modality">Modalidade de Crédito (Série Oficial BACEN)</label>
+            <select id="modality"></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contractDate">Mês/Ano Contratação</label>
+              <input id="contractDate" type="month" value="2023-06">
+            </div>
+            <div class="form-group">
+              <label for="bacenRate">Taxa Média BACEN (% a.m.)</label>
+              <input id="bacenRate" type="number" step="0.01" min="0.01" value="1.80">
+            </div>
+          </div>
+
+          <div id="bacenStatus" class="bacen-pill loading">
+            Carregando taxa média oficial do BACEN...
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="principal">Valor Financiado (R$)</label>
+              <input id="principal" type="number" step="100" min="1" value="350000.00">
+            </div>
+            <div class="form-group">
+              <label for="embeddedFees">Tarifas/Seguros Embutidos (R$)</label>
+              <input id="embeddedFees" type="number" step="50" min="0" value="4500.00">
+              <div class="hint">Ex.: seguro prestamista, TAC, registro</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="installment">Valor da Parcela (R$)</label>
+              <input id="installment" type="number" step="10" min="1" value="4150.00">
+            </div>
+            <div class="form-group">
+              <label for="declaredRate">Taxa Informada no Contrato (% a.m.)</label>
+              <input id="declaredRate" type="number" step="0.01" min="0" value="0.95">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="totalInstallments">Prazo Total (parcelas)</label>
+              <input id="totalInstallments" type="number" step="1" min="1" max="600" value="240">
+            </div>
+            <div class="form-group">
+              <label for="paidInstallments">Parcelas Já Pagas</label>
+              <input id="paidInstallments" type="number" step="1" min="0" max="600" value="36">
+            </div>
+          </div>
+
+          <button id="btnCalculate" class="btn btn-primary" type="button">
+            Auditar Contrato e Recalcular Agora
+          </button>
+        </div>
+
+        <div>
+          <div class="card">
+            <div id="verdictBanner" class="verdict-banner CONFORME">
+              <div>
+                <div id="verdictTitle" class="verdict-title">...</div>
+                <div id="verdictSub" class="verdict-sub">...</div>
+              </div>
+              <div id="verdictRatio" class="verdict-ratio">1,00x</div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi bad">
+                <div class="kpi-label">Taxa Efetiva Real</div>
+                <div id="kpiRealRate" class="kpi-val">—</div>
+                <div id="kpiRealRateSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Taxa Média BACEN</div>
+                <div id="kpiBacenRate" class="kpi-val">—</div>
+                <div id="kpiBacenRateSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good accent">
+                <div class="kpi-label">Economia Total (Price BACEN)</div>
+                <div id="kpiSavings" class="kpi-val">—</div>
+                <div id="kpiSavingsSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good">
+                <div class="kpi-label">Indébito Pago Simples</div>
+                <div id="kpiRefund" class="kpi-val">—</div>
+                <div id="kpiRefundSub" class="kpi-sub">—</div>
+              </div>
+            </div>
+
+            <h3 class="card-title">Comparativo Pericial dos 3 Cenários de Recálculo</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cenário Metodológico</th>
+                    <th>1ª Parcela</th>
+                    <th>Total Banco</th>
+                    <th>Total Recalc.</th>
+                    <th>Economia Total</th>
+                    <th>Indébito Pago (1x)</th>
+                    <th>Dobro CDC (2x)</th>
+                  </tr>
+                </thead>
+                <tbody id="scenariosBody"></tbody>
+              </table>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-legend">
+                <span><i class="dot" style="background:#b91c1c"></i>Saldo Devedor Banco (Original)</span>
+                <span><i class="dot" style="background:#0f766e"></i>Recálculo Taxa Média BACEN (Price)</span>
+                <span><i class="dot" style="background:#c89b3c"></i>Método de Gauss / MAJS (Juros Simples)</span>
+              </div>
+              <div id="balanceChart"></div>
+            </div>
+
+            <div class="pro-box no-print">
+              <h3>Pacote Pericial Auditável (Planilha Excel com Fórmulas Abertas + Laudo PDF)</h3>
+              <p>Exportação instantânea 100% self-service. Planilha completa com 3 abas de fórmulas abertas conferíveis no Excel + Memória de Cálculo formatada em PDF.</p>
+              <div class="pro-features">
+                <div>&#10003; Planilha Excel 3 abas com fórmulas abertas</div>
+                <div>&#10003; Evolução parcela a parcela (Price e Gauss)</div>
+                <div>&#10003; Memória de Cálculo Técnica em PDF</div>
+              </div>
+              <div class="btn-row">
+                <button id="btnDownloadExcel" class="btn btn-gold" type="button">
+                  Baixar Planilha Excel com Fórmulas (.xls)
+                </button>
+                <button id="btnPrintPdf" class="btn btn-outline" type="button">
+                  Imprimir / Salvar Memória em PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Evolução Parcela a Parcela (Banco vs. Taxa Média BACEN)</span>
+              <label class="no-print" style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer;">
+                <input id="showAllRows" type="checkbox" style="width:auto;">
+                <span>Mostrar todas</span>
+              </label>
+            </div>
+            <div id="scheduleLimitNote" class="hint" style="margin-bottom:8px;"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nº</th>
+                    <th>Parc. Banco</th>
+                    <th>Juros Banco</th>
+                    <th>Saldo Banco</th>
+                    <th>Parc. BACEN</th>
+                    <th>Juros BACEN</th>
+                    <th>Saldo BACEN</th>
+                    <th>Dif. Mês</th>
+                    <th>Dif. Acum.</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 2: CONVERSÃO RMC / RCC ==================== -->
+    <section id="panelRmc" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Simulador de Conversão RMC / RCC em Consignado</h2>
+          <div class="form-group">
+            <label for="rmcWithdrawn">Valor do Saque Inicial Liberado (R$)</label>
+            <input id="rmcWithdrawn" type="number" step="100" value="4500.00">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rmcDeduction">Desconto Mensal RMC/RCC (R$)</label>
+              <input id="rmcDeduction" type="number" step="10" value="180.00">
+            </div>
+            <div class="form-group">
+              <label for="rmcMonths">Meses Já Descontados</label>
+              <input id="rmcMonths" type="number" step="1" value="48">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rmcBacenRate">Taxa Média Consignado BACEN (% a.m.)</label>
+              <input id="rmcBacenRate" type="number" step="0.01" value="1.80">
+            </div>
+            <div class="form-group">
+              <label for="rmcTerm">Prazo Padrão Consignado (meses)</label>
+              <input id="rmcTerm" type="number" step="1" value="84">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Diagnóstico Pericial — Conversão RMC / RCC</h2>
+          <div class="kpi-grid">
+            <div class="kpi bad">
+              <div class="kpi-label">Total Já Descontado</div>
+              <div id="rmcTotalDeducted" class="kpi-val">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Parcela Justa Consignado</div>
+              <div id="rmcFairPmt" class="kpi-val">—</div>
+              <div class="kpi-sub">Total justo contrato: <span id="rmcFairTotal">—</span></div>
+            </div>
+            <div class="kpi good accent">
+              <div class="kpi-label">Indébito Pago Simples</div>
+              <div id="rmcExcessSimple" class="kpi-val">—</div>
+              <div class="kpi-sub">Em dobro (CDC): <span id="rmcExcessDouble">—</span></div>
+            </div>
+            <div class="kpi good">
+              <div class="kpi-label">Excedente Pós-Quitação</div>
+              <div id="rmcFullPayoff" class="kpi-val">—</div>
+              <div class="kpi-sub">Saldo justo remanescente: <span id="rmcRemBal">—</span></div>
+            </div>
+          </div>
+          <p class="hint">
+            Metodologia: compara os descontos contínuos da reserva de margem (RMC/RCC) contra um empréstimo consignado tradicional de prazo fixo na Taxa Média Oficial do BACEN (SGS 25468).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 3: LEI DE BENFORD ==================== -->
+    <section id="panelBenford" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Auditoria Forense de Extratos — Lei de Benford</h2>
+          <div class="form-group">
+            <label for="benfordInput">Cole os valores de lançamentos/faturas/tarifas (um por linha ou separados por espaço)</label>
+            <textarea id="benfordInput" rows="10" placeholder="1250.40&#10;3490.00&#10;890.50"></textarea>
+          </div>
+          <div class="btn-row">
+            <button id="btnBenfordRun" class="btn btn-primary" style="flex:1" type="button">Executar Teste de Benford</button>
+            <button id="btnBenfordSample" class="btn btn-outline" type="button">Carregar Exemplo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Conformidade Estatística (Critério de Nigrini — MAD e Qui-Quadrado)</h2>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Amostra (N)</div><div id="benfordN" class="kpi-val">0</div></div>
+            <div class="kpi"><div class="kpi-label">MAD</div><div id="benfordMad" class="kpi-val">0.00000</div></div>
+            <div class="kpi"><div class="kpi-label">Chi-Square</div><div id="benfordChi" class="kpi-val">0.00</div></div>
+            <div class="kpi accent"><div class="kpi-label">Classificação</div><div id="benfordStatus" class="kpi-val" style="font-size:14px">—</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>1º Dígito</th>
+                  <th>Freq.</th>
+                  <th>Observado %</th>
+                  <th>Esperado Benford %</th>
+                  <th>Desvio (p.p.)</th>
+                </tr>
+              </thead>
+              <tbody id="benfordBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="seo-section">
+    <div class="card">
+      <h2 class="card-title">Base Técnica, Metodologia Pericial & Perguntas Frequentes</h2>
+      <div class="faq-item"><div class="faq-q">Qual a diferença entre as séries 25498 e 25497 do BACEN?</div><p class="faq-a">A Série SGS 25498 registra a taxa média mensal de financiamentos imobiliários com taxas reguladas (Sistema Financeiro da Habitação — SFH), enquanto a Série SGS 25497 registra financiamentos imobiliários com taxas de mercado (SFI).</p></div>
+<div class="faq-item"><div class="faq-q">Por que comparar Price, SAC e Método de Gauss em contratos longos?</div><p class="faq-a">Em prazos de 180 a 360 meses, pequenas diferenças na taxa efetiva ou no critério de amortização produzem variações de dezenas ou centenas de milhares de reais no total pago e no saldo devedor intermediário.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div style="max-width:740px;">
+        <strong>VERITAXA — Plataforma Automatizada de Cálculos Bancários e Periciais</strong><br>
+        O VERITAXA é uma ferramenta tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios destinam-se a triagem técnica e memória de cálculo conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.
+      </div>
+      <div>
+        <strong>Fonte Oficial de Dados:</strong><br>
+        Banco Central do Brasil (API Pública SGS)<br>
+        &copy; 2026 VERITAXA
+      </div>
+    </div>
+  </footer>
+
+  <script>window.VERITAXA_PAGE = {"lang": "pt", "defaultModality": "imobiliario_sfh", "defaultMode": "contract", "assetBase": "../assets/"};</script>
+  <script src="../assets/math_engine.js"></script>
+  <script src="../assets/bacen_client.js"></script>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

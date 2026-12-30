@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://veritaxa.github.io/sitemap.xml
+Sitemap: https://veritaxa.pages.dev/sitemap.xml

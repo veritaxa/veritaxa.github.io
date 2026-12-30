@@ -11,7 +11,7 @@ from engine.bacen import build_bacen_snapshot
 
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://veritaxa.github.io"  # Atualize facilmente quando apontar domínio próprio
+BASE_URL = "https://veritaxa.pages.dev"  # Atualize facilmente quando apontar domínio próprio
 
 
 @dataclass(frozen=True)

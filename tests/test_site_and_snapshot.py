@@ -169,11 +169,50 @@ def test_seo_guides_hub_and_bacen_tables() -> None:
     assert "<strong>2025</strong>" in veic_guide or "<strong>2026</strong>" in veic_guide
 
     sitemap = (WEB / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<url>") == 19
+    assert sitemap.count("<url>") == 21
     assert "https://veritaxa.pages.dev/como-funciona/" in sitemap
     assert "https://veritaxa.pages.dev/en/how-it-works/" in sitemap
+    assert "https://veritaxa.pages.dev/demonstracao/" in sitemap
+    assert "https://veritaxa.pages.dev/en/demo/" in sitemap
     assert "https://veritaxa.pages.dev/guias/" in sitemap
     for slug in EXPECTED_GUIDES:
         assert f"https://veritaxa.pages.dev/guias/{slug}/" in sitemap
     robots = (WEB / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots
+
+
+def test_live_demo_showcase_pages() -> None:
+    demo_pt = WEB / "demonstracao" / "index.html"
+    assert demo_pt.exists(), "Missing /demonstracao/index.html"
+    pt_html = demo_pt.read_text(encoding="utf-8")
+    assert "demo_page.js" in pt_html
+    assert "demoImpGraphBox" in pt_html
+    assert "demoConGraphBox" in pt_html
+    assert "demoSupGraphBox" in pt_html
+    assert "btnDemoDownloadImpXls" in pt_html
+    assert "btnDemoDownloadConXls" in pt_html
+    assert "peritojudicialfinanceiro@gmail.com" in pt_html
+    assert "https://wa.me/5561983555185" in pt_html
+    assert "en/demo/" in pt_html
+
+    demo_en = WEB / "en" / "demo" / "index.html"
+    assert demo_en.exists(), "Missing /en/demo/index.html"
+    en_html = demo_en.read_text(encoding="utf-8")
+    assert "demo_page.js" in en_html
+    assert '"lang": "en"' in en_html
+    assert "../../demonstracao/" in en_html
+    assert "Support & Inquiries:" in en_html
+    assert "peritojudicialfinanceiro@gmail.com" in en_html
+    for forbidden_pt in (
+        "Dúvidas e Suporte:",
+        "Fonte Oficial de Dados:",
+        "Caso Fictício #1:",
+        "Acesso / Código VTX",
+        "Veja Exatamente o Que o VERITAXA PRO",
+    ):
+        assert forbidden_pt not in en_html, f"Untranslated PT string found in /en/demo/: {forbidden_pt}"
+
+    app_js = (WEB / "assets" / "app.js").read_text(encoding="utf-8")
+    assert "vtx-vault-demo-link" in app_js
+    assert "demonstracao/" in app_js
+    assert "en/demo/" in app_js

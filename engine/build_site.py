@@ -13,6 +13,7 @@ from engine.guides_data import GUIDES, render_guides_hub, render_single_guide
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://veritaxa.pages.dev"
+OG_IMAGE_URL = "https://raw.githubusercontent.com/veritaxa/veritaxa.github.io/main/web/assets/og-veritaxa.png"
 GSC_TOKEN = "qMlfA9Z-RoUoKCqY-fnS0aMi3BN7A_kAeBvF-9k6fK0"
 SUPPORT_EMAIL = "peritojudicialfinanceiro@gmail.com"
 SUPPORT_WA_DIGITS = "5561983555185"
@@ -414,11 +415,11 @@ def _render_page(spec: PageSpec) -> str:
   <meta property="og:description" content="{spec.meta_desc}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta property="og:image" content="{OG_IMAGE_URL}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta name="twitter:image" content="{OG_IMAGE_URL}">
   <link rel="stylesheet" href="{asset_base}style.css">
   <script type="application/ld+json">{json.dumps(app_ld, ensure_ascii=False)}</script>
   <script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>
@@ -903,11 +904,11 @@ def _render_educational_page(is_en: bool = False) -> str:
   <meta property="og:description" content="{ld['description']}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta property="og:image" content="{OG_IMAGE_URL}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{BASE_URL}/assets/og-veritaxa.png">
+  <meta name="twitter:image" content="{OG_IMAGE_URL}">
   <link rel="stylesheet" href="{asset_base}style.css">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -1093,6 +1094,7 @@ Allow: /
 Sitemap: {BASE_URL}/sitemap.xml
 """
     (web_dir / "robots.txt").write_text(robots, encoding="utf-8")
+    (web_dir / "_redirects").write_text(f"/assets/og-veritaxa.png {OG_IMAGE_URL} 302\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -476,7 +476,7 @@
           <strong>${isEn ? "Questions?" : "Dúvidas?"}</strong>
           <a href="mailto:peritojudicialfinanceiro@gmail.com">peritojudicialfinanceiro@gmail.com</a>
           <span>•</span>
-          <a href="https://wa.me/5561983555185?text=Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA." target="_blank" rel="noopener noreferrer">WhatsApp: ${isEn ? "+55 (61) 98355-5185" : "(61) 98355-5185"}</a>
+          <a href="https://wa.me/5561983555185?text=${isEn ? "Hello%2C%20I%20have%20a%20question%20about%20VERITAXA." : "Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA."}" target="_blank" rel="noopener noreferrer">WhatsApp: ${isEn ? "+55 (61) 98355-5185" : "(61) 98355-5185"}</a>
         </div>
       </div>`;
     document.body.appendChild(div);

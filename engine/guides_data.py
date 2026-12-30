@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any
 
 
+OG_IMAGE_URL = "https://raw.githubusercontent.com/veritaxa/veritaxa.github.io/main/web/assets/og-veritaxa.png"
+
+
 @dataclass(frozen=True)
 class GuideSpec:
     slug: str
@@ -319,11 +322,11 @@ def render_guides_hub(base_url: str, gsc_token: str, nav_links_html: str, footer
   <meta property="og:description" content="{ld['description']}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{base_url}/assets/og-veritaxa.png">
+  <meta property="og:image" content="{OG_IMAGE_URL}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{base_url}/assets/og-veritaxa.png">
+  <meta name="twitter:image" content="{OG_IMAGE_URL}">
   <link rel="stylesheet" href="../assets/style.css">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
@@ -398,7 +401,7 @@ def render_single_guide(
         "url": canonical,
         "datePublished": today,
         "dateModified": today,
-        "image": f"{base_url}/assets/og-veritaxa.png",
+        "image": OG_IMAGE_URL,
         "publisher": {"@type": "Organization", "name": "VERITAXA PRO", "url": f"{base_url}/"},
     }
     bread_ld = {
@@ -430,11 +433,11 @@ def render_single_guide(
   <meta property="og:description" content="{spec.meta_desc}">
   <meta property="og:type" content="article">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{base_url}/assets/og-veritaxa.png">
+  <meta property="og:image" content="{OG_IMAGE_URL}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{base_url}/assets/og-veritaxa.png">
+  <meta name="twitter:image" content="{OG_IMAGE_URL}">
   <link rel="stylesheet" href="../../assets/style.css">
   <script type="application/ld+json">{json.dumps(article_ld, ensure_ascii=False)}</script>
   <script type="application/ld+json">{json.dumps(bread_ld, ensure_ascii=False)}</script>

@@ -523,7 +523,7 @@ details.stj-accordion summary {
 
 /* Print / PDF Forensic Report Styling */
 @media print {
-  .topbar, .mode-tabs, .no-print, .pro-box, .seo-section, .footer { display: none !important; }
+  .topbar, .mode-tabs, .no-print, .pro-box, .seo-section, .footer, .vtx-modal-backdrop { display: none !important; }
   body { background: #fff; color: #000; }
   .hero { background: #fff; color: #000; padding: 10px 0 12px; border-bottom: 2px solid #0b1d2e; }
   .hero p, .hero-badge { color: #333; border-color: #999; background: none; }
@@ -534,3 +534,129 @@ details.stj-accordion summary {
   .print-only-header { display: block !important; margin-bottom: 12px; font-size: 12px; color: #333; }
 }
 .print-only-header { display: none; }
+
+/* Self-Service Promo Pricing Strip & Mercado Pago Transparent Pix Modal */
+.pro-promo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.pro-promo-badge {
+  background: rgba(200, 155, 60, 0.22);
+  border: 1px solid rgba(200, 155, 60, 0.65);
+  color: #fde68a;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.pro-status-pill {
+  background: rgba(15, 118, 110, 0.35);
+  border: 1px solid #5eead4;
+  color: #ccfbf1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.vtx-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 29, 46, 0.72);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.vtx-modal {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 780px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+}
+.vtx-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #f1f5f9;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--navy);
+}
+.vtx-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0 16px;
+}
+@media (max-width: 680px) {
+  .vtx-plans-grid { grid-template-columns: 1fr; }
+}
+.vtx-plan-card {
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #fafcff;
+  text-align: left;
+}
+.vtx-plan-card:hover { border-color: var(--navy-2); }
+.vtx-plan-card.selected {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: 0 4px 14px rgba(200, 155, 60, 0.2);
+}
+.vtx-plan-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--navy);
+  color: #f8de9d;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+.vtx-plan-name { font-size: 15px; font-weight: 800; color: var(--navy); }
+.vtx-plan-old { font-size: 12px; color: var(--muted); text-decoration: line-through; margin-top: 6px; }
+.vtx-plan-price { font-size: 22px; font-weight: 900; color: var(--emerald); line-height: 1.15; }
+.vtx-plan-desc { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+.vtx-pix-box {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  margin-top: 12px;
+}
+.vtx-pix-box img {
+  width: 210px;
+  height: 210px;
+  border: 6px solid #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  margin: 10px auto;
+  display: block;
+}
+.vtx-code-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}

@@ -10,11 +10,24 @@
   "use strict";
 
   const VERITAXA_PAYWALL = {
-    enabled: false, // Altere para true após configurar o checkoutUrl (Kiwify/Asaas/Stripe)
-    checkoutUrl: "",
-    unlockTokenParam: "pro",
-    validUnlockCode: "VERITAXA2027",
+    apiBase: "https://veritaxa-api.veritaxa.workers.dev",
+    mpConfigured: false, // Ativa automaticamente quando MP_ACCESS_TOKEN estiver salvo no Cloudflare Worker
+    pricing: {
+      promoActive: true,
+      promoLabelPt: "Oferta de Inauguração — Preço Fundador (30 dias)",
+      promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
+      plans: {
+        pass24h: { id: "pass24h", namePt: "Passe Pericial 24h", nameEn: "24h Forensic Pass", badgePt: "Avulso • Sem Assinatura", price: 19.90, regularPrice: 39.90, durationLabelPt: "24h de exportações ilimitadas" },
+        monthly: { id: "monthly", namePt: "PRO Mensal Ilimitado", nameEn: "PRO Monthly", badgePt: "80% abaixo da concorrência", price: 39.90, regularPrice: 79.90, durationLabelPt: "30 dias ilimitados • Sem fidelidade" },
+        annual: { id: "annual", namePt: "PRO Anual Escritório", nameEn: "PRO Annual", badgePt: "Equivale a R$ 24,75/mês", price: 297.00, regularPrice: 497.00, durationLabelPt: "12 meses de acesso ilimitado" },
+      },
+    },
   };
+
+  let activeLicense = null;
+  let pendingProAction = null;
+  let selectedPlanId = "monthly";
+  let pixPollTimer = null;
 
   const pageCfg = window.VERITAXA_PAGE || {
     lang: "pt",
@@ -36,14 +49,328 @@
     { creditor: "Banco D (Cheque Especial)", modality: "Cheque Esp.", balance: 6800, currentPayment: 460 },
   ];
 
+  function loadSavedLicense() {
+    try {
+      const raw = localStorage.getItem("veritaxa_pro_license");
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (obj && obj.code && obj.expiresAt && Date.now() < obj.expiresAt) return obj;
+      localStorage.removeItem("veritaxa_pro_license");
+    } catch (_) {}
+    return null;
+  }
+
+  function saveLicense(lic) {
+    activeLicense = lic;
+    try { localStorage.setItem("veritaxa_pro_license", JSON.stringify(lic)); } catch (_) {}
+    renderProStrip();
+  }
+
   function isProUnlocked() {
-    if (!VERITAXA_PAYWALL.enabled) return true;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get(VERITAXA_PAYWALL.unlockTokenParam) === VERITAXA_PAYWALL.validUnlockCode) {
-      try { localStorage.setItem("veritaxa_pro_unlocked", "1"); } catch (_) {}
-      return true;
+    if (!VERITAXA_PAYWALL.mpConfigured) return true;
+    if (!activeLicense) activeLicense = loadSavedLicense();
+    return Boolean(activeLicense && activeLicense.expiresAt && Date.now() < activeLicense.expiresAt);
+  }
+
+  function renderProStrip() {
+    const proBox = document.querySelector(".pro-box");
+    if (!proBox) return;
+    let strip = $("vtxProStrip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "vtxProStrip";
+      strip.className = "pro-promo-strip";
+      proBox.insertBefore(strip, proBox.firstChild);
     }
-    try { return localStorage.getItem("veritaxa_pro_unlocked") === "1"; } catch (_) { return false; }
+    const p = VERITAXA_PAYWALL.pricing;
+    const lic = activeLicense || loadSavedLicense();
+    const licHtml = lic
+      ? `<span class="pro-status-pill">&#10003; ${isEn ? "PRO Active" : "Acesso PRO Ativo"} (${lic.code})</span>`
+      : `<button id="btnOpenPlansInline" type="button" class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:3px 10px;">${isEn ? "View Plans / Enter Code" : "Ver Planos (a partir de R$ 19,90) / Já tenho código"}</button>`;
+    strip.innerHTML = `<span class="pro-promo-badge">${isEn ? p.promoLabelEn : p.promoLabelPt}</span>${licHtml}`;
+    const btn = $("btnOpenPlansInline");
+    if (btn) btn.addEventListener("click", () => openPayModal());
+  }
+
+  async function initBillingConfig() {
+    activeLicense = loadSavedLicense();
+    renderProStrip();
+    try {
+      const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/pricing`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.ok) {
+          VERITAXA_PAYWALL.mpConfigured = Boolean(data.mpConfigured);
+          if (data.pricing && data.pricing.plans) VERITAXA_PAYWALL.pricing = data.pricing;
+          renderProStrip();
+        }
+      }
+    } catch (_) {}
+
+    // Verifica retorno automático do Checkout Pro Mercado Pago (?mp_order=...)
+    const params = new URLSearchParams(window.location.search);
+    const mpOrder = params.get("mp_order");
+    if (mpOrder) {
+      checkOrderStatusOnce(mpOrder, true);
+    }
+
+    // Revalida licença salva contra o servidor KV
+    if (activeLicense && activeLicense.code) {
+      try {
+        const vr = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/verify-code?code=${encodeURIComponent(activeLicense.code)}`);
+        if (vr.ok) {
+          const vd = await vr.json();
+          if (!vd.valid) {
+            activeLicense = null;
+            try { localStorage.removeItem("veritaxa_pro_license"); } catch (_) {}
+            renderProStrip();
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  async function checkOrderStatusOnce(orderId, autoNotify) {
+    try {
+      const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/order-status?orderId=${encodeURIComponent(orderId)}`);
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (data.status === "approved" && data.accessCode) {
+        saveLicense({ code: data.accessCode, planId: data.planId, expiresAt: data.expiresAt });
+        if (autoNotify) {
+          openPayModal();
+          showUnlockedState(data.accessCode, data.expiresAt);
+        }
+        return data;
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function ensurePayModal() {
+    if ($("vtxPayModal")) return;
+    const div = document.createElement("div");
+    div.id = "vtxPayModal";
+    div.className = "vtx-modal-backdrop hidden";
+    div.innerHTML = `
+      <div class="vtx-modal" role="dialog" aria-modal="true" aria-labelledby="vtxModalTitle">
+        <button id="vtxModalClose" class="vtx-modal-close" type="button" aria-label="Fechar">&times;</button>
+        <div class="pro-promo-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border-color:#f59e0b;margin-bottom:8px;" id="vtxModalPromoBadge"></div>
+        <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">${isEn ? "Unlock VERITAXA PRO Exports" : "Desbloqueie as Exportações Auditáveis do VERITAXA PRO"}</h2>
+        <p style="margin:0;font-size:13px;color:#526377;">${isEn ? "Instant self-service unlock: open-formula Excel, printable PDF memo, legal memo + 8 expert questions, and 60-month Debt Plan." : "Liberação 100% automática em 2 segundos após o Pix: Planilha Excel com fórmulas abertas (3 abas), Memória em PDF, Petição + 8 Quesitos Sob Medida e Plano de Superendividamento 60m."}</p>
+
+        <div id="vtxStepPlans">
+          <div id="vtxPlansGrid" class="vtx-plans-grid"></div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="vtxBuyerEmail">${isEn ? "Email for receipt (optional)" : "Seu e-mail para recibo (opcional)"}</label>
+            <input id="vtxBuyerEmail" type="email" placeholder="advogado@escritorio.com.br">
+          </div>
+          <div class="btn-row">
+            <button id="vtxBtnPayPix" class="btn btn-gold" style="flex:1" type="button">${isEn ? "Pay with Pix (Instant 2s Unlock)" : "Pagar com Pix (Liberação Automática em 2s)"}</button>
+            <button id="vtxBtnPayCard" class="btn btn-outline" type="button">${isEn ? "Pay with Card (Mercado Pago)" : "Pagar com Cartão (Mercado Pago)"}</button>
+          </div>
+          <div id="vtxCheckoutErr" class="hint" style="color:#b91c1c;font-weight:700;margin-top:8px;"></div>
+        </div>
+
+        <div id="vtxStepPix" class="vtx-pix-box hidden">
+          <div style="font-weight:800;color:#14532d;font-size:16px;" id="vtxPixTitle">Escaneie o QR Code Pix no app do seu banco</div>
+          <div class="hint" style="color:#166534;">Confirmação 100% automática via Mercado Pago — não feche esta janela.</div>
+          <img id="vtxPixImg" alt="QR Code Pix VERITAXA">
+          <div class="btn-row" style="justify-content:center;margin-top:8px;">
+            <button id="vtxBtnCopyPix" class="btn btn-gold btn-sm" type="button">Copiar Código Pix (Copia e Cola)</button>
+            <button id="vtxBtnBackPlans" class="btn btn-outline btn-sm" type="button">Trocar Plano</button>
+          </div>
+          <div id="vtxPixPollStatus" class="hint" style="margin-top:10px;font-weight:700;color:#0f766e;">Aguardando pagamento Pix...</div>
+        </div>
+
+        <div id="vtxStepUnlocked" class="vtx-pix-box hidden">
+          <div style="font-weight:900;color:#0f766e;font-size:18px;">&#10003; Acesso VERITAXA PRO Liberado!</div>
+          <p style="font-size:13px;color:#166534;margin:6px 0 10px;">Guarde seu Código de Acesso abaixo para usar também em outro navegador ou computador:</p>
+          <div id="vtxIssuedCode" style="font-family:monospace;font-size:20px;font-weight:900;background:#fff;padding:10px 16px;border-radius:8px;border:1.5px dashed #0f766e;display:inline-block;letter-spacing:1px;"></div>
+          <div id="vtxIssuedExp" class="hint" style="margin-top:6px;"></div>
+          <div class="btn-row" style="justify-content:center;margin-top:12px;">
+            <button id="vtxBtnCopyCode" class="btn btn-outline btn-sm" type="button">Copiar Código</button>
+            <button id="vtxBtnContinueAction" class="btn btn-gold btn-sm" type="button">Continuar e Baixar Agora</button>
+          </div>
+        </div>
+
+        <div class="vtx-code-box">
+          <span style="font-size:12px;font-weight:700;color:#334155;">${isEn ? "Already have an access code?" : "Já tem código de acesso (VTX-...)? "}</span>
+          <input id="vtxExistingCode" type="text" placeholder="VTX-XXXX-XXXX-XXXX" style="max-width:210px;padding:6px 10px;font-size:13px;text-transform:uppercase;">
+          <button id="vtxBtnVerifyCode" class="btn btn-sm btn-outline" type="button">${isEn ? "Unlock" : "Ativar Código"}</button>
+          <span id="vtxVerifyMsg" class="hint" style="margin:0;font-weight:700;"></span>
+        </div>
+      </div>`;
+    document.body.appendChild(div);
+
+    $("vtxModalClose").addEventListener("click", closePayModal);
+    div.addEventListener("click", (e) => { if (e.target === div) closePayModal(); });
+    $("vtxBtnPayPix").addEventListener("click", () => startCheckout("pix"));
+    $("vtxBtnPayCard").addEventListener("click", () => startCheckout("card"));
+    $("vtxBtnBackPlans").addEventListener("click", () => {
+      stopPixPolling();
+      $("vtxStepPix").classList.add("hidden");
+      $("vtxStepPlans").classList.remove("hidden");
+    });
+    $("vtxBtnVerifyCode").addEventListener("click", verifyExistingCode);
+    $("vtxBtnContinueAction").addEventListener("click", () => {
+      closePayModal();
+      if (pendingProAction) {
+        const fn = pendingProAction;
+        pendingProAction = null;
+        fn();
+      }
+    });
+  }
+
+  function stopPixPolling() {
+    if (pixPollTimer) { clearInterval(pixPollTimer); pixPollTimer = null; }
+  }
+
+  function closePayModal() {
+    stopPixPolling();
+    const m = $("vtxPayModal");
+    if (m) m.classList.add("hidden");
+  }
+
+  function renderPlanCards() {
+    const grid = $("vtxPlansGrid");
+    if (!grid) return;
+    const plans = VERITAXA_PAYWALL.pricing.plans;
+    const badge = $("vtxModalPromoBadge");
+    if (badge) badge.textContent = isEn ? VERITAXA_PAYWALL.pricing.promoLabelEn : VERITAXA_PAYWALL.pricing.promoLabelPt;
+
+    const order = ["pass24h", "monthly", "annual"];
+    grid.innerHTML = order.map((id) => {
+      const pl = plans[id];
+      if (!pl) return "";
+      const sel = id === selectedPlanId ? "selected" : "";
+      const fmtBrl = (n) => `R$ ${Number(n).toFixed(2).replace(".", ",")}`;
+      return `
+        <button type="button" class="vtx-plan-card ${sel}" data-plan="${id}">
+          <span class="vtx-plan-badge">${pl.badgePt || ""}</span>
+          <div class="vtx-plan-name">${isEn ? (pl.nameEn || pl.namePt) : pl.namePt}</div>
+          <div class="vtx-plan-old">${fmtBrl(pl.regularPrice)}</div>
+          <div class="vtx-plan-price">${fmtBrl(pl.price)}</div>
+          <div class="vtx-plan-desc">${pl.durationLabelPt || ""}</div>
+        </button>`;
+    }).join("");
+
+    grid.querySelectorAll(".vtx-plan-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedPlanId = btn.dataset.plan;
+        renderPlanCards();
+      });
+    });
+  }
+
+  function openPayModal() {
+    ensurePayModal();
+    stopPixPolling();
+    $("vtxCheckoutErr").textContent = "";
+    $("vtxVerifyMsg").textContent = "";
+    $("vtxStepPix").classList.add("hidden");
+    $("vtxStepUnlocked").classList.add("hidden");
+    $("vtxStepPlans").classList.remove("hidden");
+    renderPlanCards();
+    $("vtxPayModal").classList.remove("hidden");
+  }
+
+  function showUnlockedState(code, expiresAt) {
+    stopPixPolling();
+    $("vtxStepPlans").classList.add("hidden");
+    $("vtxStepPix").classList.add("hidden");
+    $("vtxStepUnlocked").classList.remove("hidden");
+    $("vtxIssuedCode").textContent = code;
+    $("vtxIssuedExp").textContent = expiresAt ? `Válido até ${new Date(expiresAt).toLocaleString("pt-BR")}` : "";
+    $("vtxBtnCopyCode").onclick = () => {
+      navigator.clipboard.writeText(code).catch(() => {});
+      $("vtxBtnCopyCode").textContent = "Código Copiado!";
+    };
+  }
+
+  async function startCheckout(method) {
+    const errEl = $("vtxCheckoutErr");
+    errEl.textContent = "";
+    if (!VERITAXA_PAYWALL.mpConfigured) {
+      errEl.textContent = "Checkout Mercado Pago em fase final de ativação (as exportações estão liberadas gratuitamente durante o teste!).";
+      return;
+    }
+    const btnPix = $("vtxBtnPayPix");
+    const btnCard = $("vtxBtnPayCard");
+    btnPix.disabled = true;
+    btnCard.disabled = true;
+    try {
+      const email = ($("vtxBuyerEmail") && $("vtxBuyerEmail").value.trim()) || "";
+      const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: selectedPlanId, method, email }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        errEl.textContent = data.message || data.detail || "Não foi possível iniciar o pagamento. Tente novamente.";
+        return;
+      }
+      if (method === "card" && data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      // Exibe Pix Transparente na hora
+      $("vtxStepPlans").classList.add("hidden");
+      $("vtxStepPix").classList.remove("hidden");
+      $("vtxPixTitle").textContent = `Pix de R$ ${Number(data.amount).toFixed(2).replace(".", ",")} — ${data.planName}`;
+      if (data.qrCodeBase64) $("vtxPixImg").src = `data:image/png;base64,${data.qrCodeBase64}`;
+      $("vtxBtnCopyPix").onclick = () => {
+        navigator.clipboard.writeText(data.qrCode || "").catch(() => {});
+        $("vtxBtnCopyPix").textContent = "Pix Copiado! Cole no app do banco";
+      };
+      $("vtxPixPollStatus").textContent = "Aguardando confirmação automática do Pix (verificando a cada 3s)...";
+      stopPixPolling();
+      pixPollTimer = setInterval(async () => {
+        const st = await checkOrderStatusOnce(data.orderId, false);
+        if (st && st.status === "approved" && st.accessCode) {
+          showUnlockedState(st.accessCode, st.expiresAt);
+          if (pendingProAction) {
+            const fn = pendingProAction;
+            pendingProAction = null;
+            setTimeout(fn, 600);
+          }
+        }
+      }, 3000);
+    } catch (_) {
+      errEl.textContent = "Erro de conexão com o servidor de pagamentos. Tente novamente.";
+    } finally {
+      btnPix.disabled = false;
+      btnCard.disabled = false;
+    }
+  }
+
+  async function verifyExistingCode() {
+    const inp = $("vtxExistingCode");
+    const msg = $("vtxVerifyMsg");
+    const code = (inp && inp.value || "").trim().toUpperCase();
+    if (!code) return;
+    msg.style.color = "#526377";
+    msg.textContent = "Validando...";
+    try {
+      const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/verify-code?code=${encodeURIComponent(code)}`);
+      const data = await resp.json();
+      if (data.valid) {
+        saveLicense({ code: data.code, planId: data.planId, expiresAt: data.expiresAt });
+        msg.style.color = "#0f766e";
+        msg.textContent = "Código válido! Acesso liberado.";
+        showUnlockedState(data.code, data.expiresAt);
+      } else {
+        msg.style.color = "#b91c1c";
+        msg.textContent = "Código inválido ou expirado.";
+      }
+    } catch (_) {
+      msg.style.color = "#b91c1c";
+      msg.textContent = "Erro ao validar código.";
+    }
   }
 
   function fmtMoney(v) {
@@ -485,8 +812,8 @@ ${lines}
   // ==================== EXPORTAÇÕES & PAYWALL SELF-SERVICE ====================
   function handleProAction(actionFn) {
     if (isProUnlocked()) { actionFn(); return; }
-    if (VERITAXA_PAYWALL.checkoutUrl) window.open(VERITAXA_PAYWALL.checkoutUrl, "_blank", "noopener");
-    else alert("Configure checkoutUrl em VERITAXA_PAYWALL para ativar o checkout Pix.");
+    pendingProAction = actionFn;
+    openPayModal();
   }
 
   function triggerBlobDownload(content, mime, filename) {
@@ -541,10 +868,23 @@ ${lines}
     if ($("modality")) $("modality").addEventListener("change", refreshBacenRate);
     if ($("contractDate")) $("contractDate").addEventListener("change", refreshBacenRate);
 
-    ["contractLabel", "principal", "embeddedFees", "installment", "totalInstallments", "paidInstallments", "declaredRate", "bacenRate", "showAllRows"].forEach((id) => {
+    ["contractLabel", "principal", "embeddedFees", "installment", "totalInstallments", "paidInstallments", "declaredRate", "bacenRate"].forEach((id) => {
       const el = $(id);
-      if (el) el.addEventListener(el.type === "checkbox" ? "change" : "input", calculateContract);
+      if (el) el.addEventListener("input", calculateContract);
     });
+    if ($("showAllRows")) {
+      $("showAllRows").addEventListener("change", (e) => {
+        if (e.target.checked && !isProUnlocked()) {
+          e.target.checked = false;
+          handleProAction(() => {
+            $("showAllRows").checked = true;
+            calculateContract();
+          });
+          return;
+        }
+        calculateContract();
+      });
+    }
 
     ["feeSeguro", "feeAvaliacao", "feeRegistro", "feeTerceiros", "feeTac"].forEach((id) => {
       const el = $(id);
@@ -640,6 +980,7 @@ ${lines}
     populateModalities();
     renderSuperDebtsInputs();
     bindEvents();
+    initBillingConfig();
     switchMode(pageCfg.defaultMode || "contract");
     refreshBacenRate();
   });

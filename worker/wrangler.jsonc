@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "veritaxa-api",
+  "main": "veritaxa-api.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "VERITAXA_LICENSES",
+      "id": "feff83d7462543488945461794cc38e9"
+    }
+  ]
+}

@@ -21,11 +21,11 @@
       promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
       promoEndsAt: "2027-01-29T23:59:59-03:00",
       plans: {
-        pass24h: { id: "pass24h", namePt: "Passe Individual 24h", nameEn: "24h Individual Pass", badgePt: "Avulso Pix • 24h", price: 29.90, regularPrice: 49.90, durationLabelPt: "Contratos, RMC, Superendiv., Benford + Grafo", entitlements: ["contract", "rmc", "super", "benford", "graph"] },
-        pro_lote: { id: "pro_lote", namePt: "PRO Lote & Recorrência", nameEn: "PRO Batch Monthly", badgePt: "Escritórios • 70% abaixo da concorrência", price: 59.90, regularPrice: 119.90, durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo", entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"] },
-        impugnacao: { id: "impugnacao", namePt: "Impugnação de Cálculos PRO", nameEn: "Calculation Challenge PRO (AI)", badgePt: "Carro-Chefe • Ticket Premium 48h", price: 97.00, regularPrice: 197.00, durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo", entitlements: ["impugnacao", "graph"] },
-        black_mensal: { id: "black_mensal", namePt: "VERITAXA BLACK Mensal", nameEn: "VERITAXA BLACK Monthly", badgePt: "Tudo Incluso • Impugnação + Lote", price: 149.90, regularPrice: 279.90, durationLabelPt: "30 dias: Acesso Total Ilimitado (IA + Lote + Grafos)", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
-        black_anual: { id: "black_anual", namePt: "VERITAXA BLACK Anual", nameEn: "VERITAXA BLACK Annual", badgePt: "R$ 83,08/mês • 12 meses", price: 997.00, regularPrice: 1797.00, durationLabelPt: "12 meses: Acesso Total Ilimitado para Escritórios", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
+        pass24h: { id: "pass24h", namePt: "Passe Individual 24h", nameEn: "24h Individual Pass", badgePt: "Avulso Pix • 24h", badgeEn: "One-Time • 24h Access", price: 29.90, regularPrice: 49.90, durationLabelPt: "Contratos, RMC, Superendiv., Benford + Grafo", durationLabelEn: "24h: Loans, RMC, Debt Plan, Benford + Graph", entitlements: ["contract", "rmc", "super", "benford", "graph"] },
+        pro_lote: { id: "pro_lote", namePt: "PRO Lote & Recorrência", nameEn: "PRO Law Firm Batch", badgePt: "Escritórios • 70% abaixo da concorrência", badgeEn: "Law Firms • Best Recurring", price: 59.90, regularPrice: 119.90, durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo", durationLabelEn: "30 days: Multi-Loan Batch Audit + Brief + Graph", entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"] },
+        impugnacao: { id: "impugnacao", namePt: "Impugnação de Cálculos PRO", nameEn: "Calculation Challenge PRO (AI)", badgePt: "Carro-Chefe • Ticket Premium 48h", badgeEn: "Flagship • High-Value 48h", price: 97.00, regularPrice: 197.00, durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo", durationLabelEn: "48h: Judgment vs. Claim (AI) + Excess Audit + Graph", entitlements: ["impugnacao", "graph"] },
+        black_mensal: { id: "black_mensal", namePt: "VERITAXA BLACK Mensal", nameEn: "VERITAXA BLACK Monthly", badgePt: "Tudo Incluso • Impugnação + Lote", badgeEn: "All-Access Unlimited", price: 149.90, regularPrice: 279.90, durationLabelPt: "30 dias: Acesso Total Ilimitado (IA + Lote + Grafos)", durationLabelEn: "30 days: Full Suite (AI Challenge + Batch + Graphs)", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
+        black_anual: { id: "black_anual", namePt: "VERITAXA BLACK Anual", nameEn: "VERITAXA BLACK Annual", badgePt: "R$ 83,08/mês • 12 meses", badgeEn: "Best Annual Value (12m)", price: 997.00, regularPrice: 1797.00, durationLabelPt: "12 meses: Acesso Total Ilimitado para Escritórios", durationLabelEn: "12 months: Unlimited All-Access for Law Firms", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
       },
     },
   };
@@ -103,6 +103,75 @@
         "Classificação forense automática pelo critério de Nigrini",
         "Desvio dígito a dígito (1 a 9) em pontos percentuais",
         "Acesso incluso no Passe 24h, PRO Lote e VERITAXA BLACK",
+      ],
+      recPlan: "pass24h",
+    },
+  };
+
+  const MODULE_VAULT_META_EN = {
+    impugnacao: {
+      title: "Automated Calculation Challenge (Judgment × Opposing Report)",
+      subtitle: "VERITAXA Flagship Product: deterministic Excess Execution audit, Judgment × Claim Visual Graph, open-formula Excel workbook, and AI-assisted structured challenge brief.",
+      bullets: [
+        "Exact Judgment vs. Opposing Calculation cross-check",
+        "Quantified Excess Execution overcharge (amount & %)",
+        "Interactive Layperson & Court Graph (PNG/SVG export)",
+        "Ready-to-review Challenge Brief + open-formula Excel",
+      ],
+      recPlan: "impugnacao",
+    },
+    batch: {
+      title: "Law Firm Batch Banking & Over-Indebtedness Audit (Multi-Loan)",
+      subtitle: "Upload multiple loan PDFs or CSV rows, benchmark every contract against official Central Bank series (SGS) in seconds, view the Portfolio Graph, and generate an Integrated Brief + Excel.",
+      bullets: [
+        "Simultaneous multi-contract Central Bank (SGS) audit",
+        "Abusiveness ranking + bundled fee cascade detection",
+        "Consolidated Portfolio Graph (for clients & judges)",
+        "Integrated Complaint + 1-click export to 60-Month Plan",
+      ],
+      recPlan: "pro_lote",
+    },
+    contract: {
+      title: "Forensic Loan Audit & Interactive Central Bank Graph",
+      subtitle: "100% paid VERITAXA suite: unlock true effective IRR, live Central Bank (SGS) benchmark, bundled fee cascade impact, Layperson Graph, open-formula Excel, and Brief + 8 Expert Questions.",
+      bullets: [
+        "True Effective IRR + Live Official Central Bank Average",
+        "Interactive Layperson Graph (PNG/SVG for filings)",
+        "Full Price, SAC & Gauss (Simple Interest) recalculations",
+        "3-tab open-formula Excel + Technical Brief & 8 Questions",
+      ],
+      recPlan: "pass24h",
+    },
+    rmc: {
+      title: "RMC / RCC Payroll Credit Card Conversion Audit",
+      subtitle: "Unlock full conversion into a standard fixed-term payroll loan at the official Central Bank rate (SGS 25468), simple & double overpayment totals, and fair remaining balance.",
+      bullets: [
+        "RMC/RCC conversion to standard payroll loan (SGS 25468)",
+        "Simple and double statutory restitution calculation",
+        "Fair remaining balance or post-payoff surplus",
+        "Included in 24h Pass, PRO Batch, and VERITAXA BLACK",
+      ],
+      recPlan: "pass24h",
+    },
+    super: {
+      title: "60-Month Over-Indebtedness Restructuring Plan + Family Graph",
+      subtitle: "Unlock pro-rata creditor allocation (pari passu), essential living minimum protection, visual Hearing Graph, open-formula Excel workbook, and structured legal plan draft.",
+      bullets: [
+        "Living minimum protection + up to 180-day grace period",
+        "Didactic Visual Graph ready for conciliation hearings",
+        "Pro-rata allocation schedule across multiple lenders",
+        "Open-formula Excel + complete restructuring draft",
+      ],
+      recPlan: "pass24h",
+    },
+    benford: {
+      title: "Forensic Statistical Audit — Benford's Law (Nigrini Criteria)",
+      subtitle: "Unlock full first-digit conformity testing (MAD & Chi-Square) to detect anomalies in bank statements, fee ledgers, and corporate financial data.",
+      bullets: [
+        "Exact MAD (Mean Absolute Deviation) & Chi-Square scores",
+        "Automatic forensic classification by Nigrini thresholds",
+        "Digit-by-digit (1–9) deviation breakdown in p.p.",
+        "Included in 24h Pass, PRO Batch, and VERITAXA BLACK",
       ],
       recPlan: "pass24h",
     },
@@ -225,16 +294,19 @@
     }
     contentEl.classList.add("hidden");
     vaultEl.classList.remove("hidden");
-    const meta = MODULE_VAULT_META[moduleKey] || MODULE_VAULT_META.contract;
+    const metaDict = isEn ? MODULE_VAULT_META_EN : MODULE_VAULT_META;
+    const meta = metaDict[moduleKey] || metaDict.contract;
     const pl = (VERITAXA_PAYWALL.pricing.plans || {})[meta.recPlan] || VERITAXA_PAYWALL.pricing.plans.pass24h;
+    const planDisplayName = isEn ? (pl.nameEn || pl.namePt) : pl.namePt;
+    const promoBadgeTxt = isEn ? (VERITAXA_PAYWALL.pricing.promoLabelEn || VERITAXA_PAYWALL.pricing.promoLabelPt) : VERITAXA_PAYWALL.pricing.promoLabelPt;
     const upgradeNote = activeLicense
-      ? `<div class="hint" style="color:#fde68a;margin-bottom:10px;font-weight:700;">Seu plano atual (${activeLicense.planName || activeLicense.planId}) não inclui este módulo. Faça upgrade instantâneo abaixo:</div>`
+      ? `<div class="hint" style="color:#fde68a;margin-bottom:10px;font-weight:700;">${isEn ? `Your current plan (${activeLicense.planName || activeLicense.planId}) does not include this module. Upgrade instantly below:` : `Seu plano atual (${activeLicense.planName || activeLicense.planId}) não inclui este módulo. Faça upgrade instantâneo abaixo:`}</div>`
       : "";
     vaultEl.innerHTML = `
       <div class="vtx-locked-vault">
         <div class="vtx-vault-icon">&#128274;</div>
         <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-          <span class="pro-promo-badge">${VERITAXA_PAYWALL.pricing.promoLabelPt}</span>
+          <span class="pro-promo-badge">${promoBadgeTxt}</span>
           <span class="pro-countdown-pill js-vtx-countdown"></span>
         </div>
         <h3>${meta.title}</h3>
@@ -244,21 +316,21 @@
           ${meta.bullets.map((b) => `<div>&#10003; ${b}</div>`).join("")}
         </div>
         <div class="vtx-vault-price-tag">
-          <span>A partir de</span>
+          <span>${isEn ? "Starting at" : "A partir de"}</span>
           <s>${fmtBrl(pl.regularPrice)}</s>
           <strong>${fmtBrl(pl.price)}</strong>
-          <span style="font-size:12px;color:#cbd5e1;">(${pl.namePt})</span>
+          <span style="font-size:12px;color:#cbd5e1;">(${planDisplayName})</span>
         </div>
         <div class="btn-row" style="justify-content:center;">
           <button type="button" class="btn btn-gold js-unlock-module" data-plan="${meta.recPlan}">
-            Liberar Agora via Pix (2s) ou Cartão
+            ${isEn ? "Unlock Now via Pix (2s) or Card" : "Liberar Agora via Pix (2s) ou Cartão"}
           </button>
           <button type="button" class="btn btn-outline js-unlock-module" data-plan="black_mensal">
-            Ver VERITAXA BLACK (Tudo Incluso)
+            ${isEn ? "View VERITAXA BLACK (All-Access)" : "Ver VERITAXA BLACK (Tudo Incluso)"}
           </button>
         </div>
         <div class="hint" style="color:#cbd5e1;margin-top:12px;">
-          Acesso 100% self-service via Mercado Pago (Pix com liberação automática em 2 segundos). Nenhum dado de contrato sai do seu navegador.
+          ${isEn ? "100% self-service instant unlock via Mercado Pago (Pix in 2s or Card). Your contract PDFs never leave your browser." : "Acesso 100% self-service via Mercado Pago (Pix com liberação automática em 2 segundos). Nenhum dado de contrato sai do seu navegador."}
         </div>
       </div>`;
     vaultEl.querySelectorAll(".js-unlock-module").forEach((btn) => {
@@ -350,53 +422,53 @@
     div.className = "vtx-modal-backdrop hidden";
     div.innerHTML = `
       <div class="vtx-modal" role="dialog" aria-modal="true" aria-labelledby="vtxModalTitle">
-        <button id="vtxModalClose" class="vtx-modal-close" type="button" aria-label="Fechar">&times;</button>
+        <button id="vtxModalClose" class="vtx-modal-close" type="button" aria-label="${isEn ? "Close" : "Fechar"}">&times;</button>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
           <div class="pro-promo-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border-color:#f59e0b;" id="vtxModalPromoBadge"></div>
           <span class="modal-countdown-pill js-vtx-countdown"></span>
         </div>
-        <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">Escolha seu Plano VERITAXA PRO (100% Self-Service)</h2>
-        <p style="margin:0;font-size:13px;color:#526377;">Liberação automática em 2 segundos após o Pix via Mercado Pago. Sem atendimento manual, com código pessoal reutilizável em qualquer computador.</p>
+        <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">${isEn ? "Choose Your VERITAXA PRO Plan (100% Self-Service)" : "Escolha seu Plano VERITAXA PRO (100% Self-Service)"}</h2>
+        <p style="margin:0;font-size:13px;color:#526377;">${isEn ? "Automatic unlock in 2 seconds via Pix or Card (Mercado Pago). No manual calls, with a reusable personal access code across devices." : "Liberação automática em 2 segundos após o Pix via Mercado Pago. Sem atendimento manual, com código pessoal reutilizável em qualquer computador."}</p>
 
         <div id="vtxStepPlans">
           <div id="vtxPlansGrid" class="vtx-plans-grid"></div>
           <div class="form-group" style="margin-bottom:10px;">
-            <label for="vtxBuyerEmail">Seu e-mail para recibo (opcional)</label>
-            <input id="vtxBuyerEmail" type="email" placeholder="advogado@escritorio.com.br">
+            <label for="vtxBuyerEmail">${isEn ? "Receipt email (optional)" : "Seu e-mail para recibo (opcional)"}</label>
+            <input id="vtxBuyerEmail" type="email" placeholder="${isEn ? "counsel@lawfirm.com" : "advogado@escritorio.com.br"}">
           </div>
           <div class="btn-row">
-            <button id="vtxBtnPayPix" class="btn btn-gold" style="flex:1" type="button">Pagar com Pix (Liberação Automática em 2s)</button>
-            <button id="vtxBtnPayCard" class="btn btn-outline" type="button">Pagar com Cartão (Mercado Pago)</button>
+            <button id="vtxBtnPayPix" class="btn btn-gold" style="flex:1" type="button">${isEn ? "Pay with Pix (Instant 2s Unlock)" : "Pagar com Pix (Liberação Automática em 2s)"}</button>
+            <button id="vtxBtnPayCard" class="btn btn-outline" type="button">${isEn ? "Pay with Card (Mercado Pago)" : "Pagar com Cartão (Mercado Pago)"}</button>
           </div>
           <div id="vtxCheckoutErr" class="hint" style="color:#b91c1c;font-weight:700;margin-top:8px;"></div>
         </div>
 
         <div id="vtxStepPix" class="vtx-pix-box hidden">
-          <div style="font-weight:800;color:#14532d;font-size:16px;" id="vtxPixTitle">Escaneie o QR Code Pix no app do seu banco</div>
-          <div class="hint" style="color:#166534;">Confirmação 100% automática via Mercado Pago — não feche esta janela.</div>
+          <div style="font-weight:800;color:#14532d;font-size:16px;" id="vtxPixTitle">${isEn ? "Scan the Pix QR Code in your banking app" : "Escaneie o QR Code Pix no app do seu banco"}</div>
+          <div class="hint" style="color:#166534;">${isEn ? "100% automatic confirmation via Mercado Pago — keep this window open." : "Confirmação 100% automática via Mercado Pago — não feche esta janela."}</div>
           <img id="vtxPixImg" alt="QR Code Pix VERITAXA">
           <div class="btn-row" style="justify-content:center;margin-top:8px;">
-            <button id="vtxBtnCopyPix" class="btn btn-gold btn-sm" type="button">Copiar Código Pix (Copia e Cola)</button>
-            <button id="vtxBtnBackPlans" class="btn btn-outline btn-sm" type="button">Trocar Plano</button>
+            <button id="vtxBtnCopyPix" class="btn btn-gold btn-sm" type="button">${isEn ? "Copy Pix Code" : "Copiar Código Pix (Copia e Cola)"}</button>
+            <button id="vtxBtnBackPlans" class="btn btn-outline btn-sm" type="button">${isEn ? "Change Plan" : "Trocar Plano"}</button>
           </div>
-          <div id="vtxPixPollStatus" class="hint" style="margin-top:10px;font-weight:700;color:#0f766e;">Aguardando pagamento Pix...</div>
+          <div id="vtxPixPollStatus" class="hint" style="margin-top:10px;font-weight:700;color:#0f766e;">${isEn ? "Waiting for Pix confirmation..." : "Aguardando pagamento Pix..."}</div>
         </div>
 
         <div id="vtxStepUnlocked" class="vtx-pix-box hidden">
-          <div style="font-weight:900;color:#0f766e;font-size:18px;">&#10003; Acesso VERITAXA Liberado com Sucesso!</div>
-          <p style="font-size:13px;color:#166534;margin:6px 0 10px;">Guarde seu Código de Acesso abaixo para utilizar também em outros dispositivos:</p>
+          <div style="font-weight:900;color:#0f766e;font-size:18px;">&#10003; ${isEn ? "VERITAXA Access Unlocked Successfully!" : "Acesso VERITAXA Liberado com Sucesso!"}</div>
+          <p style="font-size:13px;color:#166534;margin:6px 0 10px;">${isEn ? "Save your Access Code below to use on other devices as well:" : "Guarde seu Código de Acesso abaixo para utilizar também em outros dispositivos:"}</p>
           <div id="vtxIssuedCode" style="font-family:monospace;font-size:20px;font-weight:900;background:#fff;padding:10px 16px;border-radius:8px;border:1.5px dashed #0f766e;display:inline-block;letter-spacing:1px;"></div>
           <div id="vtxIssuedExp" class="hint" style="margin-top:6px;"></div>
           <div class="btn-row" style="justify-content:center;margin-top:12px;">
-            <button id="vtxBtnCopyCode" class="btn btn-outline btn-sm" type="button">Copiar Código</button>
-            <button id="vtxBtnContinueAction" class="btn btn-gold btn-sm" type="button">Ver Meus Cálculos e Grafo Agora</button>
+            <button id="vtxBtnCopyCode" class="btn btn-outline btn-sm" type="button">${isEn ? "Copy Code" : "Copiar Código"}</button>
+            <button id="vtxBtnContinueAction" class="btn btn-gold btn-sm" type="button">${isEn ? "Open My Audits & Graphs Now" : "Ver Meus Cálculos e Grafo Agora"}</button>
           </div>
         </div>
 
         <div class="vtx-code-box">
-          <span style="font-size:12px;font-weight:700;color:#334155;">Já tem código de acesso (VTX-...)?</span>
+          <span style="font-size:12px;font-weight:700;color:#334155;">${isEn ? "Already have an access code (VTX-...)?" : "Já tem código de acesso (VTX-...)? "}</span>
           <input id="vtxExistingCode" type="text" placeholder="VTX-XXXX-XXXX-XXXX" style="max-width:210px;padding:6px 10px;font-size:13px;text-transform:uppercase;">
-          <button id="vtxBtnVerifyCode" class="btn btn-sm btn-outline" type="button">Ativar Código</button>
+          <button id="vtxBtnVerifyCode" class="btn btn-sm btn-outline" type="button">${isEn ? "Activate Code" : "Ativar Código"}</button>
           <span id="vtxVerifyMsg" class="hint" style="margin:0;font-weight:700;"></span>
         </div>
       </div>`;
@@ -430,11 +502,11 @@
       const sel = id === selectedPlanId ? "selected" : "";
       const flag = id === "impugnacao" || id === "black_mensal" ? "flagship" : "";
       return `<button type="button" class="vtx-plan-card ${flag} ${sel}" data-plan="${id}">
-        <span class="vtx-plan-badge">${pl.badgePt || ""}</span>
-        <div class="vtx-plan-name">${pl.namePt}</div>
+        <span class="vtx-plan-badge">${(isEn ? (pl.badgeEn || pl.badgePt) : pl.badgePt) || ""}</span>
+        <div class="vtx-plan-name">${isEn ? (pl.nameEn || pl.namePt) : pl.namePt}</div>
         <div class="vtx-plan-old">${fmtBrl(pl.regularPrice)}</div>
         <div class="vtx-plan-price">${fmtBrl(pl.price)}</div>
-        <div class="vtx-plan-desc">${pl.durationLabelPt || ""}</div>
+        <div class="vtx-plan-desc">${(isEn ? (pl.durationLabelEn || pl.durationLabelPt) : pl.durationLabelPt) || ""}</div>
       </button>`;
     }).join("");
     grid.querySelectorAll(".vtx-plan-card").forEach((btn) => btn.addEventListener("click", () => { selectedPlanId = btn.dataset.plan; renderPlanCards(); }));
@@ -461,8 +533,8 @@
     $("vtxStepPix").classList.add("hidden");
     $("vtxStepUnlocked").classList.remove("hidden");
     $("vtxIssuedCode").textContent = code;
-    $("vtxIssuedExp").textContent = expiresAt ? `Válido até ${new Date(expiresAt).toLocaleString("pt-BR")}` : "";
-    $("vtxBtnCopyCode").onclick = () => { navigator.clipboard.writeText(code).catch(() => {}); $("vtxBtnCopyCode").textContent = "Código Copiado!"; };
+    $("vtxIssuedExp").textContent = expiresAt ? `${isEn ? "Valid until" : "Válido até"} ${new Date(expiresAt).toLocaleString(isEn ? "en-US" : "pt-BR")}` : "";
+    $("vtxBtnCopyCode").onclick = () => { navigator.clipboard.writeText(code).catch(() => {}); $("vtxBtnCopyCode").textContent = isEn ? "Code Copied!" : "Código Copiado!"; };
   }
 
   async function startCheckout(method) {
@@ -479,14 +551,14 @@
         body: JSON.stringify({ planId: selectedPlanId, method, email }),
       });
       const data = await resp.json();
-      if (!resp.ok) { errEl.textContent = data.message || data.detail || "Não foi possível iniciar o pagamento."; return; }
+      if (!resp.ok) { errEl.textContent = data.message || data.detail || (isEn ? "Could not start checkout." : "Não foi possível iniciar o pagamento."); return; }
       if (method === "card" && data.checkoutUrl) { window.location.href = data.checkoutUrl; return; }
       $("vtxStepPlans").classList.add("hidden");
       $("vtxStepPix").classList.remove("hidden");
-      $("vtxPixTitle").textContent = `Pix de ${fmtBrl(data.amount)} — ${data.planName}`;
+      $("vtxPixTitle").textContent = isEn ? `Pix ${fmtBrl(data.amount)} — ${data.planName}` : `Pix de ${fmtBrl(data.amount)} — ${data.planName}`;
       if (data.qrCodeBase64) $("vtxPixImg").src = `data:image/png;base64,${data.qrCodeBase64}`;
-      $("vtxBtnCopyPix").onclick = () => { navigator.clipboard.writeText(data.qrCode || "").catch(() => {}); $("vtxBtnCopyPix").textContent = "Pix Copiado! Cole no app do banco"; };
-      $("vtxPixPollStatus").textContent = "Aguardando confirmação automática do Pix (verificando a cada 3s)...";
+      $("vtxBtnCopyPix").onclick = () => { navigator.clipboard.writeText(data.qrCode || "").catch(() => {}); $("vtxBtnCopyPix").textContent = isEn ? "Pix Copied! Paste in your bank app" : "Pix Copiado! Cole no app do banco"; };
+      $("vtxPixPollStatus").textContent = isEn ? "Waiting for automatic Pix confirmation (checking every 3s)..." : "Aguardando confirmação automática do Pix (verificando a cada 3s)...";
       stopPixPolling();
       pixPollTimer = setInterval(async () => {
         const st = await checkOrderStatusOnce(data.orderId, false);
@@ -495,7 +567,7 @@
           if (pendingProAction) { const fn = pendingProAction; pendingProAction = null; setTimeout(fn, 600); }
         }
       }, 3000);
-    } catch (_) { errEl.textContent = "Erro de conexão com o servidor de pagamentos."; }
+    } catch (_) { errEl.textContent = isEn ? "Connection error with payment server." : "Erro de conexão com o servidor de pagamentos."; }
     finally { btnPix.disabled = false; btnCard.disabled = false; }
   }
 
@@ -503,18 +575,18 @@
     const inp = $("vtxExistingCode"); const msg = $("vtxVerifyMsg");
     const code = (inp && inp.value || "").trim().toUpperCase();
     if (!code) return;
-    msg.style.color = "#526377"; msg.textContent = "Validando...";
+    msg.style.color = "#526377"; msg.textContent = isEn ? "Validating..." : "Validando...";
     try {
       const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/verify-code?code=${encodeURIComponent(code)}`);
       const data = await resp.json();
       if (data.valid) {
         saveLicense({ code: data.code, planId: data.planId, planName: data.planName, entitlements: data.entitlements, expiresAt: data.expiresAt });
-        msg.style.color = "#0f766e"; msg.textContent = "Código válido! Acesso liberado.";
+        msg.style.color = "#0f766e"; msg.textContent = isEn ? "Valid code! Access unlocked." : "Código válido! Acesso liberado.";
         showUnlockedState(data.code, data.expiresAt);
       } else {
-        msg.style.color = "#b91c1c"; msg.textContent = "Código inválido ou expirado.";
+        msg.style.color = "#b91c1c"; msg.textContent = isEn ? "Invalid or expired code." : "Código inválido ou expirado.";
       }
-    } catch (_) { msg.style.color = "#b91c1c"; msg.textContent = "Erro ao validar código."; }
+    } catch (_) { msg.style.color = "#b91c1c"; msg.textContent = isEn ? "Error validating code." : "Erro ao validar código."; }
   }
 
   function requireModule(moduleKey, actionFn) {
@@ -580,17 +652,18 @@
 
     const outEl = $("impDraftOutput");
     const aiBadge = $("impAiStatus");
-    const detText = window.VeritaxaImpugnacao.buildDeterministicImpugnacaoText(rep);
+    const detText = window.VeritaxaImpugnacao.buildDeterministicImpugnacaoText(rep, isEn);
     if (outEl) outEl.value = detText;
-    if (aiBadge) aiBadge.textContent = "Redação Determinística Auditada (Zero Alucinação)";
+    if (aiBadge) aiBadge.textContent = isEn ? "Audited Deterministic Draft (Zero Hallucination)" : "Redação Determinística Auditada (Zero Alucinação)";
 
     if (useAiEnhance && activeLicense && activeLicense.code) {
-      if (aiBadge) aiBadge.textContent = "Refinando tópicos jurídicos via IA Híbrida (preservando números auditados)...";
+      if (aiBadge) aiBadge.textContent = isEn ? "Refining legal topics via Hybrid AI (preserving audited figures)..." : "Refinando tópicos jurídicos via IA Híbrida (preservando números auditados)...";
       try {
         const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/ai/impugnacao`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-Veritaxa-Code": activeLicense.code },
           body: JSON.stringify({
+            lang: isEn ? "en" : "pt",
             audit: rep,
             sentenceExcerpt: ($("impSentText") && $("impSentText").value) || "",
             calcExcerpt: ($("impCalcText") && $("impCalcText").value) || "",
@@ -638,12 +711,12 @@
     if (!host) return;
     host.innerHTML = batchContracts.map((c, idx) => `
       <div class="debt-row" data-idx="${idx}" style="grid-template-columns:1.4fr 1fr 0.8fr 0.8fr 0.8fr auto;">
-        <div><label>Contrato</label><input type="text" class="bt-lbl" value="${c.label}"></div>
-        <div><label>Data (AAAA-MM)</label><input type="month" class="bt-dt" value="${c.contractDate}"></div>
-        <div><label>Financiado (R$)</label><input type="number" step="100" class="bt-pr" value="${c.principal}"></div>
-        <div><label>Tarifas (R$)</label><input type="number" step="50" class="bt-fe" value="${c.fees}"></div>
-        <div><label>Parcela (R$)</label><input type="number" step="10" class="bt-pmt" value="${c.installment}"></div>
-        <button type="button" class="btn btn-sm btn-danger bt-del" title="Remover">&times;</button>
+        <div><label>${isEn ? "Contract" : "Contrato"}</label><input type="text" class="bt-lbl" value="${c.label}"></div>
+        <div><label>${isEn ? "Date (YYYY-MM)" : "Data (AAAA-MM)"}</label><input type="month" class="bt-dt" value="${c.contractDate}"></div>
+        <div><label>${isEn ? "Principal" : "Financiado (R$)"}</label><input type="number" step="100" class="bt-pr" value="${c.principal}"></div>
+        <div><label>${isEn ? "Fees" : "Tarifas (R$)"}</label><input type="number" step="50" class="bt-fe" value="${c.fees}"></div>
+        <div><label>${isEn ? "Payment" : "Parcela (R$)"}</label><input type="number" step="10" class="bt-pmt" value="${c.installment}"></div>
+        <button type="button" class="btn btn-sm btn-danger bt-del" title="${isEn ? "Remove" : "Remover"}">&times;</button>
       </div>`).join("");
     host.querySelectorAll(".debt-row").forEach((row) => {
       const idx = parseInt(row.dataset.idx, 10);
@@ -662,14 +735,14 @@
     const stEl = $("batchStatus");
     if (stEl) stEl.textContent = `Auditando ${batchContracts.length} contrato(s) contra a API oficial do BACEN...`;
 
-    const res = await window.VeritaxaBatch.runBatchAudit(batchContracts, pageCfg.assetBase);
+    const res = await window.VeritaxaBatch.runBatchAudit(batchContracts, pageCfg.assetBase, isEn);
     lastBatchResult = res;
     const t = res.totals;
 
-    if (stEl) stEl.textContent = `✓ Lote auditado: ${t.count} contratos (${t.abusiveCount} com indício de abusividade).`;
+    if (stEl) stEl.textContent = isEn ? `✓ Batch audited: ${t.count} contracts (${t.abusiveCount} with abuse indicators).` : `✓ Lote auditado: ${t.count} contratos (${t.abusiveCount} com indício de abusividade).`;
     $("batchKpiCount").textContent = `${t.abusiveCount} / ${t.count}`;
     $("batchKpiSavings").textContent = fmtMoney(t.totalSavingsPrice);
-    $("batchKpiRelief").textContent = `${fmtMoney(t.monthlyReliefImmediate)}/mês`;
+    $("batchKpiRelief").textContent = `${fmtMoney(t.monthlyReliefImmediate)}/${isEn ? "mo" : "mês"}`;
     $("batchKpiDouble").textContent = fmtMoney(t.totalOverchargeDouble);
 
     $("batchTableBody").innerHTML = res.items.map((it) => {
@@ -679,7 +752,7 @@
         <td><strong>${r.contractLabel}</strong><br><span class="hint">${r.contractDate} • SGS #${it.bacenCode}</span></td>
         <td>${fmtPct(r.impliedMonthlyRateOnNetPct)}</td>
         <td>${fmtPct(r.bacenMonthlyPct)}</td>
-        <td><span class="sev-pill sev-${r.abusivenessTier}">${r.bacenRatio.toFixed(2).replace(".", ",")}x</span></td>
+        <td><span class="sev-pill sev-${r.abusivenessTier}">${r.bacenRatio.toFixed(2).replace(".", isEn ? "." : ",")}x</span></td>
         <td>${fmtMoney(it.cascade.totalCascadeCost)}</td>
         <td style="color:#0f766e;font-weight:800">${fmtMoney(sp.totalSavings)}</td>
         <td style="font-weight:700">${fmtMoney(sp.overchargePaidDouble)}</td>
@@ -688,7 +761,7 @@
 
     if (window.VeritaxaGraph) window.VeritaxaGraph.renderBatchGraph("batchGraphBox", res);
     const petEl = $("batchPetitionOutput");
-    if (petEl) petEl.value = window.VeritaxaBatch.buildIntegratedBatchPetition(res);
+    if (petEl) petEl.value = window.VeritaxaBatch.buildIntegratedBatchPetition(res, isEn);
   }
 
   // ==================== MÓDULO 3: CONTRATO INDIVIDUAL + BACEN + GRAFO ====================
@@ -723,14 +796,16 @@
   async function refreshBacenRate() {
     const modEl = $("modality"); const dateEl = $("contractDate"); const rateEl = $("bacenRate"); const pill = $("bacenStatus");
     if (!modEl || !dateEl || !rateEl) return;
-    if (pill) { pill.className = "bacen-pill loading"; pill.textContent = "Consultando série oficial no Banco Central (SGS)..."; }
+    if (pill) { pill.className = "bacen-pill loading"; pill.textContent = isEn ? "Fetching official Central Bank series (SGS)..." : "Consultando série oficial no Banco Central (SGS)..."; }
     const res = await window.VeritaxaBacen.fetchLiveBacenRate(modEl.value, dateEl.value || "2024-06", pageCfg.assetBase);
     lastBacenCode = res.code; rateEl.value = res.rate.toFixed(2);
     const rmcBacenEl = $("rmcBacenRate");
     if (rmcBacenEl && modEl.value === "consignado_inss") rmcBacenEl.value = res.rate.toFixed(2);
     if (pill) {
       pill.className = "bacen-pill";
-      pill.innerHTML = `<span>Série Oficial BACEN SGS <strong>#${res.code}</strong> • Ref. ${res.refMonth} carregada</span><span>API Oficial BACEN</span>`;
+      pill.innerHTML = isEn
+        ? `<span>Official BCB SGS Series <strong>#${res.code}</strong> • Ref. ${res.refMonth} loaded</span><span>Official BCB API</span>`
+        : `<span>Série Oficial BACEN SGS <strong>#${res.code}</strong> • Ref. ${res.refMonth} carregada</span><span>API Oficial BACEN</span>`;
     }
     if (hasEntitlement("contract")) calculateContract();
   }
@@ -839,7 +914,7 @@
   // ==================== MÓDULOS 4, 5 E 6: RMC, SUPERENDIVIDAMENTO & BENFORD ====================
   function renderSuperDebtsInputs() {
     const container = $("superDebtsList"); if (!container) return;
-    container.innerHTML = superDebts.map((d, idx) => `<div class="debt-row" data-idx="${idx}"><div><label>Credor / Banco</label><input type="text" class="sd-cred" value="${d.creditor}"></div><div><label>Modalidade</label><input type="text" class="sd-mod" value="${d.modality}"></div><div><label>Saldo Dívida (R$)</label><input type="number" step="100" class="sd-bal" value="${d.balance}"></div><div><label>Parcela Atual (R$)</label><input type="number" step="20" class="sd-pmt" value="${d.currentPayment}"></div><button type="button" class="btn btn-sm btn-danger sd-del" title="Remover">&times;</button></div>`).join("");
+    container.innerHTML = superDebts.map((d, idx) => `<div class="debt-row" data-idx="${idx}"><div><label>${isEn ? "Creditor / Bank" : "Credor / Banco"}</label><input type="text" class="sd-cred" value="${d.creditor}"></div><div><label>${isEn ? "Product" : "Modalidade"}</label><input type="text" class="sd-mod" value="${d.modality}"></div><div><label>${isEn ? "Balance" : "Saldo Dívida (R$)"}</label><input type="number" step="100" class="sd-bal" value="${d.balance}"></div><div><label>${isEn ? "Current Payment" : "Parcela Atual (R$)"}</label><input type="number" step="20" class="sd-pmt" value="${d.currentPayment}"></div><button type="button" class="btn btn-sm btn-danger sd-del" title="${isEn ? "Remove" : "Remover"}">&times;</button></div>`).join("");
     container.querySelectorAll(".debt-row").forEach((row) => {
       const idx = parseInt(row.dataset.idx, 10);
       row.querySelector(".sd-cred").addEventListener("input", (e) => { superDebts[idx].creditor = e.target.value; if (hasEntitlement("super")) calculateSuper(); });
@@ -965,8 +1040,10 @@
     }
     if ($("btnImpSample")) {
       $("btnImpSample").addEventListener("click", () => {
-        if ($("impSentText")) $("impSentText").value = window.VeritaxaImpugnacao.SAMPLE_SENTENCE_TEXT;
-        if ($("impCalcText")) $("impCalcText").value = window.VeritaxaImpugnacao.SAMPLE_CALC_TEXT;
+        const sTxt = isEn ? (window.VeritaxaImpugnacao.SAMPLE_SENTENCE_TEXT_EN || window.VeritaxaImpugnacao.SAMPLE_SENTENCE_TEXT) : window.VeritaxaImpugnacao.SAMPLE_SENTENCE_TEXT;
+        const cTxt = isEn ? (window.VeritaxaImpugnacao.SAMPLE_CALC_TEXT_EN || window.VeritaxaImpugnacao.SAMPLE_CALC_TEXT) : window.VeritaxaImpugnacao.SAMPLE_CALC_TEXT;
+        if ($("impSentText")) $("impSentText").value = sTxt;
+        if ($("impCalcText")) $("impCalcText").value = cTxt;
         applyImpugnacaoParsed(window.VeritaxaImpugnacao.parseLegalDocText(window.VeritaxaImpugnacao.SAMPLE_SENTENCE_TEXT, "sent"), "sent");
         applyImpugnacaoParsed(window.VeritaxaImpugnacao.parseLegalDocText(window.VeritaxaImpugnacao.SAMPLE_CALC_TEXT, "calc"), "calc");
         if (hasEntitlement("impugnacao")) calculateImpugnacao(false);
@@ -1003,7 +1080,7 @@
         if (parsed.length) { batchContracts = parsed; renderBatchInputs(); }
       });
     }
-    if ($("btnBatchAdd")) $("btnBatchAdd").addEventListener("click", () => { batchContracts.push({ label: `Contrato #${batchContracts.length + 1}`, modalityKey: "consignado_inss", contractDate: "2024-06", principal: 20000, fees: 1000, installment: 650, totalInstallments: 72, paidInstallments: 18 }); renderBatchInputs(); });
+    if ($("btnBatchAdd")) $("btnBatchAdd").addEventListener("click", () => { batchContracts.push({ label: `${isEn ? "Contract" : "Contrato"} #${batchContracts.length + 1}`, modalityKey: "consignado_inss", contractDate: "2024-06", principal: 20000, fees: 1000, installment: 650, totalInstallments: 72, paidInstallments: 18 }); renderBatchInputs(); });
     if ($("btnBatchRun")) $("btnBatchRun").addEventListener("click", () => requireModule("batch", () => calculateBatch()));
     if ($("btnBatchExcel")) $("btnBatchExcel").addEventListener("click", () => requireModule("batch", () => { if (lastBatchResult) triggerBlobDownload(window.VeritaxaBatch.buildBatchExcelXml(lastBatchResult), "application/vnd.ms-excel;charset=utf-8", "VERITAXA_Revisao_em_Lote.xls"); }));
     if ($("btnBatchCopyPet")) $("btnBatchCopyPet").addEventListener("click", () => copyTextarea("batchPetitionOutput", "btnBatchCopyPet", "batch"));
@@ -1044,7 +1121,7 @@
 
     // Superendividamento, RMC, Benford
     ["superIncome", "superEssentials", "superMonths", "superGrace", "superMaxPct"].forEach((id) => { const el = $(id); if (el) el.addEventListener("input", () => { if (hasEntitlement("super")) calculateSuper(); }); });
-    if ($("btnAddDebt")) $("btnAddDebt").addEventListener("click", () => { superDebts.push({ creditor: `Credor ${superDebts.length + 1}`, modality: "Crédito", balance: 5000, currentPayment: 300 }); renderSuperDebtsInputs(); if (hasEntitlement("super")) calculateSuper(); });
+    if ($("btnAddDebt")) $("btnAddDebt").addEventListener("click", () => { superDebts.push({ creditor: `${isEn ? "Creditor" : "Credor"} ${superDebts.length + 1}`, modality: isEn ? "Credit" : "Crédito", balance: 5000, currentPayment: 300 }); renderSuperDebtsInputs(); if (hasEntitlement("super")) calculateSuper(); });
     if ($("btnSuperRun")) $("btnSuperRun").addEventListener("click", () => requireModule("super", () => calculateSuper()));
     if ($("btnDownloadSuperExcel")) $("btnDownloadSuperExcel").addEventListener("click", () => requireModule("super", () => { if (lastSuperPlan) triggerBlobDownload(window.VeritaxaMath.buildOverindebtednessExcelXml(lastSuperPlan), "application/vnd.ms-excel;charset=utf-8", "VERITAXA_Plano_Superendividamento_60m.xls"); }));
     if ($("btnCopySuperMinute")) $("btnCopySuperMinute").addEventListener("click", () => copyTextarea("superMinute", "btnCopySuperMinute", "super"));
@@ -1066,12 +1143,31 @@
       initBillingConfig();
       return;
     }
+    if (isEn) {
+      batchContracts = [
+        { label: "Bank A — Payroll Loan #01", modalityKey: "consignado_inss", contractDate: "2024-06", principal: 32450, fees: 2650, installment: 968.40, totalInstallments: 84, paidInstallments: 24 },
+        { label: "Bank B — Payroll Loan #02", modalityKey: "consignado_inss", contractDate: "2023-11", principal: 18500, fees: 1200, installment: 590.00, totalInstallments: 84, paidInstallments: 30 },
+        { label: "Lender C — Auto Loan (CDC)", modalityKey: "veiculos_pf", contractDate: "2024-03", principal: 55000, fees: 3400, installment: 2210.00, totalInstallments: 48, paidInstallments: 18 },
+        { label: "Bank D — Personal Loan", modalityKey: "pessoal_nao_consignado", contractDate: "2024-08", principal: 14000, fees: 950, installment: 1295.00, totalInstallments: 24, paidInstallments: 10 },
+        { label: "Card E — Installment Credit", modalityKey: "cartao_parcelado_pf", contractDate: "2024-09", principal: 9800, fees: 450, installment: 1180.00, totalInstallments: 18, paidInstallments: 8 },
+      ];
+      superDebts = [
+        { creditor: "Bank A (Payroll Loan)", modality: "Payroll", balance: 28000, currentPayment: 1120 },
+        { creditor: "Bank B (Personal Loan)", modality: "Personal", balance: 16500, currentPayment: 980 },
+        { creditor: "Card C (Revolving/Installment)", modality: "Credit Card", balance: 11200, currentPayment: 790 },
+        { creditor: "Bank D (Overdraft)", modality: "Overdraft", balance: 6800, currentPayment: 460 },
+      ];
+    }
+    const qs = new URLSearchParams(window.location.search);
+    const qsMod = qs.get("mod");
+    const qsMode = qs.get("mode");
     populateModalities();
+    if (qsMod && $("modality")) $("modality").value = qsMod;
     renderBatchInputs();
     renderSuperDebtsInputs();
     bindEvents();
     initBillingConfig();
-    switchMode(pageCfg.defaultMode || "contract");
+    switchMode(qsMode || pageCfg.defaultMode || "contract");
     refreshBacenRate();
   });
 })();

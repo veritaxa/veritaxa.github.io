@@ -39,8 +39,23 @@ def test_seo_pages_and_structured_data() -> None:
         assert '"@type": "FAQPage"' in html
         assert 'rel="canonical"' in html
         assert "Lote B2B" not in html
-        assert "como-funciona/" in html
-        if page.parent.name != "en":
+        if page.parent.name == "en":
+            assert "how-it-works/" in html
+            assert "Law Firm Batch" in html
+            assert "1. Calculation Challenge (AI)" in html
+            assert "Official Data Source:" in html
+            for forbidden_pt in (
+                "Impugnação de Cálculos",
+                "Sentença × Laudo",
+                "Auditar Excesso de Execução",
+                "Fonte Oficial de Dados:",
+                "Dados do Contrato Bancário",
+                "Orçamento Familiar",
+                "Acesso / Código VTX",
+            ):
+                assert forbidden_pt not in html, f"Untranslated PT string found in /en/: {forbidden_pt}"
+        else:
+            assert "como-funciona/" in html
             assert "Lote para Escritórios" in html
             assert "Como Funciona" in html
         assert "math_engine.js" in html
@@ -53,18 +68,31 @@ def test_seo_pages_and_structured_data() -> None:
         assert "batchVault" in html
         assert "contractGraphBox" in html
 
-    edu_page = WEB / "como-funciona" / "index.html"
-    assert edu_page.exists(), "Missing educational page /como-funciona/index.html"
-    edu_html = edu_page.read_text(encoding="utf-8")
-    assert "Lote B2B" not in edu_html
-    assert "Lote para Escritórios" in edu_html
-    assert "eduEcosystemGraph" in edu_html
-    assert "eduAnatomyExplorer" in edu_html
-    assert '"isEducational": true' in edu_html
-    assert "impPrincipal" not in edu_html
+    edu_pt = WEB / "como-funciona" / "index.html"
+    assert edu_pt.exists(), "Missing /como-funciona/index.html"
+    edu_pt_html = edu_pt.read_text(encoding="utf-8")
+    assert "Lote B2B" not in edu_pt_html
+    assert "Lote para Escritórios" in edu_pt_html
+    assert "en/how-it-works/" in edu_pt_html
+    assert "eduEcosystemGraph" in edu_pt_html
+    assert "eduAnatomyExplorer" in edu_pt_html
+    assert '"isEducational": true' in edu_pt_html
+    assert "impPrincipal" not in edu_pt_html
+
+    edu_en = WEB / "en" / "how-it-works" / "index.html"
+    assert edu_en.exists(), "Missing /en/how-it-works/index.html"
+    edu_en_html = edu_en.read_text(encoding="utf-8")
+    assert "What VERITAXA Is and Why It Exists" in edu_en_html
+    assert "Law Firm Batch" in edu_en_html
+    assert "../../como-funciona/" in edu_en_html
+    assert '"lang": "en"' in edu_en_html
+    assert '"isEducational": true' in edu_en_html
+    for forbidden_pt in ("Razão de Existir", "O que é o VERITAXA", "Fonte Oficial de Dados:", "Acesso / Código VTX", "Como Funciona"):
+        assert forbidden_pt not in edu_en_html, f"Untranslated PT string found in /en/how-it-works/: {forbidden_pt}"
 
     sitemap = (WEB / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<url>") == 11
+    assert sitemap.count("<url>") == 12
     assert "https://veritaxa.pages.dev/como-funciona/" in sitemap
+    assert "https://veritaxa.pages.dev/en/how-it-works/" in sitemap
     robots = (WEB / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots

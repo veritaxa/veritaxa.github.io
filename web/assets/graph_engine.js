@@ -102,14 +102,17 @@
       </svg>`;
 
     const firstNode = nodes[nodes.length - 1] || nodes[0];
+    const exportBtns = graphSpec.hideExportButtons
+      ? `<span class="edu-demo-pill">Ilustração Conceitual • Clique nos nós</span>`
+      : `<div class="btn-row">
+            <button type="button" class="btn btn-sm btn-outline vtx-btn-png">Baixar Grafo (PNG)</button>
+            <button type="button" class="btn btn-sm btn-outline vtx-btn-svg">Baixar SVG</button>
+          </div>`;
     host.innerHTML = `
       <div class="vtx-graph-shell">
         <div class="vtx-graph-toolbar no-print">
           <span class="vtx-graph-hint">&#10024; <strong>Mapa Visual Interativo (Modo Leigo &amp; Pericial):</strong> clique em qualquer nó para entender o impacto real</span>
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm btn-outline vtx-btn-png">Baixar Grafo (PNG)</button>
-            <button type="button" class="btn btn-sm btn-outline vtx-btn-svg">Baixar SVG</button>
-          </div>
+          ${exportBtns}
         </div>
         <div class="vtx-graph-canvas">${svgMarkup}</div>
         <div class="vtx-graph-explainer" id="exp_${containerId}">
@@ -360,10 +363,402 @@
     });
   }
 
+  /**
+   * Grafo Educacional 1 — Ecossistema VERITAXA (Do Problema Real à Solução Pronta)
+   * Visualização interativa com destaque dinâmico de caminho (Path Spotlight) sem poluição visual.
+   */
+  function renderEcosystemGraph(containerId) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+
+    const W = 920;
+    const H = 456;
+    const nodes = [
+      {
+        id: "p1", x: 142, y: 108, w: 222, h: 70, tone: "crimson",
+        tag: "PROBLEMA 01", title: "Cálculo / Laudo Inflado", value: "Excesso de Execução",
+        pain: "Em cumprimentos de sentença ou revisões, planilhas contrárias frequentemente aplicam juros compostos não autorizados, taxas maiores ou mantêm tarifas já expurgadas pelo juiz.",
+        how: "O VERITAXA confronta os parâmetros da Sentença contra o Cálculo Impugnado usando matemática determinística e redige os tópicos da impugnação (art. 525, § 4º CPC) com apoio de IA.",
+        outcome: "Valor incontroverso exato, excesso discriminado rubrica por rubrica, Grafo de Divergências, Excel aberto e minuta de impugnação pronta.",
+      },
+      {
+        id: "p2", x: 142, y: 204, w: 222, h: 70, tone: "amber",
+        tag: "PROBLEMA 02", title: "Juros & Seguros Ocultos", value: "Acima da Média BACEN",
+        pain: "Bancos embutem seguro prestamista e tarifas no valor financiado. Com juros compostos por 60 a 84 meses, um seguro pequeno multiplica silenciosamente a dívida (efeito cascata).",
+        how: "O motor apura a Taxa Efetiva Real (TIR) sobre o dinheiro que de fato caiu na conta e compara automaticamente com a série oficial do Banco Central (SGS) na data exata do contrato.",
+        outcome: "Diagnóstico objetivo de abusividade (STJ), comparativo Price × SAC × Gauss, planilha auditável com fórmulas abertas e Petição + 8 Quesitos.",
+      },
+      {
+        id: "p3", x: 142, y: 300, w: 222, h: 70, tone: "amber",
+        tag: "PROBLEMA 03", title: "Múltiplos Contratos", value: "Carteira de Escritório",
+        pain: "Advogados e consultores perdem horas auditando contrato por contrato manualmente em planilhas desconexas quando um cliente possui 4, 6 ou 10 empréstimos simultâneos.",
+        how: "O módulo Lote para Escritórios lê múltiplos PDFs de CCBs ou planilhas CSV localmente no navegador e consulta o Banco Central automaticamente para cada operação.",
+        outcome: "Ranking consolidado de abusividade, economia global da carteira, Excel unificado, Petição Inicial Integrada e envio em 1 clique para o Plano 60m.",
+      },
+      {
+        id: "p4", x: 142, y: 396, w: 222, h: 70, tone: "crimson",
+        tag: "PROBLEMA 04", title: "Renda Familiar Asfixiada", value: "Superendividamento",
+        pain: "Consumidores têm mais de 50% a 80% da renda consumida por parcelas bancárias, sem conseguir provar visualmente ao juiz como pagar os bancos preservando sua sobrevivência.",
+        how: "Aplica a Lei nº 14.181/2021 (art. 104-A do CDC): blinda o Mínimo Existencial e distribui proporcionalmente (pari passu) a capacidade real de pagamento em até 60 meses.",
+        outcome: "Plano em bloco com carência de até 180 dias, Grafo Didático pronto para audiência de conciliação, Excel aberto e minuta jurídica estruturada.",
+      },
+      {
+        id: "core", x: 460, y: 252, w: 236, h: 142, tone: "gold", isCore: true,
+        tag: "NÚCLEO INTELIGENTE", title: "MOTOR VERITAXA", value: "Cálculo + BACEN + IA",
+        sub: "100% Local (LGPD) • Zero Alucinação",
+        pain: "Planilhas caseiras são opacas, softwares tradicionais custam caro sem explicar nada ao leigo, e IAs genéricas erram contas de juros compostos com facilidade.",
+        how: "Separa radicalmente as funções: 100% da matemática financeira roda em algoritmo determinístico auditável ligado à API oficial do Banco Central; a IA atua apenas na redação jurídica sobre cifras verificadas.",
+        outcome: "Rigor de perícia judicial aliado a uma apresentação visual em Grafo tão clara que o cliente, o advogado e o magistrado compreendem em segundos.",
+      },
+      {
+        id: "s1", x: 778, y: 108, w: 222, h: 70, tone: "emerald",
+        tag: "ENTREGA 01", title: "Impugnação Art. 525", value: "Excesso + Peça IA",
+        pain: "Impugnar cálculos sem demonstrar o valor incontroverso leva à rejeição liminar da defesa (art. 525, § 5º do CPC).",
+        how: "Isola matematicamente cada divergência contra a coisa julgada e já redige os tópicos fundamentados na jurisprudência do STJ.",
+        outcome: "Segurança processual imediata para reduzir execuções indevidas com memória de cálculo conferível célula por célula.",
+      },
+      {
+        id: "s2", x: 778, y: 204, w: 222, h: 70, tone: "emerald",
+        tag: "ENTREGA 02", title: "Laudo & Excel Aberto", value: "Price, SAC e Gauss",
+        pain: "Cálculos fechados em PDF sem fórmulas geram desconfiança e dificultam a conferência pela parte contrária e pelo juízo.",
+        how: "Gera planilhas Excel (.xls) com fórmulas matemáticas nativas abertas, demonstrando a evolução mês a mês do saldo devedor e do indébito.",
+        outcome: "Transparência pericial total, acompanhada de Petição Técnica e 8 Quesitos Periciais prontos para o processo.",
+      },
+      {
+        id: "s3", x: 778, y: 300, w: 222, h: 70, tone: "emerald",
+        tag: "ENTREGA 03", title: "Revisão em Escala", value: "Lote + Petição Única",
+        pain: "Atender demandas bancárias em volume exige velocidade sem abrir mão da precisão individual de cada contrato.",
+        how: "Consolida toda a carteira do cliente em um painel único com alívio mensal imediato, efeito cascata somado e restituição simples e em dobro.",
+        outcome: "Produtividade multiplicada para escritórios especializados em Direito Bancário e do Consumidor.",
+      },
+      {
+        id: "s4", x: 778, y: 396, w: 222, h: 70, tone: "emerald",
+        tag: "ENTREGA 04", title: "Grafo para Leigos", value: "Clareza em 1 Olhar",
+        pain: "Clientes leigos e audiências dinâmicas raramente conseguem interpretar tabelas com 84 linhas de amortização financeira.",
+        how: "Traduz automaticamente o diagnóstico matemático em Grafos Interativos de alto padrão com explicações em português simples e exportação em PNG/SVG.",
+        outcome: "Comunicação irresistível para fechar contratos no escritório, instruir petições e convencer em audiências de conciliação.",
+      },
+    ];
+
+    const edges = [
+      { from: "p1", to: "core", group: "g1", color: "#ef4444", tone: "crimson", dur: "3.0s" },
+      { from: "p2", to: "core", group: "g2", color: "#f59e0b", tone: "amber", dur: "3.4s" },
+      { from: "p3", to: "core", group: "g3", color: "#f59e0b", tone: "amber", dur: "3.2s" },
+      { from: "p4", to: "core", group: "g4", color: "#ef4444", tone: "crimson", dur: "3.6s" },
+      { from: "core", to: "s1", group: "g1", color: "#10b981", tone: "emerald", dur: "2.8s" },
+      { from: "core", to: "s2", group: "g2", color: "#10b981", tone: "emerald", dur: "3.1s" },
+      { from: "core", to: "s3", group: "g3", color: "#10b981", tone: "emerald", dur: "3.3s" },
+      { from: "core", to: "s4", group: "g4", color: "#10b981", tone: "emerald", dur: "2.9s" },
+    ];
+
+    const groupByNode = { p1: "g1", s1: "g1", p2: "g2", s2: "g2", p3: "g3", s3: "g3", p4: "g4", s4: "g4", core: "all" };
+    const nodeMap = {};
+    nodes.forEach((n) => { nodeMap[n.id] = n; });
+
+    const edgeSvg = edges.map((e, idx) => {
+      const a = nodeMap[e.from];
+      const b = nodeMap[e.to];
+      const x1 = a.x + a.w / 2;
+      const y1 = a.y;
+      const x2 = b.x - b.w / 2;
+      const y2 = b.y;
+      const dx = Math.abs(x2 - x1) * 0.55;
+      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+      return `
+        <g class="vtx-edu-edge" data-group="${e.group}" style="transition:opacity 0.25s ease;">
+          <path d="${d}" fill="none" stroke="${e.color}" stroke-width="2.4" stroke-opacity="0.72" marker-end="url(#earr_${containerId}_${e.tone})"/>
+          <circle r="3.4" fill="${e.color}">
+            <animateMotion dur="${e.dur}" repeatCount="indefinite" path="${d}"/>
+          </circle>
+        </g>`;
+    }).join("");
+
+    const nodeSvg = nodes.map((n, idx) => {
+      const pal = PALETTE[n.tone] || PALETTE.navy;
+      const rx = n.x - n.w / 2;
+      const ry = n.y - n.h / 2;
+      if (n.isCore) {
+        return `
+          <g class="vtx-edu-node" data-idx="${idx}" data-id="${n.id}" style="cursor:pointer;transition:opacity 0.25s ease;">
+            <rect x="${rx - 5}" y="${ry - 5}" width="${n.w + 10}" height="${n.h + 10}" rx="18" fill="none" stroke="#eab308" stroke-opacity="0.28" stroke-width="2"/>
+            <rect class="vtx-edu-rect" x="${rx}" y="${ry}" width="${n.w}" height="${n.h}" rx="14" fill="url(#coreGrad_${containerId})" stroke="#eab308" stroke-width="2.4" filter="url(#eglow_${containerId})"/>
+            <rect x="${rx + 20}" y="${ry + 14}" width="${n.w - 40}" height="19" rx="9" fill="#854d0e"/>
+            <text x="${n.x}" y="${ry + 27}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fef08a" letter-spacing="0.6">${esc(n.tag)}</text>
+            <text x="${n.x}" y="${ry + 62}" text-anchor="middle" font-size="17" font-weight="900" fill="#ffffff" letter-spacing="0.6">${esc(n.title)}</text>
+            <text x="${n.x}" y="${ry + 86}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fde68a">${esc(n.value)}</text>
+            <line x1="${rx + 26}" y1="${ry + 102}" x2="${rx + n.w - 26}" y2="${ry + 102}" stroke="#eab308" stroke-opacity="0.3"/>
+            <text x="${n.x}" y="${ry + 122}" text-anchor="middle" font-size="10" font-weight="600" fill="#cbd5e1">${esc(n.sub)}</text>
+          </g>`;
+      }
+      return `
+        <g class="vtx-edu-node" data-idx="${idx}" data-id="${n.id}" style="cursor:pointer;transition:opacity 0.25s ease;">
+          <rect class="vtx-edu-rect" x="${rx}" y="${ry}" width="${n.w}" height="${n.h}" rx="12" fill="${pal.bg}" stroke="${pal.stroke}" stroke-width="1.8" filter="url(#eglow_${containerId})"/>
+          <rect x="${rx + 10}" y="${ry + 7}" width="${n.w - 20}" height="16" rx="6" fill="${pal.badgeBg}"/>
+          <text x="${n.x}" y="${ry + 18}" text-anchor="middle" font-size="9" font-weight="800" fill="${pal.badgeText}" letter-spacing="0.5">${esc(n.tag)}</text>
+          <text x="${n.x}" y="${ry + 39}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${pal.text}">${esc(n.title)}</text>
+          <text x="${n.x}" y="${ry + 57}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#ffffff">${esc(n.value)}</text>
+        </g>`;
+    }).join("");
+
+    const svgMarkup = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Grafo Conceitual do Ecossistema VERITAXA">
+        <defs>
+          <radialGradient id="ebg_${containerId}" cx="50%" cy="50%" r="72%">
+            <stop offset="0%" stop-color="#132c47"/>
+            <stop offset="100%" stop-color="#071321"/>
+          </radialGradient>
+          <linearGradient id="coreGrad_${containerId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2c220c"/>
+            <stop offset="100%" stop-color="#13283f"/>
+          </linearGradient>
+          <pattern id="edots_${containerId}" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#334155" fill-opacity="0.4"/>
+          </pattern>
+          <filter id="eglow_${containerId}" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.38"/>
+          </filter>
+          ${[["crimson", "#ef4444"], ["amber", "#f59e0b"], ["emerald", "#10b981"]].map(([name, c]) =>
+            `<marker id="earr_${containerId}_${name}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${c}"/></marker>`
+          ).join("")}
+        </defs>
+        <rect width="${W}" height="${H}" rx="16" fill="url(#ebg_${containerId})"/>
+        <rect width="${W}" height="${H}" rx="16" fill="url(#edots_${containerId})"/>
+        <text x="142" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#fca5a5" letter-spacing="1.1">1. PROBLEMAS REAIS</text>
+        <text x="460" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#fde68a" letter-spacing="1.1">2. INTELIGÊNCIA VERITAXA</text>
+        <text x="778" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#6ee7b7" letter-spacing="1.1">3. PROVA &amp; SOLUÇÃO PRONTA</text>
+        <line x1="36" y1="48" x2="884" y2="48" stroke="#334155" stroke-opacity="0.5"/>
+        ${edgeSvg}
+        ${nodeSvg}
+      </svg>`;
+
+    const coreNode = nodeMap.core;
+    host.innerHTML = `
+      <div class="edu-graph-card">
+        <div class="edu-graph-bar">
+          <span class="edu-graph-bar-title">Mapa Interativo do Ecossistema VERITAXA</span>
+          <span class="edu-graph-bar-hint">Passe o mouse ou clique em qualquer bloco para iluminar o fluxo</span>
+        </div>
+        <div class="edu-graph-stage">${svgMarkup}</div>
+        <div class="edu-story-panel" id="story_${containerId}"></div>
+      </div>`;
+
+    const storyEl = document.getElementById(`story_${containerId}`);
+    const svgEl = host.querySelector("svg");
+
+    const renderStory = (n) => {
+      if (!storyEl || !n) return;
+      storyEl.innerHTML = `
+        <div class="edu-story-head">
+          <span class="edu-story-badge">${esc(n.tag)}</span>
+          <strong>${esc(n.title)} — ${esc(n.value)}</strong>
+        </div>
+        <div class="edu-story-cols">
+          <div class="edu-story-col">
+            <div class="edu-story-kicker">A Dor no Mundo Real</div>
+            <p>${esc(n.pain)}</p>
+          </div>
+          <div class="edu-story-col">
+            <div class="edu-story-kicker">Como o VERITAXA Resolve</div>
+            <p>${esc(n.how)}</p>
+          </div>
+          <div class="edu-story-col">
+            <div class="edu-story-kicker">O Que Você Recebe</div>
+            <p>${esc(n.outcome)}</p>
+          </div>
+        </div>`;
+    };
+
+    const spotlight = (nodeId) => {
+      const grp = groupByNode[nodeId] || "all";
+      if (!svgEl) return;
+      svgEl.querySelectorAll(".vtx-edu-edge").forEach((el) => {
+        el.style.opacity = grp === "all" || el.dataset.group === grp ? "1" : "0.14";
+      });
+      svgEl.querySelectorAll(".vtx-edu-node").forEach((el) => {
+        const id = el.dataset.id;
+        const nGrp = groupByNode[id];
+        el.style.opacity = grp === "all" || id === "core" || nGrp === grp ? "1" : "0.38";
+      });
+    };
+
+    renderStory(coreNode);
+    if (svgEl) {
+      svgEl.querySelectorAll(".vtx-edu-node").forEach((g) => {
+        const activate = () => {
+          const idx = parseInt(g.dataset.idx, 10);
+          const n = nodes[idx];
+          if (!n) return;
+          spotlight(n.id);
+          renderStory(n);
+        };
+        g.addEventListener("click", activate);
+        g.addEventListener("mouseenter", activate);
+      });
+    }
+  }
+
+  /**
+   * Grafo Educacional 2 — Anatomia Didática Interativa (3 Cenários Conceituais)
+   * Demonstração puramente ilustrativa para que leigos e advogados visualizem a mecânica sem poluição.
+   */
+  function renderDidacticAnatomyExplorer(containerId) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+
+    const scenarios = {
+      impugnacao: {
+        tabLabel: "1. Excesso de Execução (Sentença × Laudo)",
+        title: "ILUSTRAÇÃO DIDÁTICA — COMO O VERITAXA DETECTA EXCESSO DE EXECUÇÃO",
+        subtitle: "Exemplo conceitual: veja como desvios técnicos frente à sentença inflam a dívida e são isolados um a um.",
+        nodes: [
+          {
+            id: "a", x: 122, y: 120, w: 192, tag: "DECISÃO DO JUIZ", title: "Comando da Sentença",
+            value: "Juros Simples + IPCA-E", tone: "emerald",
+            explain: "O ponto de partida é a coisa julgada: exatamente a taxa, o regime de juros e o índice de correção determinados na sentença.",
+          },
+          {
+            id: "b", x: 122, y: 266, w: 192, tag: "CÁLCULO CONTRÁRIO", title: "Planilha Impugnada",
+            value: "Taxa Maior + Anatocismo", tone: "crimson",
+            explain: "Muitas planilhas de execução fogem da sentença aplicando juros compostos (juros sobre juros), índices mais caros ou mantendo tarifas proibidas.",
+          },
+          {
+            id: "c", x: 410, y: 120, w: 204, tag: "AUDITORIA AUTOMÁTICA", title: "Confronto Determinístico",
+            value: "Divergências Isoladas", tone: "amber",
+            explain: "O VERITAXA decompõe matematicamente o impacto em reais de cada erro: diferença de taxa, capitalização, tarifas mantidas e índice de correção.",
+          },
+          {
+            id: "d", x: 410, y: 266, w: 204, tag: "REDAÇÃO HÍBRIDA (IA)", title: "Tópicos da Impugnação",
+            value: "Art. 525, §§ 1º e 4º CPC", tone: "navy",
+            explain: "Com os números já validados e travados contra alucinação, o motor redige os tópicos jurídicos da impugnação com citações ao CPC e ao STJ.",
+          },
+          {
+            id: "e", x: 696, y: 193, w: 196, tag: "PROVA PRONTA", title: "Valor Incontroverso × Excesso",
+            value: "Decote Demonstrado", tone: "gold",
+            explain: "O advogado leva ao processo o valor exato devido (incontroverso) e o excesso cobrado a mais — acompanhado de Grafo visual e Excel com fórmulas abertas.",
+          },
+        ],
+        edges: [
+          { from: "a", to: "c", label: "Base Legal", color: "#10b981", tone: "emerald", thick: true },
+          { from: "b", to: "c", label: "Confronto", color: "#ef4444", tone: "crimson", thick: true },
+          { from: "c", to: "d", label: "Números Reais", color: "#f59e0b", tone: "amber" },
+          { from: "c", to: "e", label: "Apuração", color: "#eab308", tone: "gold", thick: true },
+          { from: "d", to: "e", label: "Peça Pronta", color: "#10b981", tone: "emerald" },
+        ],
+      },
+      cascata: {
+        tabLabel: "2. Efeito Cascata & Taxa BACEN",
+        title: "ILUSTRAÇÃO DIDÁTICA — COMO TARIFAS EMBUTIDAS E JUROS INFLAM UM CONTRATO",
+        subtitle: "Exemplo conceitual: por que olhar apenas o valor da parcela esconde o custo real do empréstimo.",
+        nodes: [
+          {
+            id: "a", x: 122, y: 120, w: 192, tag: "VALOR REAL", title: "Dinheiro na Conta",
+            value: "Principal Líquido", tone: "navy",
+            explain: "É o valor que realmente entrou na conta do cliente para usar — a base verdadeira sobre a qual a taxa efetiva deve ser medida.",
+          },
+          {
+            id: "b", x: 122, y: 266, w: 192, tag: "CUSTO OCULTO", title: "Seguro & Tarifas Financiadas",
+            value: "Venda Casada no Contrato", tone: "amber",
+            explain: "Quando o banco financia seguro prestamista e tarifas dentro do empréstimo, cobra juros compostos sobre essas taxas por todos os anos do contrato.",
+          },
+          {
+            id: "c", x: 410, y: 120, w: 204, tag: "CÁLCULO PERICIAL", title: "Taxa Efetiva Real (TIR)",
+            value: "Juros Reais do Fluxo", tone: "crimson",
+            explain: "O motor resolve a Taxa Interna de Retorno real das parcelas, revelando quando o juro efetivo supera o declarado ou a média de mercado.",
+          },
+          {
+            id: "d", x: 410, y: 266, w: 204, tag: "BANCO CENTRAL (SGS)", title: "Taxa Média Oficial",
+            value: "Parâmetro STJ (Tema 27)", tone: "emerald",
+            explain: "Consulta automaticamente a série oficial do Banco Central do Brasil para a modalidade e o mês exato em que o contrato foi assinado.",
+          },
+          {
+            id: "e", x: 696, y: 193, w: 196, tag: "RESULTADO JUSTO", title: "Recálculo & Restituição",
+            value: "Economia + Indébito CDC", tone: "gold",
+            explain: "Mostra a parcela justa sem abusos, a economia total do contrato e o valor pago a mais (simples e em dobro — art. 42 do CDC), tanto em contrato único quanto em Lote.",
+          },
+        ],
+        edges: [
+          { from: "a", to: "c", label: "Fluxo Real", color: "#94a3b8", tone: "slate" },
+          { from: "b", to: "c", label: "Efeito Cascata", color: "#f59e0b", tone: "amber", dashed: true, thick: true },
+          { from: "c", to: "e", label: "Excesso Juros", color: "#ef4444", tone: "crimson", thick: true },
+          { from: "d", to: "e", label: "Referência Oficial", color: "#10b981", tone: "emerald", thick: true },
+        ],
+      },
+      super: {
+        tabLabel: "3. Plano de Superendividamento (60m)",
+        title: "ILUSTRAÇÃO DIDÁTICA — REORGANIZAÇÃO DE DÍVIDAS PELA LEI Nº 14.181/2021",
+        subtitle: "Exemplo conceitual: como a lei protege a subsistência da família e organiza os credores em bloco.",
+        nodes: [
+          {
+            id: "a", x: 122, y: 193, w: 192, tag: "ORÇAMENTO REAL", title: "Renda Líquida Mensal",
+            value: "Capacidade Familiar", tone: "navy",
+            explain: "Tudo começa pela renda líquida real do consumidor, que hoje está sufocada por parcelas acumuladas de vários bancos e cartões.",
+          },
+          {
+            id: "b", x: 410, y: 120, w: 204, tag: "DIREITO GARANTIDO", title: "Mínimo Existencial",
+            value: "Subsistência Protegida", tone: "emerald",
+            explain: "O VERITAXA separa primeiro o valor necessário para moradia, alimentação, saúde e contas básicas — blindado pela Lei do Superendividamento.",
+          },
+          {
+            id: "c", x: 410, y: 266, w: 204, tag: "TETO SUSTENTÁVEL", title: "Parcela Única do Plano",
+            value: "Até 60 Meses + Carência", tone: "gold",
+            explain: "Apenas o que cabe com segurança no orçamento vai para o plano unificado de até 5 anos (com opção de carência inicial de até 180 dias).",
+          },
+          {
+            id: "d", x: 696, y: 120, w: 196, tag: "CONCILIAÇÃO JUSTA", title: "Rateio Pari Passu",
+            value: "Proporcional por Banco", tone: "amber",
+            explain: "Cada instituição financeira recebe rigorosamente sua fatia proporcional sobre a dívida consolidada, facilitando a homologação judicial.",
+          },
+          {
+            id: "e", x: 696, y: 266, w: 196, tag: "ALÍVIO IMEDIATO", title: "Fôlego no Orçamento",
+            value: "Fim da Bola de Neve", tone: "emerald",
+            explain: "O Grafo explica instantaneamente na audiência por que o plano é viável para a família e justo para todos os credores.",
+          },
+        ],
+        edges: [
+          { from: "a", to: "b", label: "Blinda Família", color: "#10b981", tone: "emerald", thick: true },
+          { from: "a", to: "c", label: "Teto Legal", color: "#eab308", tone: "gold", thick: true },
+          { from: "c", to: "d", label: "Rateio 60m", color: "#f59e0b", tone: "amber", thick: true },
+          { from: "b", to: "e", label: "Dignidade", color: "#10b981", tone: "emerald" },
+          { from: "c", to: "e", label: "Alívio Mensal", color: "#10b981", tone: "emerald" },
+        ],
+      },
+    };
+
+    host.innerHTML = `
+      <div class="edu-anatomy-wrap">
+        <div class="edu-scenario-tabs" role="tablist">
+          ${Object.entries(scenarios).map(([key, sc], i) =>
+            `<button type="button" class="edu-scenario-tab ${i === 0 ? "active" : ""}" data-sc="${key}">${esc(sc.tabLabel)}</button>`
+          ).join("")}
+        </div>
+        <div id="${containerId}_canvas"></div>
+      </div>`;
+
+    const drawScenario = (key) => {
+      const sc = scenarios[key];
+      if (!sc) return;
+      host.querySelectorAll(".edu-scenario-tab").forEach((b) => b.classList.toggle("active", b.dataset.sc === key));
+      renderInteractiveGraph(`${containerId}_canvas`, {
+        title: sc.title,
+        subtitle: sc.subtitle,
+        nodes: sc.nodes,
+        edges: sc.edges,
+        hideExportButtons: true,
+      });
+    };
+
+    host.querySelectorAll(".edu-scenario-tab").forEach((btn) => {
+      btn.addEventListener("click", () => drawScenario(btn.dataset.sc));
+    });
+    drawScenario("impugnacao");
+  }
+
   global.VeritaxaGraph = {
     renderContractGraph,
     renderImpugnacaoGraph,
     renderBatchGraph,
     renderSuperGraph,
+    renderEcosystemGraph,
+    renderDidacticAnatomyExplorer,
   };
 })(window);

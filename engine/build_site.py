@@ -277,32 +277,39 @@ PAGES: list[PageSpec] = [
 ]
 
 
+NAV_ITEMS = [
+    ("", "Início", "Hub", ""),
+    ("como-funciona/", "Como Funciona", "How It Works", "edu-nav-pill"),
+    ("impugnacao-de-calculos/", "Impugnação (IA)", "Challenge AI", ""),
+    ("revisao-em-lote/", "Lote para Escritórios", "Law Firm Batch", ""),
+    ("consignado/", "Consignado", "Payroll", ""),
+    ("rmc-rcc/", "RMC/RCC", "RMC/RCC", ""),
+    ("superendividamento/", "Superendiv.", "Debt Plan", ""),
+    ("veiculos-cdc/", "Veículos", "Auto", ""),
+    ("capital-de-giro/", "PJ", "Corp", ""),
+    ("imobiliario/", "Imob.", "Mortgage", ""),
+]
+
+
+def _build_nav_html(slug: str, is_en: bool, prefix: str) -> str:
+    nav_html = []
+    for path, lbl_pt, lbl_en, extra_cls in NAV_ITEMS:
+        href = f"{prefix}{path}" if path else (f"{prefix}index.html" if prefix else "./")
+        active = "active" if (slug + "/" == path or (slug == "" and path == "")) else ""
+        cls = " ".join(c for c in (extra_cls, active) if c)
+        nav_html.append(f'<a href="{href}" class="{cls}">{lbl_en if is_en else lbl_pt}</a>')
+    lang_href = f"{prefix}index.html" if is_en else f"{prefix}en/"
+    lang_lbl = "PT-BR" if is_en else "EN"
+    nav_html.append(f'<a href="{lang_href}" class="lang-pill">{lang_lbl}</a>')
+    return "".join(nav_html)
+
+
 def _render_page(spec: PageSpec) -> str:
     is_en = spec.lang == "en"
     prefix = "" if spec.slug == "" else "../"
     asset_base = f"{prefix}assets/"
     canonical = f"{BASE_URL}/" if spec.slug == "" else f"{BASE_URL}/{spec.slug}/"
-
-    nav_items = [
-        ("", "Início", "Hub"),
-        ("impugnacao-de-calculos/", "Impugnação (IA)", "Challenge AI"),
-        ("revisao-em-lote/", "Lote B2B", "Batch"),
-        ("consignado/", "Consignado", "Payroll"),
-        ("rmc-rcc/", "RMC/RCC", "RMC/RCC"),
-        ("superendividamento/", "Superendiv.", "Debt Plan"),
-        ("veiculos-cdc/", "Veículos", "Auto"),
-        ("capital-de-giro/", "PJ", "Corp"),
-        ("imobiliario/", "Imob.", "Mortgage"),
-    ]
-    nav_html = []
-    for path, lbl_pt, lbl_en in nav_items:
-        href = f"{prefix}{path}" if path else (f"{prefix}index.html" if prefix else "./")
-        active = "active" if (spec.slug + "/" == path or (spec.slug == "" and path == "")) else ""
-        nav_html.append(f'<a href="{href}" class="{active}">{lbl_en if is_en else lbl_pt}</a>')
-
-    lang_href = f"{prefix}index.html" if is_en else f"{prefix}en/"
-    lang_lbl = "PT-BR" if is_en else "EN"
-    nav_html.append(f'<a href="{lang_href}" class="lang-pill">{lang_lbl}</a>')
+    nav_links_html = _build_nav_html(spec.slug, is_en, prefix)
 
     faq_ld = {
         "@context": "https://schema.org",
@@ -357,8 +364,8 @@ def _render_page(spec: PageSpec) -> str:
         </div>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
-        {''.join(nav_html)}
-        <button id="vtxTopLicenseBtn" type="button" class="license-topbar-pill">&#128274; Liberar Acesso / Código VTX</button>
+        {nav_links_html}
+        <button id="vtxTopLicenseBtn" type="button" class="license-topbar-pill">&#128274; Acesso / Código VTX</button>
       </nav>
     </div>
   </header>
@@ -911,6 +918,223 @@ def _render_page(spec: PageSpec) -> str:
 """
 
 
+def _render_educational_page() -> str:
+    prefix = "../"
+    asset_base = "../assets/"
+    canonical = f"{BASE_URL}/como-funciona/"
+    nav_links_html = _build_nav_html("como-funciona", False, prefix)
+    page_cfg_json = json.dumps({"lang": "pt", "isEducational": True, "assetBase": asset_base})
+    year = datetime.now(timezone.utc).year
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Como Funciona o VERITAXA — Guia Visual e Educacional",
+        "url": canonical,
+        "description": "Entenda de forma visual, simples e intuitiva o que é o VERITAXA, por que ele existe e quais problemas bancários e periciais resolve com Grafos Interativos.",
+    }
+    return f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="{GSC_TOKEN}">
+  <title>Como Funciona o VERITAXA — Guia Visual e Educacional em Grafo</title>
+  <meta name="description" content="Entenda de forma simples, elegante e intuitiva o que é o VERITAXA, por que ele existe e como seus Grafos Interativos revelam excessos de execução, juros abusivos e soluções de superendividamento.">
+  <link rel="canonical" href="{canonical}">
+  <meta property="og:title" content="Como Funciona o VERITAXA — Guia Visual e Educacional em Grafo">
+  <meta property="og:description" content="Guia visual sem poluição: entenda em minutos como o VERITAXA transforma cálculos bancários complexos em clareza absoluta.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{canonical}">
+  <link rel="stylesheet" href="{asset_base}style.css">
+  <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../index.html">
+        <div class="brand-mark">V</div>
+        <div>
+          <span class="brand-name">VERITAXA</span>
+          <span class="brand-sub">Suíte Jurídico-Pericial Bancária</span>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        {nav_links_html}
+        <button id="vtxTopLicenseBtn" type="button" class="license-topbar-pill">&#128274; Acesso / Código VTX</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="edu-hero">
+    <div class="edu-hero-inner">
+      <div class="hero-badge">Guia Educacional &amp; Arquitetura Visual • Sem Juridiquês</div>
+      <h1>O que é o VERITAXA e Por Que Ele Existe</h1>
+      <p>
+        Contratos bancários, laudos contábeis e execuções judiciais costumam ser apresentados como caixas-pretas indecifráveis.
+        O VERITAXA nasceu para transformar matemática financeira de alta complexidade em <strong>prova auditável e clareza visual imediata</strong> — para advogados, peritos, magistrados e cidadãos.
+      </p>
+    </div>
+  </section>
+
+  <main class="edu-container">
+    <section class="edu-section">
+      <div class="edu-section-header">
+        <span class="edu-kicker">Razão de Existir</span>
+        <h2>Três Dores Reais que o VERITAXA Resolve</h2>
+        <p>Mais do que uma calculadora, o VERITAXA foi concebido para eliminar o abismo entre o rigor da perícia matemática e a compreensão humana do problema.</p>
+      </div>
+      <div class="edu-pillars-3">
+        <article class="edu-pillar-card">
+          <div class="edu-pillar-num">01 / TRANSPARÊNCIA</div>
+          <h3>O Fim da Caixa-Preta Bancária</h3>
+          <p>Seguros embutidos, tarifas financiadas e taxas acima da média oficial do Banco Central multiplicam dívidas silenciosamente. O VERITAXA expõe cada centavo de forma verificável.</p>
+        </article>
+        <article class="edu-pillar-card">
+          <div class="edu-pillar-num">02 / RIGOR PERICIAL</div>
+          <h3>Matemática Determinística, Não Achismo</h3>
+          <p>Diferente de chats genéricos de IA que erram contas de juros compostos, toda a matemática roda em motor determinístico com planilhas Excel de fórmulas abertas — zero alucinação.</p>
+        </article>
+        <article class="edu-pillar-card">
+          <div class="edu-pillar-num">03 / CLAREZA VISUAL</div>
+          <h3>Grafos que Qualquer Pessoa Entende</h3>
+          <p>Em vez de depender apenas de tabelas áridas com 84 linhas, o VERITAXA desenha Grafos Interativos que mostram, em um olhar, de onde veio o prejuízo e qual é o valor justo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-section-header">
+        <span class="edu-kicker">Visão Panorâmica em Grafo</span>
+        <h2>Como o VERITAXA Conecta Problemas Reais a Soluções Prontas</h2>
+        <p>Explore o mapa interativo abaixo: ao passar o mouse ou clicar em qualquer bloco, o grafo ilumina exatamente o caminho da dor até a entrega pronta.</p>
+      </div>
+      <div id="eduEcosystemGraph"></div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-section-header">
+        <span class="edu-kicker">Anatomia Didática Interativa</span>
+        <h2>Entenda em 30 Segundos o Que o VERITAXA Faz em Cada Cenário</h2>
+        <p>Alterne entre os três grandes problemas atendidos pela plataforma e clique nos nós do grafo para ler a explicação em linguagem simples.</p>
+      </div>
+      <div id="eduAnatomyExplorer"></div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-section-header">
+        <span class="edu-kicker">Ecossistema Completo</span>
+        <h2>Os 6 Módulos da Suíte Explicados de Forma Simples</h2>
+        <p>Cada módulo resolve uma necessidade prática específica — todos integrados à mesma base oficial do Banco Central e visualizações em Grafo.</p>
+      </div>
+      <div class="edu-modules-grid">
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag gold">Carro-Chefe • IA Híbrida</span>
+            <h3>1. Impugnação de Cálculos</h3>
+            <p>Confronta a Sentença contra o laudo ou cálculo da parte contrária, apura o Excesso de Execução (art. 525 CPC) e redige os tópicos da impugnação com rigor matemático.</p>
+          </div>
+          <a class="edu-module-link" href="../impugnacao-de-calculos/">Conhecer Impugnação &rarr;</a>
+        </article>
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag">Escala para Escritórios</span>
+            <h3>2. Lote para Escritórios</h3>
+            <p>Audita vários contratos bancários simultaneamente (multi-PDF ou CSV) contra o BACEN, gera a Petição Inicial Integrada e transfere o lote em 1 clique para o Plano 60m.</p>
+          </div>
+          <a class="edu-module-link" href="../revisao-em-lote/">Conhecer Lote para Escritórios &rarr;</a>
+        </article>
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag">Revisão Individual</span>
+            <h3>3. Auditoria de Contrato &amp; BACEN</h3>
+            <p>Descobre a taxa real embutida no empréstimo (Consignado, CDC, Capital de Giro, Imobiliário), expurga tarifas em cascata e entrega Price, SAC, Gauss, Excel aberto e 8 Quesitos.</p>
+          </div>
+          <a class="edu-module-link" href="../consignado/">Conhecer Auditoria &rarr;</a>
+        </article>
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag">INSS &amp; Servidores</span>
+            <h3>4. Conversão RMC / RCC</h3>
+            <p>Converte descontos perpétuos de cartão de crédito consignado em empréstimo consignado tradicional à Taxa Média do BACEN, apurando o indébito simples e em dobro.</p>
+          </div>
+          <a class="edu-module-link" href="../rmc-rcc/">Conhecer RMC / RCC &rarr;</a>
+        </article>
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag">Lei nº 14.181/2021</span>
+            <h3>5. Superendividamento (60m)</h3>
+            <p>Protege o Mínimo Existencial da família, organiza todos os credores em um plano proporcional de até 60 meses e gera Grafo didático ideal para audiências de conciliação.</p>
+          </div>
+          <a class="edu-module-link" href="../superendividamento/">Conhecer Superendividamento &rarr;</a>
+        </article>
+        <article class="edu-module-card">
+          <div>
+            <span class="edu-module-tag">Auditoria Forense</span>
+            <h3>6. Lei de Benford</h3>
+            <p>Aplica análise estatística forense (critérios de Nigrini — MAD e Qui-Quadrado) sobre extratos e lançamentos contábeis para rastrear anomalias numéricas em massa.</p>
+          </div>
+          <a class="edu-module-link" href="../capital-de-giro/">Conhecer Auditoria PJ &rarr;</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="edu-section">
+      <div class="edu-section-header">
+        <span class="edu-kicker">Arquitetura &amp; Segurança</span>
+        <h2>Por Que Profissionais Exigentes Escolhem o VERITAXA</h2>
+      </div>
+      <div class="edu-trust-strip">
+        <div class="edu-trust-item">
+          <strong>Zero Alucinação Matemática</strong>
+          <span>Todas as cifras vêm de fórmulas determinísticas conferíveis no Excel; a IA apenas estrutura o texto sobre números auditados.</span>
+        </div>
+        <div class="edu-trust-item">
+          <strong>API Oficial do Banco Central</strong>
+          <span>Consulta direta às séries públicas SGS do BACEN para a modalidade e o mês exatos de contratação.</span>
+        </div>
+        <div class="edu-trust-item">
+          <strong>Privacidade Total (LGPD)</strong>
+          <span>A leitura dos PDFs de sentenças, laudos e CCBs acontece 100% dentro do seu navegador, sem expor dados sigilosos dos clientes.</span>
+        </div>
+        <div class="edu-trust-item">
+          <strong>Liberação em 2 Segundos</strong>
+          <span>Plataforma 100% self-service via Pix ou Cartão (Mercado Pago): acesso liberado automaticamente, sem filas e sem reuniões.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="edu-cta-banner">
+      <h2>Pronto para Auditar um Caso Real com Clareza Absoluta?</h2>
+      <p>Escolha o acesso ideal para a sua necessidade — desde passes avulsos para uma impugnação urgente até assinaturas completas para escritórios.</p>
+      <div class="btn-row" style="justify-content:center;">
+        <button id="btnEduOpenPlans" type="button" class="btn btn-gold">Ver Planos &amp; Liberar Acesso</button>
+        <a href="../index.html" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">Ir para a Suíte de Ferramentas</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div style="max-width:740px;">
+        <strong>VERITAXA PRO — Suíte Automatizada de Cálculos Bancários, Impugnação e Grafos Forenses</strong><br>
+        O VERITAXA é uma suíte tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios, grafos e minutas destinam-se a subsídio técnico conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.
+      </div>
+      <div>
+        <strong>Fonte Oficial de Dados:</strong><br>
+        Banco Central do Brasil (API Pública SGS)<br>
+        &copy; {year} VERITAXA PRO
+      </div>
+    </div>
+  </footer>
+
+  <script>window.VERITAXA_PAGE = {page_cfg_json};</script>
+  <script src="{asset_base}graph_engine.js"></script>
+  <script src="{asset_base}app.js"></script>
+</body>
+</html>
+"""
+
+
 def build_all(root_dir: Path, refresh_bacen: bool = True) -> None:
     web_dir = root_dir / "web"
     assets_dir = web_dir / "assets"
@@ -929,9 +1153,16 @@ def build_all(root_dir: Path, refresh_bacen: bool = True) -> None:
         urls.append(f"{BASE_URL}/" if spec.slug == "" else f"{BASE_URL}/{spec.slug}/")
         logger.info("Generated SEO page: %s", out_file)
 
+    edu_dir = web_dir / "como-funciona"
+    edu_dir.mkdir(parents=True, exist_ok=True)
+    edu_file = edu_dir / "index.html"
+    edu_file.write_text(_render_educational_page(), encoding="utf-8")
+    urls.append(f"{BASE_URL}/como-funciona/")
+    logger.info("Generated Educational page: %s", edu_file)
+
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_entries = "\n".join(
-        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.90' if ('impugnacao' in u or 'lote' in u) else '0.85'}</priority></url>"
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.95' if 'como-funciona' in u else '0.90' if ('impugnacao' in u or 'lote' in u) else '0.85'}</priority></url>"
         for u in urls
     )
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>

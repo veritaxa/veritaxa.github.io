@@ -38,6 +38,11 @@ def test_seo_pages_and_structured_data() -> None:
         assert '"@type": "SoftwareApplication"' in html
         assert '"@type": "FAQPage"' in html
         assert 'rel="canonical"' in html
+        assert "Lote B2B" not in html
+        assert "como-funciona/" in html
+        if page.parent.name != "en":
+            assert "Lote para Escritórios" in html
+            assert "Como Funciona" in html
         assert "math_engine.js" in html
         assert "bacen_client.js" in html
         assert "ccb_parser.js" in html
@@ -48,7 +53,18 @@ def test_seo_pages_and_structured_data() -> None:
         assert "batchVault" in html
         assert "contractGraphBox" in html
 
+    edu_page = WEB / "como-funciona" / "index.html"
+    assert edu_page.exists(), "Missing educational page /como-funciona/index.html"
+    edu_html = edu_page.read_text(encoding="utf-8")
+    assert "Lote B2B" not in edu_html
+    assert "Lote para Escritórios" in edu_html
+    assert "eduEcosystemGraph" in edu_html
+    assert "eduAnatomyExplorer" in edu_html
+    assert '"isEducational": true' in edu_html
+    assert "impPrincipal" not in edu_html
+
     sitemap = (WEB / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<url>") == 10
+    assert sitemap.count("<url>") == 11
+    assert "https://veritaxa.pages.dev/como-funciona/" in sitemap
     robots = (WEB / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots

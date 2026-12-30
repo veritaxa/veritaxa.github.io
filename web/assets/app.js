@@ -209,7 +209,7 @@
       pill.textContent = `✓ ${activeLicense.planName || "PRO Ativo"} (${activeLicense.code})`;
     } else {
       pill.className = "license-topbar-pill";
-      pill.textContent = isEn ? "🔒 Unlock PRO / Enter Code" : "🔒 Liberar Acesso / Já tenho Código VTX";
+      pill.textContent = isEn ? "🔒 Unlock / VTX Code" : "🔒 Acesso / Código VTX";
     }
   }
 
@@ -1056,6 +1056,16 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (pageCfg.isEducational) {
+      if ($("vtxTopLicenseBtn")) $("vtxTopLicenseBtn").addEventListener("click", () => openPayModal("impugnacao"));
+      if ($("btnEduOpenPlans")) $("btnEduOpenPlans").addEventListener("click", () => openPayModal("impugnacao"));
+      if (window.VeritaxaGraph) {
+        window.VeritaxaGraph.renderEcosystemGraph("eduEcosystemGraph");
+        window.VeritaxaGraph.renderDidacticAnatomyExplorer("eduAnatomyExplorer");
+      }
+      initBillingConfig();
+      return;
+    }
     populateModalities();
     renderBatchInputs();
     renderSuperDebtsInputs();

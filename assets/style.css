@@ -414,6 +414,101 @@ tbody tr:hover { background: #f8fafd; }
 .footer strong { color: #fff; }
 .hidden { display: none !important; }
 
+/* CCB Smart PDF Dropzone (LGPD 100% Local) */
+.ccb-box {
+  background: #f0f6fc;
+  border: 1.5px dashed #3b6ea5;
+  border-radius: 10px;
+  padding: 13px;
+  margin-bottom: 14px;
+}
+.ccb-box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ccb-badge {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.ccb-status {
+  font-size: 12px;
+  color: #1e4268;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* STJ Fees Accordion & Cascade Alert */
+details.stj-accordion {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #fafcff;
+  margin-bottom: 13px;
+}
+details.stj-accordion summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cascade-banner {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-left: 4px solid #ea580c;
+  color: #7c2d12;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+/* Petition & Quesitos Generator Box */
+.petition-textarea {
+  width: 100%;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  color: #1e293b;
+  min-height: 260px;
+}
+
+/* Dynamic Creditor Rows (Superendividamento) */
+.debt-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+@media (max-width: 720px) {
+  .debt-row { grid-template-columns: 1fr 1fr; }
+}
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.btn-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
 /* Print / PDF Forensic Report Styling */
 @media print {
   .topbar, .mode-tabs, .no-print, .pro-box, .seo-section, .footer { display: none !important; }

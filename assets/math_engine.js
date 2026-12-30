@@ -374,6 +374,221 @@
 </Workbook>`;
   }
 
+  function calculateFeesCascadeImpact(embeddedFees, impliedMonthlyRatePct, totalInstallments) {
+    if (!embeddedFees || embeddedFees <= 0 || !totalInstallments || totalInstallments <= 0) {
+      return { embeddedFees: 0, monthlyFeeInstallment: 0, totalCascadeCost: 0, interestOnFees: 0, multiplier: 1 };
+    }
+    const r = Math.max(0, impliedMonthlyRatePct) / 100.0;
+    const pmtFee = pmtPrice(embeddedFees, r, totalInstallments);
+    const totalCost = pmtFee * totalInstallments;
+    const interestOnly = Math.max(0, totalCost - embeddedFees);
+    return {
+      embeddedFees: r2(embeddedFees),
+      monthlyFeeInstallment: r2(pmtFee),
+      totalCascadeCost: r2(totalCost),
+      interestOnFees: r2(interestOnly),
+      multiplier: r2(totalCost / embeddedFees),
+    };
+  }
+
+  function simulateOverindebtednessPlan(netIncome, essentialExpenses, debts, planMonths, graceMonths, maxCommitmentPct) {
+    const months = Math.max(1, Math.min(60, parseInt(planMonths, 10) || 60));
+    const grace = Math.max(0, Math.min(6, parseInt(graceMonths, 10) || 0));
+    const maxPct = Math.max(5, Math.min(70, parseFloat(maxCommitmentPct) || 35));
+    const cleanDebts = (debts || [])
+      .map((d) => ({
+        creditor: String(d.creditor || "Credor").trim(),
+        modality: String(d.modality || "Crédito").trim(),
+        balance: r2(Math.max(0, parseFloat(d.balance) || 0)),
+        currentPayment: r2(Math.max(0, parseFloat(d.currentPayment) || 0)),
+      }))
+      .filter((d) => d.balance > 0 || d.currentPayment > 0);
+
+    const totalDebt = r2(cleanDebts.reduce((s, x) => s + x.balance, 0));
+    const totalCurrentPmt = r2(cleanDebts.reduce((s, x) => s + x.currentPayment, 0));
+    const currentCommitmentPct = netIncome > 0 ? r2((totalCurrentPmt / netIncome) * 100) : 0;
+
+    const surplus = Math.max(0, netIncome - Math.max(0, essentialExpenses));
+    const capByPct = netIncome * (maxPct / 100.0);
+    const availableCapacity = r2(Math.min(surplus, capByPct));
+
+    const fullPayoffMonthly = totalDebt > 0 ? totalDebt / months : 0;
+    const proposedMonthlyTotal = r2(Math.min(availableCapacity, fullPayoffMonthly));
+    const totalPlanPayment = r2(proposedMonthlyTotal * months);
+    const impliedHaircutAmount = r2(Math.max(0, totalDebt - totalPlanPayment));
+    const impliedHaircutPct = totalDebt > 0 ? r2((impliedHaircutAmount / totalDebt) * 100) : 0;
+    const preservedIncome = r2(netIncome - proposedMonthlyTotal);
+    const monthlyRelief = r2(Math.max(0, totalCurrentPmt - proposedMonthlyTotal));
+    const monthlyDeficitCurrent = r2(Math.max(0, essentialExpenses + totalCurrentPmt - netIncome));
+
+    const allocations = cleanDebts.map((item) => {
+      const share = totalDebt > 0 ? item.balance / totalDebt : 1 / Math.max(1, cleanDebts.length);
+      const newPmt = r2(proposedMonthlyTotal * share);
+      return {
+        creditor: item.creditor,
+        modality: item.modality,
+        balance: item.balance,
+        currentPayment: item.currentPayment,
+        sharePct: r2(share * 100),
+        proposedMonthlyPayment: newPmt,
+        proposedTotalPayment: r2(newPmt * months),
+        monthlyReduction: r2(item.currentPayment - newPmt),
+      };
+    });
+
+    const isOverindebted = totalCurrentPmt > surplus || currentCommitmentPct > maxPct;
+    return {
+      netMonthlyIncome: r2(netIncome),
+      essentialExpenses: r2(essentialExpenses),
+      surplusAfterEssentials: r2(surplus),
+      availableMonthlyCapacity: availableCapacity,
+      totalDebt,
+      totalCurrentPayment: totalCurrentPmt,
+      currentCommitmentPct,
+      monthlyDeficitCurrent,
+      planMonths: months,
+      graceMonths: grace,
+      proposedMonthlyTotal,
+      proposedCommitmentPct: netIncome > 0 ? r2((proposedMonthlyTotal / netIncome) * 100) : 0,
+      totalPlanPayment,
+      impliedHaircutAmount,
+      impliedHaircutPct,
+      preservedIncome,
+      monthlyRelief,
+      isOverindebted,
+      allocations,
+    };
+  }
+
+  function buildPetitionAndQuesitos(report, feesDetail, cascade, bacenCode, isEn) {
+    const fM = (v) =>
+      new Intl.NumberFormat(isEn ? "en-US" : "pt-BR", {
+        style: "currency",
+        currency: isEn ? "USD" : "BRL",
+      }).format(v || 0);
+    const fP = (v) => `${Number(v || 0).toFixed(2).replace(".", isEn ? "." : ",")}%`;
+    const sp = report.scenarioBacenPrice;
+    const sg = report.scenarioGaussBacen;
+
+    if (isEn) {
+      const feeBlock = report.embeddedFees > 0
+        ? `Additionally, embedded ancillary fees/insurance totaling ${fM(report.embeddedFees)} reduced net cash proceeds to ${fM(report.netPrincipalReleased)}. Compounded over ${report.totalInstallments} months, these fees inflate total borrower outlay by ${fM(cascade.totalCascadeCost)} (${cascade.multiplier}x, including ${fM(cascade.interestOnFees)} in interest charged exclusively on fees).`
+        : "No embedded ancillary fees were separated from the stated principal.";
+
+      const quesitos = [
+        `1. Confirm the true effective Internal Rate of Return (monthly and annualized APR) implied by ${report.totalInstallments} monthly payments of ${fM(report.installmentValue)} over net cash released of ${fM(report.netPrincipalReleased)}.`,
+        `2. Compare the effective rate (${fP(report.impliedMonthlyRateOnNetPct)}/mo; ${fP(report.impliedAnnualRateOnNetPct)}/yr) against the official Central Bank / market benchmark rate of ${fP(report.bacenMonthlyPct)}/mo (ratio: ${report.bacenRatio.toFixed(2)}x).`,
+        `3. Quantify the monthly and cumulative overcharge under benchmark-rate amortization (estimated total savings: ${fM(sp.totalSavings)}; paid overcharge across ${report.paidInstallments} installments: ${fM(sp.overchargePaidSimple)}).`,
+        report.embeddedFees > 0
+          ? `4. Disclose whether embedded fees/insurance of ${fM(report.embeddedFees)} were optional, itemized with free borrower choice, and isolate their compounded cost (${fM(cascade.totalCascadeCost)}).`
+          : `4. Verify whether any undisclosed origination charges or financed insurance premiums were included in the financed principal.`,
+        `5. Contrast compound amortization (Price) against simple linear interest (Gauss/MAJS — total savings estimate: ${fM(sg.totalSavings)}).`,
+      ].join("\n");
+
+      return `EXECUTIVE FORENSIC LOAN AUDIT MEMO — ${report.contractLabel}
+Origination Date: ${report.contractDate} | Benchmark Reference: Series #${bacenCode}
+
+I. TECHNICAL FINDINGS
+Under deterministic IRR verification, the contract charges an effective monthly rate of ${fP(report.impliedMonthlyRateOnNetPct)} (${fP(report.impliedAnnualRateOnNetPct)} annualized) on net proceeds of ${fM(report.netPrincipalReleased)}, compared to the benchmark rate of ${fP(report.bacenMonthlyPct)}/mo (${report.bacenRatio.toFixed(2)}x benchmark; ${report.excessOverBacenPct >= 0 ? "+" : ""}${report.excessOverBacenPct.toFixed(1)}%).
+${feeBlock}
+
+II. RECALCULATION SUMMARY
+- Benchmark Rate (Fixed Price): New payment ${fM(sp.firstInstallment)}/mo | Total Savings: ${fM(sp.totalSavings)} | Paid Overcharge (1x): ${fM(sp.overchargePaidSimple)}
+- Simple Interest (Gauss/MAJS): New payment ${fM(sg.firstInstallment)}/mo | Total Savings: ${fM(sg.totalSavings)} | Paid Overcharge (1x): ${fM(sg.overchargePaidSimple)}
+
+III. RECOMMENDED EXPERT DISCOVERY QUESTIONS
+${quesitos}`;
+    }
+
+    const activeFees = [];
+    if (feesDetail.seguroPrestamista > 0) activeFees.push(`Seguro Prestamista (${fM(feesDetail.seguroPrestamista)} — Tema 972/STJ)`);
+    if (feesDetail.tarifaAvaliacao > 0) activeFees.push(`Tarifa de Avaliação de Bem (${fM(feesDetail.tarifaAvaliacao)} — Tema 958/STJ)`);
+    if (feesDetail.registroContrato > 0) activeFees.push(`Registro de Contrato (${fM(feesDetail.registroContrato)} — Tema 958/STJ)`);
+    if (feesDetail.servicosTerceiros > 0) activeFees.push(`Serviços de Terceiros (${fM(feesDetail.servicosTerceiros)} — Tema 958/STJ)`);
+    if (feesDetail.tacTecOutras > 0) activeFees.push(`TAC/TEC/Cadastro/Outros (${fM(feesDetail.tacTecOutras)} — Tema 618/STJ)`);
+
+    const feeParagraph = report.embeddedFees > 0
+      ? `\n2. EXPURGO DE ENCARGOS EMBUTIDOS E EFEITO CASCATA: Foram identificados encargos/tarifas financiados no principal totalizando ${fM(report.embeddedFees)} (${activeFees.join("; ") || "encargos embutidos"}), reduzindo o valor líquido efetivamente liberado para ${fM(report.netPrincipalReleased)}. Pelo efeito cascata dos juros compostos ao longo de ${report.totalInstallments} meses, tais encargos oneram o contrato em ${fM(cascade.totalCascadeCost)} (${cascade.multiplier.toFixed(2).replace(".", ",")}x o valor original — sendo ${fM(cascade.interestOnFees)} apenas de juros incidentes sobre encargos indevidos).`
+      : "";
+
+    const discParagraph = report.rateDiscrepancyPp != null && Math.abs(report.rateDiscrepancyPp) >= 0.05
+      ? `\n3. DIVERGÊNCIA ENTRE TAXA PACTUADA E TAXA EFETIVA PRATICADA: Embora o instrumento informe taxa nominal de ${fP(report.contractDeclaredMonthlyPct)} a.m., a apuração pela Taxa Interna de Retorno (TIR) evidencia cobrança efetiva real de ${fP(report.impliedMonthlyRateOnNetPct)} a.m. (diferença oculta de ${report.rateDiscrepancyPp > 0 ? "+" : ""}${report.rateDiscrepancyPp.toFixed(2).replace(".", ",")} p.p./mês).`
+      : "";
+
+    const quesitos = [
+      `1. Queira o(a) Sr.(a) Perito(a) informar qual a Taxa Interna de Retorno (TIR) mensal e anual efetivamente praticada pela instituição financeira sobre o valor líquido liberado ao contratante (${fM(report.netPrincipalReleased)}), considerando ${report.totalInstallments} parcelas de ${fM(report.installmentValue)}.`,
+      `2. Queira informar qual a Taxa Média de Mercado oficial divulgada pelo Banco Central do Brasil (Série SGS nº ${bacenCode}) para a mesma modalidade na data-base da contratação (${report.contractDate}), e em que percentual a taxa efetiva do contrato excede referida média oficial (apuração preliminar: ${fP(report.impliedMonthlyRateOnNetPct)} a.m. vs. ${fP(report.bacenMonthlyPct)} a.m. — razão de ${report.bacenRatio.toFixed(2).replace(".", ",")}x).`,
+      report.rateDiscrepancyPp != null && Math.abs(report.rateDiscrepancyPp) >= 0.05
+        ? `3. Há divergência entre a taxa de juros expressamente declarada no contrato (${fP(report.contractDeclaredMonthlyPct)} a.m.) e a taxa efetivamente cobrada no fluxo das prestações (${fP(report.impliedMonthlyRateOnNetPct)} a.m.)? Em caso positivo, qual o impacto financeiro dessa divergência?`
+        : `3. Queira esclarecer se o contrato prevê de forma expressa e clara a capitalização composta de juros (taxa anual superior ao duodécuplo da mensal) e se há cobrança de juros sobre juros na evolução do saldo devedor.`,
+      report.embeddedFees > 0
+        ? `4. Queira discriminar os valores embutidos no valor financiado a título de ${activeFees.join(", ") || "tarifas e seguros"} (total de ${fM(report.embeddedFees)}), demonstrando o efeito cascata de juros incidentes sobre tais rubricas (estimativa: ${fM(cascade.totalCascadeCost)}) e recalculando o saldo após seu expurgo.`
+        : `4. Queira verificar nos extratos de evolução e na CCB se houve financiamento de seguro prestamista, tarifas de cadastro, avaliação de bem, registro de contrato ou serviços de terceiros sem comprovação de efetiva prestação.`,
+      `5. Aplicando-se a Taxa Média Oficial do BACEN (${fP(report.bacenMonthlyPct)} a.m. — Série SGS ${bacenCode}) sobre o valor líquido liberado na Tabela Price, qual o valor correto da parcela mensal (estimativa: ${fM(sp.firstInstallment)}), a redução total do contrato (estimativa: ${fM(sp.totalSavings)}) e o saldo devedor atualizado?`,
+      `6. Alternativamente, afastando-se a capitalização composta pelo Método de Gauss / MAJS (juros simples lineares) à Taxa Média do BACEN, qual a parcela mensal apurada (estimativa: ${fM(sg.firstInstallment)}) e a diferença total frente ao cobrado pelo banco (estimativa: ${fM(sg.totalSavings)})?`,
+      `7. Considerando as ${report.paidInstallments} parcelas já adimplidas até a data-base, qual o montante pago a maior pelo contratante em forma simples (estimativa Price BACEN: ${fM(sp.overchargePaidSimple)}) e em dobro (art. 42, parágrafo único, do CDC — estimativa: ${fM(sp.overchargePaidDouble)})?`,
+      `8. Queira apresentar planilha demonstrativa mês a mês (fórmulas abertas) comparando o contrato original com os cenários recalculados, bem como prestar demais esclarecimentos técnicos relevantes ao deslinde da lide.`,
+    ];
+
+    return `MEMÓRIA TÉCNICO-FINANCEIRA PRELIMINAR (SUBSÍDIO PARA PETIÇÃO INICIAL)
+Referência: ${report.contractLabel} | Contratação: ${report.contractDate} | Base Oficial: BACEN SGS nº ${bacenCode}
+
+I. SÍNTESE DOS CÁLCULOS E DIAGNÓSTICO DE ABUSIVIDADE
+1. CONFRONTO COM A TAXA MÉDIA DO BANCO CENTRAL (STJ — REsp 1.061.530/RS, Tema 27): Da análise matemático-financeira do contrato (principal nominal de ${fM(report.principalContracted)}, em ${report.totalInstallments} parcelas mensais de ${fM(report.installmentValue)}), apura-se taxa efetiva real de ${fP(report.impliedMonthlyRateOnNetPct)} ao mês (${fP(report.impliedAnnualRateOnNetPct)} ao ano) sobre o valor líquido liberado (${fM(report.netPrincipalReleased)}). Na mesma data-base (${report.contractDate}), a Taxa Média de Mercado oficial divulgada pelo Banco Central do Brasil (Série SGS ${bacenCode}) era de ${fP(report.bacenMonthlyPct)} ao mês (${fP(report.bacenAnnualPct)} ao ano), configurando cobrança equivalente a ${report.bacenRatio.toFixed(2).replace(".", ",")}x a média de mercado (${report.excessOverBacenPct >= 0 ? "+" : ""}${report.excessOverBacenPct.toFixed(1).replace(".", ",")}% de excesso — classificação preliminar: ${report.abusivenessLabel}).${feeParagraph}${discParagraph}
+
+II. QUADRO-RESUMO DOS CENÁRIOS REVISIONAIS
+• Cenário 1 — Taxa Média Oficial BACEN (Tabela Price): Nova parcela de ${fM(sp.firstInstallment)}/mês | Total recalculado de ${fM(sp.totalRecalculated)} vs. ${fM(sp.totalPaidContract)} cobrados | Economia total no contrato: ${fM(sp.totalSavings)} | Indébito nas ${report.paidInstallments} parcelas pagas: ${fM(sp.overchargePaidSimple)} (simples) ou ${fM(sp.overchargePaidDouble)} (em dobro, art. 42 CDC).
+• Cenário 2 — Método de Gauss / MAJS (Juros Simples + BACEN): Nova parcela de ${fM(sg.firstInstallment)}/mês | Total recalculado de ${fM(sg.totalRecalculated)} | Economia total: ${fM(sg.totalSavings)} | Indébito pago: ${fM(sg.overchargePaidSimple)} (simples) ou ${fM(sg.overchargePaidDouble)} (em dobro).
+
+III. SUGESTÃO DE QUESITOS PERICIAIS TÉCNICOS (SOB MEDIDA PARA ESTE CONTRATO)
+${quesitos.join("\n")}
+
+[Nota: Minuta gerada automaticamente por software matemático (VERITAXA) com base em dados públicos do SGS/BACEN, para revisão, adaptação e subscrição exclusiva pelo(a) advogado(a) constituído(a).]`;
+  }
+
+  function buildOverindebtednessExcelXml(plan) {
+    const cellStr = (v, style) => `<Cell${style ? ` ss:StyleID="${style}"` : ""}><Data ss:Type="String">${_xmlEsc(v)}</Data></Cell>`;
+    const cellNum = (v, style, formula) =>
+      `<Cell${style ? ` ss:StyleID="${style}"` : ""}${formula ? ` ss:Formula="${_xmlEsc(formula)}"` : ""}><Data ss:Type="Number">${Number(v || 0)}</Data></Cell>`;
+
+    const n = plan.allocations.length;
+    const startR = 11;
+    const endR = startR + n - 1;
+
+    const headRows = [
+      `<Row>${cellStr("VERITAXA — PLANO DE PAGAMENTO DE SUPERENDIVIDAMENTO (LEI 14.181/2021 — ART. 104-A CDC)", "title")}</Row>`,
+      `<Row>${cellStr("Parâmetro Financeiro Familiar", "hdr")}${cellStr("Valor (R$ / %)", "hdr")}</Row>`,
+      `<Row>${cellStr("Renda Líquida Mensal")}${cellNum(plan.netMonthlyIncome, "money")}</Row>`,
+      `<Row>${cellStr("Despesas Essenciais / Mínimo Existencial")}${cellNum(plan.essentialExpenses, "money")}</Row>`,
+      `<Row>${cellStr("Capacidade Mensal Destinada ao Plano", "bold")}${cellNum(plan.proposedMonthlyTotal, "moneyBold")}</Row>`,
+      `<Row>${cellStr("Prazo do Plano (meses — máx. 60)")}${cellNum(plan.planMonths)}</Row>`,
+      `<Row>${cellStr("Carência Inicial Proposta (meses — máx. 6 / 180 dias)")}${cellNum(plan.graceMonths)}</Row>`,
+      `<Row>${cellStr("Renda Preservada p/ Subsistência", "bold")}${cellNum(plan.preservedIncome, "moneyBold", "=R3C2-R5C2")}</Row>`,
+      `<Row></Row>`,
+      `<Row>${["Credor / Banco", "Modalidade", "Saldo Dívida (R$)", "Parcela Atual (R$)", "Rateio (%)", "Nova Parcela Plano (R$)", "Total 60m Credor (R$)", "Alívio Mensal (R$)"].map((h) => cellStr(h, "hdr")).join("")}</Row>`,
+    ];
+
+    const bodyRows = plan.allocations.map((a) =>
+      `<Row>${cellStr(a.creditor)}${cellStr(a.modality)}${cellNum(a.balance, "money")}${cellNum(a.currentPayment, "money")}${cellNum(a.sharePct, "num", `=IF(R${endR + 1}C3>0,(RC3/R${endR + 1}C3)*100,0)`)}${cellNum(a.proposedMonthlyPayment, "moneyBold", "=R5C2*(RC5/100)")}${cellNum(a.proposedTotalPayment, "money", "=RC6*R6C2")}${cellNum(a.monthlyReduction, "money", "=RC4-RC6")}</Row>`
+    );
+
+    const totRow = `<Row>${cellStr("TOTAL CONSOLIDADO", "bold")}${cellStr("")}${cellNum(plan.totalDebt, "moneyBold", `=SUM(R${startR}C3:R${endR}C3)`)}${cellNum(plan.totalCurrentPayment, "moneyBold", `=SUM(R${startR}C4:R${endR}C4)`)}${cellNum(100, "num", `=SUM(R${startR}C5:R${endR}C5)`)}${cellNum(plan.proposedMonthlyTotal, "moneyBold", `=SUM(R${startR}C6:R${endR}C6)`)}${cellNum(plan.totalPlanPayment, "moneyBold", `=SUM(R${startR}C7:R${endR}C7)`)}${cellNum(plan.monthlyRelief, "moneyBold", `=SUM(R${startR}C8:R${endR}C8)`)}</Row>`;
+
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="title"><Font ss:Bold="1" ss:Size="12" ss:Color="#FFFFFF"/><Interior ss:Color="#0B1D2E" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="hdr"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#14304A" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="bold"><Font ss:Bold="1"/></Style>
+  <Style ss:ID="money"><NumberFormat ss:Format="#,##0.00"/></Style>
+  <Style ss:ID="moneyBold"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0.00"/></Style>
+  <Style ss:ID="num"><NumberFormat ss:Format="0.00"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Plano_Superendividamento"><Table>${headRows.join("\n")}\n${bodyRows.join("\n")}\n${totRow}</Table></Worksheet>
+</Workbook>`;
+  }
+
   global.VeritaxaMath = {
     monthlyToAnnualPct,
     pmtPrice,
@@ -384,6 +599,10 @@
     runContractAudit,
     simulateRmcRccConversion,
     benfordFirstDigitAudit,
+    calculateFeesCascadeImpact,
+    simulateOverindebtednessPlan,
+    buildPetitionAndQuesitos,
     buildExcelXmlWorkbook,
+    buildOverindebtednessExcelXml,
   };
 })(window);

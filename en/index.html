@@ -25,7 +25,7 @@
         </div>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
-        <a href="../index.html" class="">Hub</a><a href="../consignado/" class="">Payroll</a><a href="../rmc-rcc/" class="">RMC/RCC</a><a href="../veiculos-cdc/" class="">Auto CDC</a><a href="../capital-de-giro/" class="">Corporate</a><a href="../imobiliario/" class="">Mortgage</a><a href="../index.html" class="lang-pill">PT-BR</a>
+        <a href="../index.html" class="">Hub</a><a href="../consignado/" class="">Payroll</a><a href="../rmc-rcc/" class="">RMC/RCC</a><a href="../superendividamento/" class="">Debt Plan</a><a href="../veiculos-cdc/" class="">Auto CDC</a><a href="../capital-de-giro/" class="">Corporate</a><a href="../imobiliario/" class="">Mortgage</a><a href="../index.html" class="lang-pill">PT-BR</a>
       </nav>
     </div>
   </header>
@@ -46,10 +46,13 @@
         1. Loan & APR Forensic Audit
       </button>
       <button class="mode-tab" data-mode="rmc" type="button">
-        2. Revolving-to-Installment (RMC/RCC)
+        2. RMC/RCC Conversion
+      </button>
+      <button class="mode-tab" data-mode="super" type="button">
+        3. 60-Mo Debt Plan (Law 14.181)
       </button>
       <button class="mode-tab" data-mode="benford" type="button">
-        3. Benford Law Statement Forensics
+        4. Benford Law Forensics
       </button>
     </div>
 
@@ -58,6 +61,19 @@
       <div class="grid-main">
         <div class="card input-panel">
           <h2 class="card-title">Contract Parameters</h2>
+
+          <div class="ccb-box no-print">
+            <div class="ccb-box-head">
+              <strong style="font-size:12.5px;color:#0b1d2e;">Smart Loan PDF Reader</strong>
+              <span class="ccb-badge">100% Local • Privacy</span>
+            </div>
+            <div class="hint" style="margin:0 0 8px;">Drop a loan PDF to auto-fill values & hidden fees. Your file never leaves your browser.</div>
+            <div class="btn-row" style="align-items:center;">
+              <input id="ccbPdfInput" type="file" accept=".pdf,application/pdf" style="padding:5px;font-size:12px;flex:1;">
+              <button id="btnCcbSample" class="btn btn-sm btn-outline" type="button">Demo PDF</button>
+            </div>
+            <div id="ccbStatus" class="ccb-status"></div>
+          </div>
 
           <div class="form-group">
             <label for="contractLabel">Contract Reference</label>
@@ -92,9 +108,41 @@
             <div class="form-group">
               <label for="embeddedFees">Hidden Fees/Insurance (USD)</label>
               <input id="embeddedFees" type="number" step="50" min="0" value="1800.00">
-              <div class="hint">Optional: insurance, origination fees</div>
             </div>
           </div>
+
+          <details id="stjAccordion" class="stj-accordion">
+            <summary>
+              <span>Itemize Undue Fees / Insurance (Cascade Audit)</span>
+              <span>&#9662;</span>
+            </summary>
+            <div style="margin-top:10px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="feeSeguro">Credit Insurance</label>
+                  <input id="feeSeguro" type="number" step="50" min="0" value="1800.00">
+                </div>
+                <div class="form-group">
+                  <label for="feeAvaliacao">Appraisal Fee</label>
+                  <input id="feeAvaliacao" type="number" step="50" min="0" value="0.00">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="feeRegistro">Registration Fee</label>
+                  <input id="feeRegistro" type="number" step="50" min="0" value="0.00">
+                </div>
+                <div class="form-group">
+                  <label for="feeTerceiros">3rd-Party Services</label>
+                  <input id="feeTerceiros" type="number" step="50" min="0" value="0.00">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="feeTac">Origination / Other Fees</label>
+                <input id="feeTac" type="number" step="50" min="0" value="0.00">
+              </div>
+            </div>
+          </details>
 
           <div class="form-row">
             <div class="form-group">
@@ -132,6 +180,8 @@
               </div>
               <div id="verdictRatio" class="verdict-ratio">1,00x</div>
             </div>
+
+            <div id="cascadeAlert" class="cascade-banner hidden"></div>
 
             <div class="kpi-grid">
               <div class="kpi bad">
@@ -200,6 +250,18 @@
                 </button>
               </div>
             </div>
+          </div>
+
+          <div class="card no-print">
+            <div class="card-title">
+              <span>Ready-to-Use Legal Technical Memo & Expert Questions</span>
+              <div class="btn-row">
+                <button id="btnCopyPetition" class="btn btn-sm btn-gold" type="button">Copy Text</button>
+                <button id="btnDownloadPetition" class="btn btn-sm btn-outline" type="button">Download .txt</button>
+              </div>
+            </div>
+            <p class="hint" style="margin:0 0 8px;">Auto-filled with this contract’s exact IRR, official BCB series, fee cascade, and tailored technical questions.</p>
+            <textarea id="petitionOutput" class="petition-textarea" readonly></textarea>
           </div>
 
           <div class="card">
@@ -295,7 +357,107 @@
       </div>
     </section>
 
-    <!-- ==================== PAINEL 3: LEI DE BENFORD ==================== -->
+    <!-- ==================== PAINEL 3: SUPERENDIVIDAMENTO (LEI 14.181/2021) ==================== -->
+    <section id="panelSuper" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Household Budget & Plan Rules (Law 14.181/2021)</h2>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="superIncome">Net Monthly Income</label>
+              <input id="superIncome" type="number" step="100" value="4800.00">
+            </div>
+            <div class="form-group">
+              <label for="superEssentials">Essential Living Costs</label>
+              <input id="superEssentials" type="number" step="100" value="3200.00">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="superMonths">Plan Term (max 60 mo)</label>
+              <input id="superMonths" type="number" min="1" max="60" value="60">
+            </div>
+            <div class="form-group">
+              <label for="superGrace">Initial Grace (0-6 mo)</label>
+              <input id="superGrace" type="number" min="0" max="6" value="3">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="superMaxPct">Max Income Commitment (%)</label>
+            <input id="superMaxPct" type="number" min="10" max="60" value="30">
+          </div>
+
+          <div class="card-title" style="margin-top:16px;margin-bottom:8px;">
+            <span style="font-size:14px;">Creditors / Debts Included</span>
+            <button id="btnAddDebt" class="btn btn-sm btn-outline" type="button">+ Add Creditor</button>
+          </div>
+          <div id="superDebtsList"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div id="superBanner" class="verdict-banner INDICIO_FORTE">
+              <div>
+                <div id="superBannerTitle" class="verdict-title">...</div>
+                <div id="superBannerSub" class="verdict-sub">...</div>
+              </div>
+              <div id="superBannerRatio" class="verdict-ratio">0%</div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi bad">
+                <div class="kpi-label">Total Consolidated Debt</div>
+                <div id="superTotalDebt" class="kpi-val">—</div>
+                <div id="superHaircutSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good accent">
+                <div class="kpi-label">New Consolidated Payment</div>
+                <div id="superProposedPmt" class="kpi-val">—</div>
+                <div id="superProposedSub" class="kpi-sub">—</div>
+              </div>
+              <div class="kpi good">
+                <div class="kpi-label">Immediate Monthly Relief</div>
+                <div id="superRelief" class="kpi-val">—</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Protected Living Income</div>
+                <div id="superPreserved" class="kpi-val">—</div>
+              </div>
+            </div>
+
+            <h3 class="card-title">Proportional Creditor Allocation (Pari Passu — 60 Months)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Creditor</th>
+                    <th>Balance</th>
+                    <th>Current Pmt</th>
+                    <th>Share %</th>
+                    <th>New Plan Pmt</th>
+                    <th>Total in Plan</th>
+                    <th>Monthly Relief</th>
+                  </tr>
+                </thead>
+                <tbody id="superAllocBody"></tbody>
+              </table>
+            </div>
+
+            <div class="btn-row no-print" style="margin-top:16px;">
+              <button id="btnDownloadSuperExcel" class="btn btn-gold" type="button">Download Debt Plan Excel (.xls)</button>
+              <button id="btnCopySuperMinute" class="btn btn-outline" type="button">Copy Block-Conciliation Proposal</button>
+            </div>
+          </div>
+
+          <div class="card no-print">
+            <h3 class="card-title">Ready-to-File Block Repayment Proposal</h3>
+            <textarea id="superMinute" class="petition-textarea" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 4: LEI DE BENFORD ==================== -->
     <section id="panelBenford" class="hidden">
       <div class="grid-main">
         <div class="card input-panel">
@@ -362,6 +524,7 @@
   <script>window.VERITAXA_PAGE = {"lang": "en", "defaultModality": "consignado_inss", "defaultMode": "contract", "assetBase": "../assets/"};</script>
   <script src="../assets/math_engine.js"></script>
   <script src="../assets/bacen_client.js"></script>
+  <script src="../assets/ccb_parser.js"></script>
   <script src="../assets/app.js"></script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 /**
- * VERITAXA Billing & License API — Cloudflare Worker + KV (R$ 0/mês, 100% Self-Service)
- * Integração oficial Mercado Pago API v1 (Pix Transparente + Checkout Pro Cartão)
- * com confirmação automática via Webhook + Polling e emissão de códigos de acesso com TTL.
+ * VERITAXA v3.0 Billing, License & Hybrid-AI API — Cloudflare Worker + KV (R$ 0/mês)
+ * - 100% Paid Suite (5 tiers with strict per-module entitlements)
+ * - Mercado Pago API v1 (Pix Transparente + Checkout Pro Cartão) + Webhook + Polling
+ * - Authenticated Hybrid AI Drafting endpoint POST /api/ai/impugnacao (Gemini + deterministic fallback)
  */
 
 const ALLOWED_ORIGINS = new Set([
@@ -11,11 +12,14 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000",
 ]);
 
+const ALL_MODULES = ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"];
+
 /**
- * Tabela central de preços (fonte única da verdade no servidor).
- * Após os 30 dias da oferta de inauguração, basta ajustar aqui para atualizar todo o site.
+ * Tabela central de preços v3.0 (100% Pago — Oferta de Inauguração 30 dias).
+ * Fonte única da verdade no servidor.
  */
 const PRICING_CONFIG = {
+  zeroFreeTier: true,
   promoActive: true,
   promoLabelPt: "Oferta de Inauguração — Preço Fundador (30 dias)",
   promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
@@ -23,42 +27,73 @@ const PRICING_CONFIG = {
   plans: {
     pass24h: {
       id: "pass24h",
-      namePt: "Passe Pericial 24h",
-      nameEn: "24h Forensic Pass",
-      badgePt: "Avulso • Sem Assinatura",
-      badgeEn: "One-Time • No Subscription",
-      price: 19.90,
-      regularPrice: 39.90,
+      namePt: "Passe Individual 24h",
+      nameEn: "24h Individual Pass",
+      badgePt: "Avulso Pix • Sem Assinatura",
+      badgeEn: "One-Time • 24h Access",
+      price: 29.90,
+      regularPrice: 49.90,
       currency: "BRL",
-      durationSeconds: 86400, // 24 horas
-      durationLabelPt: "24 horas de exportações ilimitadas",
-      description: "VERITAXA — Passe Pericial 24h (Excel Fórmulas Abertas + PDF + Petição/8 Quesitos + Superendividamento)",
+      durationSeconds: 86400,
+      durationLabelPt: "24h: Contratos, RMC, Superendiv., Benford + Grafo",
+      entitlements: ["contract", "rmc", "super", "benford", "graph"],
+      description: "VERITAXA — Passe Individual 24h (Perícia Bancária, Superendividamento, Grafo e Exportações)",
     },
-    monthly: {
-      id: "monthly",
-      namePt: "PRO Mensal Ilimitado",
-      nameEn: "PRO Monthly Unlimited",
-      badgePt: "Mais Escolhido • 80% abaixo da concorrência",
-      badgeEn: "Most Popular",
-      price: 39.90,
-      regularPrice: 79.90,
+    pro_lote: {
+      id: "pro_lote",
+      namePt: "PRO Lote & Recorrência",
+      nameEn: "PRO Batch Monthly",
+      badgePt: "Escritórios • 70% abaixo da concorrência",
+      badgeEn: "Law Firms • Best Recurring",
+      price: 59.90,
+      regularPrice: 119.90,
       currency: "BRL",
-      durationSeconds: 2678400, // 31 dias
-      durationLabelPt: "30 dias de acesso PRO ilimitado",
-      description: "VERITAXA PRO — 30 dias de acesso ilimitado (Preço Fundador)",
+      durationSeconds: 2678400,
+      durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo",
+      entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"],
+      description: "VERITAXA PRO Lote — 30 dias de Revisão Bancária e Superendividamento em Lote + Petição Integrada",
     },
-    annual: {
-      id: "annual",
-      namePt: "PRO Anual Escritório",
-      nameEn: "PRO Annual Office",
-      badgePt: "Equivale a R$ 24,75/mês",
-      badgeEn: "Best Value (12 months)",
-      price: 297.00,
-      regularPrice: 497.00,
+    impugnacao: {
+      id: "impugnacao",
+      namePt: "Impugnação de Cálculos PRO",
+      nameEn: "Calculation Challenge PRO (AI)",
+      badgePt: "Carro-Chefe • Ticket Premium 48h",
+      badgeEn: "Flagship • High-Value 48h",
+      price: 97.00,
+      regularPrice: 197.00,
       currency: "BRL",
-      durationSeconds: 31622400, // 366 dias
-      durationLabelPt: "12 meses de acesso PRO ilimitado",
-      description: "VERITAXA PRO Anual — 12 meses de acesso ilimitado (Oferta Fundador)",
+      durationSeconds: 172800,
+      durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo",
+      entitlements: ["impugnacao", "graph"],
+      description: "VERITAXA Impugnação PRO — Auditoria Sentença x Laudo/Cálculo com IA + Excesso de Execução + Grafo (48h)",
+    },
+    black_mensal: {
+      id: "black_mensal",
+      namePt: "VERITAXA BLACK Mensal",
+      nameEn: "VERITAXA BLACK Monthly",
+      badgePt: "Tudo Incluso • Impugnação + Lote Ilimitados",
+      badgeEn: "All-Access Unlimited",
+      price: 149.90,
+      regularPrice: 279.90,
+      currency: "BRL",
+      durationSeconds: 2678400,
+      durationLabelPt: "30 dias: Acesso Total (Impugnação IA + Lote + Grafos)",
+      entitlements: ALL_MODULES,
+      description: "VERITAXA BLACK Mensal — Acesso Total Ilimitado (Impugnação IA + Lote + Superendividamento + Grafos)",
+    },
+    black_anual: {
+      id: "black_anual",
+      namePt: "VERITAXA BLACK Anual",
+      nameEn: "VERITAXA BLACK Annual",
+      badgePt: "Equivale a R$ 83,08/mês • 12 meses",
+      badgeEn: "Best Annual Value",
+      price: 997.00,
+      regularPrice: 1797.00,
+      currency: "BRL",
+      durationSeconds: 31622400,
+      durationLabelPt: "12 meses: Acesso Total Ilimitado para Escritórios",
+      entitlements: ALL_MODULES,
+      description: "VERITAXA BLACK Anual — 12 meses de Acesso Total Ilimitado (Impugnação IA + Lote + Grafos)",
     },
   },
 };
@@ -69,7 +104,7 @@ function corsHeaders(request) {
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Veritaxa-Code",
     "Vary": "Origin",
   };
 }
@@ -77,10 +112,7 @@ function corsHeaders(request) {
 function jsonResponse(request, data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...corsHeaders(request),
-    },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(request) },
   });
 }
 
@@ -89,9 +121,7 @@ function generateAccessCode() {
   const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   let raw = "";
-  for (let i = 0; i < 12; i++) {
-    raw += alphabet[bytes[i] % alphabet.length];
-  }
+  for (let i = 0; i < 12; i++) raw += alphabet[bytes[i] % alphabet.length];
   return `VTX-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
 }
 
@@ -108,10 +138,41 @@ async function signCode(code, expiresAt, secret) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 }
 
-async function issueLicenseForOrder(env, order, mpPaymentId) {
-  if (order.status === "approved" && order.accessCode) {
-    return order;
+function resolvePlanEntitlements(planId, storedEntitlements) {
+  if (Array.isArray(storedEntitlements) && storedEntitlements.length > 0) return storedEntitlements;
+  const pl = PRICING_CONFIG.plans[planId];
+  if (pl && Array.isArray(pl.entitlements)) return pl.entitlements;
+  return ["contract", "rmc", "super", "benford", "graph"];
+}
+
+async function validateLicenseCode(env, rawCode) {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!/^VTX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
+    return { valid: false, reason: "INVALID_FORMAT" };
   }
+  const raw = await env.VERITAXA_LICENSES.get(`code:${code}`);
+  if (!raw) return { valid: false, reason: "NOT_FOUND_OR_EXPIRED" };
+  const rec = JSON.parse(raw);
+  if (!rec.expiresAt || Date.now() > rec.expiresAt) return { valid: false, reason: "EXPIRED" };
+  const expectedSig = await signCode(rec.code, rec.expiresAt, env.LICENSE_SIGNING_SECRET);
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(String(rec.sig || ""))),
+    crypto.subtle.digest("SHA-256", enc.encode(expectedSig)),
+  ]);
+  if (!crypto.subtle.timingSafeEqual(a, b)) return { valid: false, reason: "SIGNATURE_MISMATCH" };
+  return {
+    valid: true,
+    code: rec.code,
+    planId: rec.planId,
+    planName: rec.planName,
+    expiresAt: rec.expiresAt,
+    entitlements: resolvePlanEntitlements(rec.planId, rec.entitlements),
+  };
+}
+
+async function issueLicenseForOrder(env, order, mpPaymentId) {
+  if (order.status === "approved" && order.accessCode) return order;
   const plan = PRICING_CONFIG.plans[order.planId];
   if (!plan) throw new Error("Invalid plan on order");
 
@@ -123,6 +184,7 @@ async function issueLicenseForOrder(env, order, mpPaymentId) {
     code: accessCode,
     planId: plan.id,
     planName: plan.namePt,
+    entitlements: plan.entitlements,
     orderId: order.orderId,
     mpPaymentId: String(mpPaymentId || order.mpPaymentId || ""),
     email: order.email || "",
@@ -140,6 +202,7 @@ async function issueLicenseForOrder(env, order, mpPaymentId) {
     status: "approved",
     mpPaymentId: String(mpPaymentId || order.mpPaymentId || ""),
     accessCode,
+    entitlements: plan.entitlements,
     expiresAt,
     approvedAt: Date.now(),
   };
@@ -173,27 +236,13 @@ async function searchMpPaymentByOrder(env, orderId) {
 
 async function handleCheckout(request, env, workerOrigin) {
   if (!env.MP_ACCESS_TOKEN) {
-    return jsonResponse(
-      request,
-      {
-        error: "PAYMENT_GATEWAY_NOT_CONFIGURED",
-        message: "Gateway Mercado Pago aguardando configuração do token de produção.",
-      },
-      503
-    );
+    return jsonResponse(request, { error: "PAYMENT_GATEWAY_NOT_CONFIGURED", message: "Gateway Mercado Pago aguardando token de produção." }, 503);
   }
-
   let body;
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse(request, { error: "INVALID_JSON" }, 400);
-  }
+  try { body = await request.json(); } catch { return jsonResponse(request, { error: "INVALID_JSON" }, 400); }
 
   const plan = PRICING_CONFIG.plans[body.planId];
-  if (!plan) {
-    return jsonResponse(request, { error: "INVALID_PLAN" }, 400);
-  }
+  if (!plan) return jsonResponse(request, { error: "INVALID_PLAN" }, 400);
 
   const method = body.method === "card" ? "card" : "pix";
   const rawEmail = String(body.email || "").trim().toLowerCase();
@@ -202,15 +251,6 @@ async function handleCheckout(request, env, workerOrigin) {
   const webhookUrl = `${workerOrigin}/api/webhook/mercadopago`;
 
   if (method === "pix") {
-    const mpPayload = {
-      transaction_amount: Number(plan.price.toFixed(2)),
-      description: plan.description,
-      payment_method_id: "pix",
-      external_reference: orderId,
-      notification_url: webhookUrl,
-      payer: { email },
-    };
-
     const mpResp = await fetch("https://api.mercadopago.com/v1/payments", {
       method: "POST",
       headers: {
@@ -218,175 +258,101 @@ async function handleCheckout(request, env, workerOrigin) {
         "Content-Type": "application/json",
         "X-Idempotency-Key": orderId,
       },
-      body: JSON.stringify(mpPayload),
+      body: JSON.stringify({
+        transaction_amount: Number(plan.price.toFixed(2)),
+        description: plan.description,
+        payment_method_id: "pix",
+        external_reference: orderId,
+        notification_url: webhookUrl,
+        payer: { email },
+      }),
     });
-
     const mpData = await mpResp.json();
     if (!mpResp.ok) {
       console.error(JSON.stringify({ event: "mp_pix_error", status: mpResp.status, message: mpData.message }));
       return jsonResponse(request, { error: "MP_PIX_FAILED", detail: mpData.message || "Falha ao gerar Pix." }, 502);
     }
-
     const txData = (mpData.point_of_interaction && mpData.point_of_interaction.transaction_data) || {};
     const orderRecord = {
-      orderId,
-      planId: plan.id,
-      amount: plan.price,
-      method: "pix",
-      email,
-      status: "pending",
-      mpPaymentId: String(mpData.id),
-      createdAt: Date.now(),
+      orderId, planId: plan.id, amount: plan.price, method: "pix", email,
+      status: "pending", mpPaymentId: String(mpData.id), createdAt: Date.now(),
     };
     await env.VERITAXA_LICENSES.put(`order:${orderId}`, JSON.stringify(orderRecord), { expirationTtl: 86400 * 7 });
-
     return jsonResponse(request, {
-      orderId,
-      paymentId: String(mpData.id),
-      method: "pix",
-      planId: plan.id,
-      planName: plan.namePt,
-      amount: plan.price,
-      status: mpData.status || "pending",
-      qrCode: txData.qr_code || "",
-      qrCodeBase64: txData.qr_code_base64 || "",
-      ticketUrl: txData.ticket_url || "",
+      orderId, paymentId: String(mpData.id), method: "pix", planId: plan.id,
+      planName: plan.namePt, amount: plan.price, status: mpData.status || "pending",
+      qrCode: txData.qr_code || "", qrCodeBase64: txData.qr_code_base64 || "", ticketUrl: txData.ticket_url || "",
     });
   }
 
-  // Checkout Pro (Cartão de Crédito / Débito / Pix)
-  const prefPayload = {
-    items: [
-      {
-        id: plan.id,
-        title: plan.namePt,
-        description: plan.description,
-        quantity: 1,
-        currency_id: "BRL",
-        unit_price: Number(plan.price.toFixed(2)),
-      },
-    ],
-    payer: { email },
-    external_reference: orderId,
-    notification_url: webhookUrl,
-    back_urls: {
-      success: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
-      pending: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
-      failure: `https://veritaxa.pages.dev/?mp_failed=1`,
-    },
-    auto_return: "approved",
-    statement_descriptor: "VERITAXA",
-  };
-
   const mpResp = await fetch("https://api.mercadopago.com/checkout/preferences", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.MP_ACCESS_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(prefPayload),
+    headers: { Authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      items: [{ id: plan.id, title: plan.namePt, description: plan.description, quantity: 1, currency_id: "BRL", unit_price: Number(plan.price.toFixed(2)) }],
+      payer: { email },
+      external_reference: orderId,
+      notification_url: webhookUrl,
+      back_urls: {
+        success: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
+        pending: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
+        failure: "https://veritaxa.pages.dev/?mp_failed=1",
+      },
+      auto_return: "approved",
+      statement_descriptor: "VERITAXA",
+    }),
   });
-
   const mpData = await mpResp.json();
   if (!mpResp.ok || !mpData.init_point) {
     console.error(JSON.stringify({ event: "mp_pref_error", status: mpResp.status, message: mpData.message }));
     return jsonResponse(request, { error: "MP_CHECKOUT_FAILED", detail: mpData.message || "Falha ao criar checkout." }, 502);
   }
-
   const orderRecord = {
-    orderId,
-    planId: plan.id,
-    amount: plan.price,
-    method: "card",
-    email,
-    status: "pending",
-    mpPreferenceId: String(mpData.id || ""),
-    createdAt: Date.now(),
+    orderId, planId: plan.id, amount: plan.price, method: "card", email,
+    status: "pending", mpPreferenceId: String(mpData.id || ""), createdAt: Date.now(),
   };
   await env.VERITAXA_LICENSES.put(`order:${orderId}`, JSON.stringify(orderRecord), { expirationTtl: 86400 * 7 });
-
   return jsonResponse(request, {
-    orderId,
-    method: "card",
-    planId: plan.id,
-    planName: plan.namePt,
-    amount: plan.price,
-    checkoutUrl: mpData.init_point,
+    orderId, method: "card", planId: plan.id, planName: plan.namePt, amount: plan.price, checkoutUrl: mpData.init_point,
   });
 }
 
 async function handleOrderStatus(request, env, url) {
   const orderId = (url.searchParams.get("orderId") || "").trim();
   if (!orderId) return jsonResponse(request, { error: "MISSING_ORDER_ID" }, 400);
-
   const raw = await env.VERITAXA_LICENSES.get(`order:${orderId}`);
   if (!raw) return jsonResponse(request, { error: "ORDER_NOT_FOUND" }, 404);
-
   let order = JSON.parse(raw);
   if (order.status === "approved" && order.accessCode) {
     return jsonResponse(request, {
-      orderId: order.orderId,
-      status: "approved",
-      planId: order.planId,
-      accessCode: order.accessCode,
-      expiresAt: order.expiresAt,
+      orderId: order.orderId, status: "approved", planId: order.planId,
+      accessCode: order.accessCode, entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
     });
   }
-
   if (env.MP_ACCESS_TOKEN) {
-    let mpPayment = null;
-    if (order.mpPaymentId) {
-      mpPayment = await fetchMpPayment(env, order.mpPaymentId);
-    } else {
-      mpPayment = await searchMpPaymentByOrder(env, orderId);
-    }
-
+    const mpPayment = order.mpPaymentId ? await fetchMpPayment(env, order.mpPaymentId) : await searchMpPaymentByOrder(env, orderId);
     if (mpPayment && mpPayment.status === "approved" && Number(mpPayment.transaction_amount || 0) >= order.amount - 0.01) {
       order = await issueLicenseForOrder(env, order, mpPayment.id);
       return jsonResponse(request, {
-        orderId: order.orderId,
-        status: "approved",
-        planId: order.planId,
-        accessCode: order.accessCode,
-        expiresAt: order.expiresAt,
+        orderId: order.orderId, status: "approved", planId: order.planId,
+        accessCode: order.accessCode, entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
       });
     }
   }
-
-  return jsonResponse(request, {
-    orderId: order.orderId,
-    status: order.status || "pending",
-    planId: order.planId,
-  });
+  return jsonResponse(request, { orderId: order.orderId, status: order.status || "pending", planId: order.planId });
 }
 
 async function handleWebhook(request, env) {
   if (!env.MP_ACCESS_TOKEN) return new Response("OK", { status: 200 });
-
   const url = new URL(request.url);
   let body = {};
-  try {
-    body = await request.json();
-  } catch {
-    body = {};
-  }
-
-  const paymentId =
-    (body.data && body.data.id) ||
-    url.searchParams.get("data.id") ||
-    url.searchParams.get("id") ||
-    null;
-
+  try { body = await request.json(); } catch { body = {}; }
+  const paymentId = (body.data && body.data.id) || url.searchParams.get("data.id") || url.searchParams.get("id") || null;
   if (!paymentId) return new Response("OK", { status: 200 });
-
   const mpPayment = await fetchMpPayment(env, paymentId);
-  if (!mpPayment || mpPayment.status !== "approved" || !mpPayment.external_reference) {
-    return new Response("OK", { status: 200 });
-  }
-
+  if (!mpPayment || mpPayment.status !== "approved" || !mpPayment.external_reference) return new Response("OK", { status: 200 });
   const raw = await env.VERITAXA_LICENSES.get(`order:${mpPayment.external_reference}`);
   if (!raw) return new Response("OK", { status: 200 });
-
   const order = JSON.parse(raw);
   if (Number(mpPayment.transaction_amount || 0) >= order.amount - 0.01) {
     await issueLicenseForOrder(env, order, mpPayment.id);
@@ -394,77 +360,109 @@ async function handleWebhook(request, env) {
   return new Response("OK", { status: 200 });
 }
 
-async function handleVerifyCode(request, env, url) {
-  const code = (url.searchParams.get("code") || "").trim().toUpperCase();
-  if (!/^VTX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) {
-    return jsonResponse(request, { valid: false, reason: "INVALID_FORMAT" }, 200);
+async function handleAiImpugnacao(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return jsonResponse(request, { error: "INVALID_JSON" }, 400); }
+
+  const rawCode = request.headers.get("X-Veritaxa-Code") || body.code || "";
+  const lic = await validateLicenseCode(env, rawCode);
+  if (!lic.valid) return jsonResponse(request, { error: "UNAUTHORIZED", reason: lic.reason }, 401);
+  if (!lic.entitlements.includes("impugnacao")) {
+    return jsonResponse(request, { error: "PLAN_UPGRADE_REQUIRED", requiredModule: "impugnacao" }, 403);
   }
 
-  const raw = await env.VERITAXA_LICENSES.get(`code:${code}`);
-  if (!raw) {
-    return jsonResponse(request, { valid: false, reason: "NOT_FOUND_OR_EXPIRED" }, 200);
+  if (!env.GEMINI_API_KEY) {
+    return jsonResponse(request, { ok: true, mode: "deterministic_fallback", reason: "GEMINI_NOT_CONFIGURED" }, 200);
   }
 
-  const rec = JSON.parse(raw);
-  if (!rec.expiresAt || Date.now() > rec.expiresAt) {
-    return jsonResponse(request, { valid: false, reason: "EXPIRED" }, 200);
+  const today = new Date().toISOString().slice(0, 10);
+  const rlKey = `rl:imp:${lic.code}:${today}`;
+  const used = parseInt((await env.VERITAXA_LICENSES.get(rlKey)) || "0", 10);
+  if (used >= 30) {
+    return jsonResponse(request, { ok: true, mode: "deterministic_fallback", reason: "DAILY_AI_QUOTA_REACHED" }, 200);
   }
 
-  const expectedSig = await signCode(rec.code, rec.expiresAt, env.LICENSE_SIGNING_SECRET);
-  const enc = new TextEncoder();
-  const [a, b] = await Promise.all([
-    crypto.subtle.digest("SHA-256", enc.encode(String(rec.sig || ""))),
-    crypto.subtle.digest("SHA-256", enc.encode(expectedSig)),
-  ]);
-  const sigOk = crypto.subtle.timingSafeEqual(a, b);
-  if (!sigOk) {
-    return jsonResponse(request, { valid: false, reason: "SIGNATURE_MISMATCH" }, 200);
+  const audit = body.audit || {};
+  const sentenceExcerpt = String(body.sentenceExcerpt || "").slice(0, 3500);
+  const calcExcerpt = String(body.calcExcerpt || "").slice(0, 3500);
+
+  const prompt = `Você é um redator técnico-jurídico brasileiro especializado em Impugnação ao Cumprimento de Sentença (art. 525, § 1º, V e § 4º do CPC) e Manifestação sobre Laudo Pericial Contábil/Bancário (art. 477, § 1º do CPC).
+
+REGRAS ESTRITAS (ZERO ALUCINAÇÃO):
+1. USE EXATAMENTE OS VALORES NUMÉRICOS VERIFICADOS ABAIXO — JAMAIS invente, altere ou arredonde cifras diferentes das auditadas.
+2. Estruture a peça em português forense elegante e objetivo, pronta para revisão e protocolo pelo advogado:
+   - I. SÍNTESE DO COMANDO JUDICIAL E DO EXCESSO DE EXECUÇÃO (art. 525, § 4º, CPC — valor impugnado, valor incontroverso e excesso apurado em R$ e %);
+   - II. DAS DIVERGÊNCIAS TÉCNICO-MATEMÁTICAS DETECTADAS (um subtópico numerado para cada divergência real listada, com fundamentação técnica e jurisprudência aplicável do STJ — ex.: Tema 27, Súmula 472, Temas 958/972/618, ofensa à coisa julgada art. 502 CPC);
+   - III. QUADRO DEMONSTRATIVO CONSOLIDADO (Valor Cobrado x Valor Devido x Excesso);
+   - IV. REQUERIMENTOS FINAIS E QUESITOS SUPLEMENTARES AO PERITO.
+3. Ao final, inclua uma nota curta informando tratar-se de minuta automatizada gerada pelo software VERITAXA para revisão e subscrição exclusiva pelo(a) advogado(a).
+
+DADOS AUDITADOS (VERDADE MATEMÁTICA DETERMINÍSTICA):
+${JSON.stringify(audit, null, 2)}
+
+TRECHO DA SENTENÇA / TÍTULO JUDICIAL:
+${sentenceExcerpt || "(Parâmetros informados manualmente pelo advogado)"}
+
+TRECHO DO LAUDO / CÁLCULO IMPUGNADO:
+${calcExcerpt || "(Parâmetros informados manualmente pelo advogado)"}`;
+
+  const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  for (const model of models) {
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 2800 },
+          }),
+        }
+      );
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const text =
+        data &&
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts &&
+        data.candidates[0].content.parts.map((p) => p.text || "").join("\n").trim();
+      if (text && text.length > 150) {
+        await env.VERITAXA_LICENSES.put(rlKey, String(used + 1), { expirationTtl: 86400 });
+        return jsonResponse(request, { ok: true, mode: "gemini_hybrid", model, text, remainingDailyAi: 29 - used }, 200);
+      }
+    } catch (_) {}
   }
 
-  return jsonResponse(request, {
-    valid: true,
-    code: rec.code,
-    planId: rec.planId,
-    planName: rec.planName,
-    expiresAt: rec.expiresAt,
-  });
+  return jsonResponse(request, { ok: true, mode: "deterministic_fallback", reason: "AI_UNAVAILABLE" }, 200);
 }
 
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(request) });
-    }
-
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
     const url = new URL(request.url);
     const workerOrigin = `${url.protocol}//${url.host}`;
-
     try {
       if (request.method === "GET" && (url.pathname === "/api/health" || url.pathname === "/api/pricing")) {
         return jsonResponse(request, {
           ok: true,
           service: "veritaxa-api",
+          version: "3.0.0",
           mpConfigured: Boolean(env.MP_ACCESS_TOKEN),
+          aiConfigured: Boolean(env.GEMINI_API_KEY),
           pricing: PRICING_CONFIG,
         });
       }
-
-      if (request.method === "POST" && url.pathname === "/api/checkout") {
-        return await handleCheckout(request, env, workerOrigin);
-      }
-
-      if (request.method === "GET" && url.pathname === "/api/order-status") {
-        return await handleOrderStatus(request, env, url);
-      }
-
-      if (request.method === "POST" && url.pathname === "/api/webhook/mercadopago") {
-        return await handleWebhook(request, env);
-      }
-
+      if (request.method === "POST" && url.pathname === "/api/checkout") return await handleCheckout(request, env, workerOrigin);
+      if (request.method === "GET" && url.pathname === "/api/order-status") return await handleOrderStatus(request, env, url);
+      if (request.method === "POST" && url.pathname === "/api/webhook/mercadopago") return await handleWebhook(request, env);
       if (request.method === "GET" && url.pathname === "/api/verify-code") {
-        return await handleVerifyCode(request, env, url);
+        const res = await validateLicenseCode(env, url.searchParams.get("code"));
+        return jsonResponse(request, res, 200);
       }
-
+      if (request.method === "POST" && url.pathname === "/api/ai/impugnacao") return await handleAiImpugnacao(request, env);
       return jsonResponse(request, { error: "NOT_FOUND" }, 404);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";

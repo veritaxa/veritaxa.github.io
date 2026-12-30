@@ -1,0 +1,369 @@
+/**
+ * VERITAXA v3.0 — Visualizador Forense Interativo em Grafo (SVG Institucional + Modo Leigo + Export PNG/SVG)
+ * Explica de forma visual, elegante e intuitiva a relação entre contratos, tarifas em cascata,
+ * juros BACEN, sentença judicial, excesso de execução e plano de superendividamento.
+ */
+(function (global) {
+  "use strict";
+
+  function fmtBrl(v) {
+    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 2 }).format(v || 0);
+  }
+  function fmtPct(v) {
+    return `${Number(v || 0).toFixed(2).replace(".", ",")}%`;
+  }
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  const PALETTE = {
+    navy: { bg: "#102840", stroke: "#3b82f6", text: "#e2e8f0", badgeBg: "#1e3a5f", badgeText: "#93c5fd" },
+    crimson: { bg: "#3b1117", stroke: "#ef4444", text: "#fee2e2", badgeBg: "#7f1d1d", badgeText: "#fecaca" },
+    amber: { bg: "#3b230b", stroke: "#f59e0b", text: "#fef3c7", badgeBg: "#78350f", badgeText: "#fde68a" },
+    emerald: { bg: "#0a2e2a", stroke: "#10b981", text: "#d1fae5", badgeBg: "#065f46", badgeText: "#a7f3d0" },
+    gold: { bg: "#2e240e", stroke: "#eab308", text: "#fef9c3", badgeBg: "#854d0e", badgeText: "#fef08a" },
+  };
+
+  function renderInteractiveGraph(containerId, graphSpec) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+    const W = 820;
+    const H = 370;
+    const nodes = graphSpec.nodes || [];
+    const edges = graphSpec.edges || [];
+
+    const nodeMap = {};
+    nodes.forEach((n) => { nodeMap[n.id] = n; });
+
+    const edgeSvg = edges.map((e, idx) => {
+      const a = nodeMap[e.from];
+      const b = nodeMap[e.to];
+      if (!a || !b) return "";
+      const x1 = a.x + (a.w || 168) / 2;
+      const y1 = a.y;
+      const x2 = b.x - (b.w || 168) / 2;
+      const y2 = b.y;
+      const dx = Math.max(40, Math.abs(x2 - x1) * 0.48);
+      const pathD = x2 >= x1 - 10
+        ? `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`
+        : `M ${a.x} ${a.y + 34} C ${a.x} ${a.y + 85}, ${b.x} ${b.y - 85}, ${b.x} ${b.y - 34}`;
+      const col = e.color || "#94a3b8";
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2 - 8;
+      return `
+        <g class="vtx-edge">
+          <path id="edge_${containerId}_${idx}" d="${pathD}" fill="none" stroke="${col}" stroke-width="${e.thick ? 3 : 2}" stroke-opacity="0.72" marker-end="url(#arrow_${containerId}_${e.tone || "slate"})" ${e.dashed ? 'stroke-dasharray="6,5"' : ""}/>
+          <circle r="3.5" fill="${col}">
+            <animateMotion dur="${e.dur || "2.8s"}" repeatCount="indefinite" path="${pathD}"/>
+          </circle>
+          ${e.label ? `<rect x="${midX - 48}" y="${midY - 11}" width="96" height="17" rx="8" fill="#0b1d2e" fill-opacity="0.92" stroke="${col}" stroke-opacity="0.5"/><text x="${midX}" y="${midY + 1}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">${esc(e.label)}</text>` : ""}
+        </g>`;
+    }).join("");
+
+    const nodeSvg = nodes.map((n, idx) => {
+      const pal = PALETTE[n.tone || "navy"] || PALETTE.navy;
+      const w = n.w || 170;
+      const h = n.h || 74;
+      const rx = n.x - w / 2;
+      const ry = n.y - h / 2;
+      return `
+        <g class="vtx-node" data-node-idx="${idx}" style="cursor:pointer;">
+          <rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="12" fill="${pal.bg}" stroke="${pal.stroke}" stroke-width="${idx === 0 ? 2.4 : 1.8}" filter="url(#glow_${containerId})"/>
+          <rect x="${rx + 8}" y="${ry + 7}" width="${w - 16}" height="17" rx="6" fill="${pal.badgeBg}"/>
+          <text x="${n.x}" y="${ry + 19}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${pal.badgeText}" letter-spacing="0.4">${esc(n.tag)}</text>
+          <text x="${n.x}" y="${ry + 41}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${pal.text}">${esc(n.title)}</text>
+          <text x="${n.x}" y="${ry + 61}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#ffffff">${esc(n.value)}</text>
+        </g>`;
+    }).join("");
+
+    const svgMarkup = `
+      <svg id="svg_${containerId}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(graphSpec.title)}">
+        <defs>
+          <radialGradient id="bg_${containerId}" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#132c47"/>
+            <stop offset="100%" stop-color="#081524"/>
+          </radialGradient>
+          <pattern id="dots_${containerId}" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#334155" fill-opacity="0.45"/>
+          </pattern>
+          <filter id="glow_${containerId}" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.35"/>
+          </filter>
+          ${[["slate", "#94a3b8"], ["crimson", "#ef4444"], ["amber", "#f59e0b"], ["emerald", "#10b981"], ["gold", "#eab308"]].map(([name, c]) =>
+            `<marker id="arrow_${containerId}_${name}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${c}"/></marker>`
+          ).join("")}
+        </defs>
+        <rect width="${W}" height="${H}" rx="12" fill="url(#bg_${containerId})"/>
+        <rect width="${W}" height="${H}" rx="12" fill="url(#dots_${containerId})"/>
+        <text x="20" y="26" font-size="12" font-weight="800" fill="#f8de9d" letter-spacing="0.4">${esc(graphSpec.title)}</text>
+        <text x="20" y="42" font-size="10.5" fill="#94a3b8">${esc(graphSpec.subtitle || "Clique em qualquer bloco do grafo para ler a explicação simples para clientes e leigos.")}</text>
+        ${edgeSvg}
+        ${nodeSvg}
+      </svg>`;
+
+    const firstNode = nodes[nodes.length - 1] || nodes[0];
+    host.innerHTML = `
+      <div class="vtx-graph-shell">
+        <div class="vtx-graph-toolbar no-print">
+          <span class="vtx-graph-hint">&#10024; <strong>Mapa Visual Interativo (Modo Leigo &amp; Pericial):</strong> clique em qualquer nó para entender o impacto real</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-outline vtx-btn-png">Baixar Grafo (PNG)</button>
+            <button type="button" class="btn btn-sm btn-outline vtx-btn-svg">Baixar SVG</button>
+          </div>
+        </div>
+        <div class="vtx-graph-canvas">${svgMarkup}</div>
+        <div class="vtx-graph-explainer" id="exp_${containerId}">
+          <div class="vtx-exp-tag">${esc(firstNode ? firstNode.tag : "EXPLICAÇÃO")}</div>
+          <div class="vtx-exp-title">${esc(firstNode ? `${firstNode.title} — ${firstNode.value}` : "")}</div>
+          <p class="vtx-exp-text">${esc(firstNode ? firstNode.explain : "")}</p>
+        </div>
+      </div>`;
+
+    const svgEl = host.querySelector("svg");
+    const expEl = document.getElementById(`exp_${containerId}`);
+    if (svgEl && expEl) {
+      svgEl.querySelectorAll(".vtx-node").forEach((g) => {
+        const showExplain = () => {
+          const idx = parseInt(g.dataset.nodeIdx, 10);
+          const n = nodes[idx];
+          if (!n) return;
+          expEl.innerHTML = `
+            <div class="vtx-exp-tag">${esc(n.tag)} • Explicação em Linguagem Simples</div>
+            <div class="vtx-exp-title">${esc(n.title)} — <strong>${esc(n.value)}</strong></div>
+            <p class="vtx-exp-text">${esc(n.explain)}</p>`;
+        };
+        g.addEventListener("click", showExplain);
+        g.addEventListener("mouseenter", showExplain);
+      });
+    }
+
+    const btnSvg = host.querySelector(".vtx-btn-svg");
+    if (btnSvg) {
+      btnSvg.addEventListener("click", () => {
+        const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `VERITAXA_Grafo_${containerId}.svg`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    }
+
+    const btnPng = host.querySelector(".vtx-btn-png");
+    if (btnPng) {
+      btnPng.addEventListener("click", () => {
+        const img = new Image();
+        const svgClean = svgMarkup.replace(/<animateMotion[^>]*\/>/g, "");
+        const blob = new Blob([svgClean], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = W * 2; canvas.height = H * 2;
+          const ctx = canvas.getContext("2d");
+          ctx.scale(2, 2);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          const a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = `VERITAXA_Grafo_${containerId}.png`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        };
+        img.src = url;
+      });
+    }
+  }
+
+  function renderContractGraph(containerId, report, cascade) {
+    const sp = report.scenarioBacenPrice;
+    const nodes = [
+      {
+        id: "net", x: 112, y: 120, w: 174, tag: "1. DINHEIRO NA CONTA", title: "Valor Líquido Liberado",
+        value: fmtBrl(report.netPrincipalReleased), tone: "navy",
+        explain: `Este é o dinheiro que realmente caiu na conta do cliente (${fmtBrl(report.netPrincipalReleased)}), descontando tarifas e seguros financiados no contrato.`,
+      },
+      {
+        id: "fees", x: 112, y: 270, w: 174, tag: "2. TARIFAS EMBUTIDAS", title: "Venda Casada / Seguros",
+        value: report.embeddedFees > 0 ? `${fmtBrl(report.embeddedFees)} → ${fmtBrl(cascade.totalCascadeCost)}` : "R$ 0,00",
+        tone: report.embeddedFees > 0 ? "amber" : "navy",
+        explain: report.embeddedFees > 0
+          ? `O banco financiou ${fmtBrl(report.embeddedFees)} de tarifas/seguros no principal. Com juros compostos por ${report.totalInstallments} meses, isso vira ${fmtBrl(cascade.totalCascadeCost)} (${cascade.multiplier.toFixed(2).replace(".", ",")}x)!`
+          : "Nenhuma tarifa/seguro acessório foi separado do valor financiado neste contrato.",
+      },
+      {
+        id: "bank", x: 385, y: 120, w: 186, tag: "3. TAXA REAL DO BANCO", title: `TIR ${fmtPct(report.impliedMonthlyRateOnNetPct)} a.m.`,
+        value: `${report.bacenRatio.toFixed(2).replace(".", ",")}x a Média BACEN`, tone: report.bacenRatio >= 1.25 ? "crimson" : "amber",
+        explain: `Calculando o fluxo real de ${report.totalInstallments} parcelas de ${fmtBrl(report.installmentValue)} sobre o líquido recebido, o banco cobra ${fmtPct(report.impliedMonthlyRateOnNetPct)} ao mês (${fmtPct(report.impliedAnnualRateOnNetPct)} ao ano).`,
+      },
+      {
+        id: "bacen", x: 385, y: 270, w: 186, tag: "4. REFERÊNCIA OFICIAL", title: "Taxa Média BACEN (SGS)",
+        value: `${fmtPct(report.bacenMonthlyPct)} a.m.`, tone: "emerald",
+        explain: `Na data do contrato (${report.contractDate}), os bancos no Brasil cobravam em média ${fmtPct(report.bacenMonthlyPct)} ao mês segundo o Banco Central (parâmetro do STJ — Tema 27).`,
+      },
+      {
+        id: "savings", x: 685, y: 120, w: 196, tag: "5. REDUÇÃO NO CONTRATO", title: "Economia Total Estimada",
+        value: fmtBrl(sp.totalSavings), tone: "gold",
+        explain: `Ajustando o contrato para a Taxa Média Oficial do BACEN sobre o líquido liberado, a parcela cai de ${fmtBrl(report.installmentValue)} para ${fmtBrl(sp.firstInstallment)} — gerando ${fmtBrl(sp.totalSavings)} de economia total.`,
+      },
+      {
+        id: "refund", x: 685, y: 270, w: 196, tag: "6. RESTITUIÇÃO (ART. 42 CDC)", title: `Indébito (${report.paidInstallments} pagas)`,
+        value: `${fmtBrl(sp.overchargePaidSimple)} / 2x ${fmtBrl(sp.overchargePaidDouble)}`, tone: "emerald",
+        explain: `Nas ${report.paidInstallments} parcelas já pagas, o cliente pagou ${fmtBrl(sp.overchargePaidSimple)} a mais (ou ${fmtBrl(sp.overchargePaidDouble)} na repetição em dobro prevista no art. 42 do CDC).`,
+      },
+    ];
+    const edges = [
+      { from: "net", to: "bank", label: `${report.totalInstallments}x parcelas`, color: "#ef4444", tone: "crimson", thick: true },
+      { from: "fees", to: "bank", label: "Efeito Cascata", color: "#f59e0b", tone: "amber", dashed: true },
+      { from: "bank", to: "savings", label: "Confronto STJ", color: "#eab308", tone: "gold", thick: true },
+      { from: "bacen", to: "savings", label: "Recálculo Price", color: "#10b981", tone: "emerald" },
+      { from: "bacen", to: "refund", label: "Parcelas Pagas", color: "#10b981", tone: "emerald" },
+    ];
+    renderInteractiveGraph(containerId, {
+      title: `GRAFO FORENSE DO CONTRATO — ${report.contractLabel}`,
+      subtitle: "Entenda visualmente como os juros e tarifas ocultas transformaram o contrato e qual o valor justo pelo BACEN.",
+      nodes, edges,
+    });
+  }
+
+  function renderImpugnacaoGraph(containerId, rep) {
+    const topDiv1 = rep.divergences[0];
+    const topDiv2 = rep.divergences[1];
+    const nodes = [
+      {
+        id: "sent", x: 118, y: 120, w: 184, tag: "1. TÍTULO JUDICIAL", title: "Comando da Sentença",
+        value: `${fmtPct(rep.sentenceRatePct)} a.m. (${rep.sentenceCap})`, tone: "emerald",
+        explain: `A decisão judicial determinou taxa de ${fmtPct(rep.sentenceRatePct)} a.m., regime ${rep.sentenceCap === "simples" ? "de juros simples" : "composto"} e correção pelo ${rep.sentenceIndex}, resultando no valor correto de ${fmtBrl(rep.fairValueDue)}.`,
+      },
+      {
+        id: "calc", x: 118, y: 270, w: 184, tag: "2. CÁLCULO IMPUGNADO", title: "Planilha Contrária / Laudo",
+        value: fmtBrl(rep.claimedValueTotal), tone: "crimson",
+        explain: `O cálculo impugnado cobra ${fmtBrl(rep.claimedValueTotal)} aplicando ${fmtPct(rep.claimedRatePct)} a.m. (${rep.claimedCap}) e índice ${rep.claimedIndex}, desrespeitando a coisa julgada.`,
+      },
+      {
+        id: "div1", x: 405, y: 120, w: 204, tag: "3. PRINCIPAL DIVERGÊNCIA",
+        title: topDiv1 ? topDiv1.title.slice(0, 26) : "Conformidade Verificada",
+        value: topDiv1 ? fmtBrl(topDiv1.impactAmount) : "R$ 0,00", tone: topDiv1 ? "amber" : "emerald",
+        explain: topDiv1 ? `${topDiv1.laymanExplanation} (${topDiv1.legalBasis}).` : "Nenhuma divergência material encontrada.",
+      },
+      {
+        id: "div2", x: 405, y: 270, w: 204, tag: `4. DEMAIS ERROS (${Math.max(0, rep.divergences.length - 1)})`,
+        title: topDiv2 ? topDiv2.title.slice(0, 26) : "Outros Encargos / Índices",
+        value: fmtBrl(rep.divergences.slice(1).reduce((s, d) => s + d.impactAmount, 0)), tone: rep.divergences.length > 1 ? "crimson" : "navy",
+        explain: topDiv2
+          ? rep.divergences.slice(1).map((d) => `${d.title}: ${fmtBrl(d.impactAmount)}`).join(" | ")
+          : "Não houve divergências secundárias adicionais.",
+      },
+      {
+        id: "fair", x: 690, y: 120, w: 196, tag: "5. VALOR INCONTROVERSO", title: "Devido pela Sentença",
+        value: fmtBrl(rep.fairValueDue), tone: "emerald",
+        explain: `Este é o valor matematicamente fiel à sentença (art. 525, § 4º do CPC), que o advogado indica como incontroverso na Impugnação.`,
+      },
+      {
+        id: "excess", x: 690, y: 270, w: 196, tag: "6. EXCESSO DE EXECUÇÃO", title: `Decote (+${rep.excessExecutionPct.toFixed(1).replace(".", ",")}%)`,
+        value: fmtBrl(rep.excessExecutionAmount), tone: "gold",
+        explain: `Excesso total de ${fmtBrl(rep.excessExecutionAmount)} cobrado acima do que o juiz decidiu — base direta para o pedido de decote e honorários na impugnação!`,
+      },
+    ];
+    const edges = [
+      { from: "sent", to: "fair", label: "Coisa Julgada", color: "#10b981", tone: "emerald", thick: true },
+      { from: "calc", to: "div1", label: "Desvio #1", color: "#f59e0b", tone: "amber", thick: true },
+      { from: "calc", to: "div2", label: "Desvios Extras", color: "#ef4444", tone: "crimson", dashed: true },
+      { from: "div1", to: "excess", label: "Soma Excesso", color: "#eab308", tone: "gold", thick: true },
+      { from: "div2", to: "excess", label: "Soma Excesso", color: "#ef4444", tone: "crimson" },
+    ];
+    renderInteractiveGraph(containerId, {
+      title: `GRAFO DE IMPUGNAÇÃO — SENTENÇA × CÁLCULO CONTRÁRIO`,
+      subtitle: "Mapa visual das violações à coisa julgada que geraram o Excesso de Execução (art. 525, § 4º do CPC).",
+      nodes, edges,
+    });
+  }
+
+  function renderBatchGraph(containerId, batchRes) {
+    const t = batchRes.totals;
+    const nodes = [
+      {
+        id: "port", x: 118, y: 195, w: 184, tag: "1. CARTEIRA EM LOTE", title: `${t.count} Contratos Auditados`,
+        value: fmtBrl(t.totalPrincipal), tone: "navy",
+        explain: `Foram auditados ${t.count} contratos simultaneamente contra as séries oficiais do Banco Central, somando ${fmtBrl(t.totalPrincipal)} de principal contratado.`,
+      },
+      {
+        id: "abuse", x: 395, y: 115, w: 198, tag: "2. TRIAGEM BACEN", title: `${t.abusiveCount} de ${t.count} Abusivos`,
+        value: `Cascata STJ: ${fmtBrl(t.totalCascade)}`, tone: t.abusiveCount > 0 ? "crimson" : "emerald",
+        explain: `${t.abusiveCount} contrato(s) apresentaram taxa significativamente acima da média BACEN, além de ${fmtBrl(t.totalFees)} em tarifas/seguros que viram ${fmtBrl(t.totalCascade)} com juros.`,
+      },
+      {
+        id: "relief", x: 395, y: 275, w: 198, tag: "3. FLUXO MENSAL", title: "Alívio Mensal Imediato",
+        value: `${fmtBrl(t.monthlyReliefImmediate)}/mês`, tone: "emerald",
+        explain: `As parcelas mensais somadas caem de ${fmtBrl(t.totalCurrentMonthly)} para ${fmtBrl(t.totalFairMonthly)} ao aplicar a Taxa Média Oficial do BACEN em todo o lote.`,
+      },
+      {
+        id: "eco", x: 685, y: 115, w: 200, tag: "4. ECONOMIA GLOBAL", title: "Redução Total no Lote",
+        value: fmtBrl(t.totalSavingsPrice), tone: "gold",
+        explain: `Economia consolidada de ${fmtBrl(t.totalSavingsPrice)} na Tabela Price BACEN (ou até ${fmtBrl(t.totalSavingsGauss)} pelo Método de Gauss / juros simples).`,
+      },
+      {
+        id: "dobro", x: 685, y: 275, w: 200, tag: "5. REPETIÇÃO DE INDÉBITO", title: "Restituição em Dobro (CDC)",
+        value: fmtBrl(t.totalOverchargeDouble), tone: "emerald",
+        explain: `Soma do indébito nas parcelas já pagas em todo o lote: ${fmtBrl(t.totalOverchargeSimple)} simples ou ${fmtBrl(t.totalOverchargeDouble)} em dobro (art. 42 CDC), já integrado na Petição Inicial.`,
+      },
+    ];
+    const edges = [
+      { from: "port", to: "abuse", label: "API SGS BACEN", color: "#ef4444", tone: "crimson", thick: true },
+      { from: "port", to: "relief", label: "Recálculo Lote", color: "#10b981", tone: "emerald", thick: true },
+      { from: "abuse", to: "eco", label: "Expurgo Juros", color: "#eab308", tone: "gold", thick: true },
+      { from: "relief", to: "dobro", label: "Art. 42 CDC", color: "#10b981", tone: "emerald" },
+    ];
+    renderInteractiveGraph(containerId, {
+      title: `GRAFO CONSOLIDADO DA CARTEIRA EM LOTE (${t.count} CONTRATOS)`,
+      subtitle: "Visão panorâmica das abusividades detectadas e do retorno financeiro total para apresentar ao cliente e ao juiz.",
+      nodes, edges,
+    });
+  }
+
+  function renderSuperGraph(containerId, plan) {
+    const nodes = [
+      {
+        id: "inc", x: 118, y: 195, w: 184, tag: "1. RENDA FAMILIAR", title: "Renda Líquida Mensal",
+        value: fmtBrl(plan.netMonthlyIncome), tone: "navy",
+        explain: `Renda mensal comprovada do consumidor (${fmtBrl(plan.netMonthlyIncome)}), que hoje sofre comprometimento de ${fmtPct(plan.currentCommitmentPct)} com dívidas (${fmtBrl(plan.totalCurrentPayment)}/mês).`,
+      },
+      {
+        id: "min", x: 405, y: 115, w: 198, tag: "2. PROTEÇÃO LEGAL", title: "Mínimo Existencial",
+        value: `${fmtBrl(plan.preservedIncome)}/mês`, tone: "emerald",
+        explain: `A Lei nº 14.181/2021 (art. 104-A do CDC) blinda ${fmtBrl(plan.preservedIncome)}/mês para alimentação, moradia, saúde e subsistência digna da família.`,
+      },
+      {
+        id: "cap", x: 405, y: 275, w: 198, tag: "3. PLANO EM BLOCO (60M)", title: `Nova Parcela (${plan.planMonths}x)`,
+        value: `${fmtBrl(plan.proposedMonthlyTotal)}/mês`, tone: "gold",
+        explain: `Apenas ${fmtBrl(plan.proposedMonthlyTotal)}/mês (${fmtPct(plan.proposedCommitmentPct)} da renda) vai para o plano unificado de ${plan.planMonths} meses (com carência inicial de ${plan.graceMonths} meses).`,
+      },
+      {
+        id: "alivio", x: 685, y: 115, w: 200, tag: "4. RESPIRO NO ORÇAMENTO", title: "Alívio Mensal Imediato",
+        value: `+${fmtBrl(plan.monthlyRelief)}/mês`, tone: "emerald",
+        explain: `Redução mensal imediata de ${fmtBrl(plan.monthlyRelief)} nas parcelas, eliminando o déficit de ${fmtBrl(plan.monthlyDeficitCurrent)}/mês.`,
+      },
+      {
+        id: "cred", x: 685, y: 275, w: 200, tag: `5. RATEIO (${plan.allocations.length} CREDORES)`, title: "Passivo Consolidado",
+        value: fmtBrl(plan.totalDebt), tone: "amber",
+        explain: `Todos os ${plan.allocations.length} bancos recebem proporcionalmente (pari passu) conforme sua fatia na dívida total de ${fmtBrl(plan.totalDebt)}.`,
+      },
+    ];
+    const edges = [
+      { from: "inc", to: "min", label: "Blinda Família", color: "#10b981", tone: "emerald", thick: true },
+      { from: "inc", to: "cap", label: "Teto Legal", color: "#eab308", tone: "gold", thick: true },
+      { from: "min", to: "alivio", label: "Fim do Déficit", color: "#10b981", tone: "emerald" },
+      { from: "cap", to: "cred", label: "Rateio Pari Passu", color: "#f59e0b", tone: "amber", thick: true },
+    ];
+    renderInteractiveGraph(containerId, {
+      title: "GRAFO DO PLANO DE SUPERENDIVIDAMENTO (LEI Nº 14.181/2021)",
+      subtitle: "Visualização didática para audiência de conciliação: como a renda é protegida e distribuída entre os bancos.",
+      nodes, edges,
+    });
+  }
+
+  global.VeritaxaGraph = {
+    renderContractGraph,
+    renderImpugnacaoGraph,
+    renderBatchGraph,
+    renderSuperGraph,
+  };
+})(window);

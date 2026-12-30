@@ -1,4 +1,4 @@
-"""Gerador estático de SEO programático do VERITAXA (7 páginas BR + EN, JSON-LD, sitemap.xml, robots.txt e snapshot BACEN)."""
+"""Gerador estático de SEO programático do VERITAXA v3.0 (10 páginas BR + EN, JSON-LD pago, sitemap.xml, robots.txt e snapshot BACEN)."""
 from __future__ import annotations
 
 import json
@@ -11,20 +11,21 @@ from engine.bacen import build_bacen_snapshot
 
 logger = logging.getLogger(__name__)
 
-BASE_URL = "https://veritaxa.pages.dev"  # Atualize facilmente quando apontar domínio próprio
+BASE_URL = "https://veritaxa.pages.dev"
+GSC_TOKEN = "qMlfA9Z-RoUoKCqY-fnS0aMi3BN7A_kAeBvF-9k6fK0"
 
 
 @dataclass(frozen=True)
 class PageSpec:
-    slug: str  # "" para raiz, "consignado", "rmc-rcc", "veiculos-cdc", "capital-de-giro", "imobiliario", "en"
-    lang: str  # "pt" | "en"
+    slug: str
+    lang: str
     title: str
     meta_desc: str
     badge: str
     h1: str
     subtitle: str
     default_modality: str
-    default_mode: str  # "contract" | "rmc" | "benford"
+    default_mode: str  # "impugnacao" | "batch" | "contract" | "rmc" | "super" | "benford"
     sample_label: str
     sample_principal: float
     sample_fees: float
@@ -33,6 +34,7 @@ class PageSpec:
     sample_paid: int
     sample_date: str
     sample_declared: str
+    offer_price: str
     faqs: list[tuple[str, str]]
 
 
@@ -40,13 +42,13 @@ PAGES: list[PageSpec] = [
     PageSpec(
         slug="",
         lang="pt",
-        title="VERITAXA — Calculadora de Perícia Bancária e Juros Abusivos (Taxa Média Oficial BACEN)",
-        meta_desc="Audite contratos bancários em segundos com a Taxa Média Oficial do Banco Central (API SGS ao vivo). Calcule TIR real, Price, SAC, Método de Gauss (MAJS), revisão de consignado, RMC/RCC, veículos e capital de giro.",
-        badge="API Oficial Banco Central (SGS) • Motor Pericial Auditável • 100% Online",
-        h1="Perícia Bancária & Auditoria de Juros com Taxa Média Oficial do BACEN",
-        subtitle="Descubra a taxa efetiva real (TIR) cobrada pelo banco, compare automaticamente com a série oficial do Banco Central na data do contrato e gere memória de cálculo em Price, SAC e Método de Gauss (MAJS).",
+        title="VERITAXA — Suíte de Impugnação de Cálculos com IA, Revisão Bancária em Lote e Grafo Forense",
+        meta_desc="Plataforma profissional de perícia bancária, impugnação automática de cálculos (Sentença x Laudo com IA), revisão bancária e superendividamento em lote (BACEN SGS) e visualização interativa em grafo.",
+        badge="Suíte Jurídico-Pericial v3.0 • Impugnação com IA • Lote BACEN • Grafo Interativo",
+        h1="Impugnação de Cálculos, Revisão Bancária em Lote & Grafo Forense",
+        subtitle="Confronte Sentença contra Laudo/Cálculo para apontar Excesso de Execução com IA, audite carteiras inteiras de contratos na Taxa Média do BACEN com Petição Integrada e explique tudo em um Grafo visual elegante.",
         default_modality="consignado_inss",
-        default_mode="contract",
+        default_mode="impugnacao",
         sample_label="Empréstimo Consignado INSS — Exemplo",
         sample_principal=30000.00,
         sample_fees=1800.00,
@@ -55,20 +57,69 @@ PAGES: list[PageSpec] = [
         sample_paid=24,
         sample_date="2024-06",
         sample_declared="2.10",
+        offer_price="29.90",
         faqs=[
-            ("Como o VERITAXA verifica se há indício de juros abusivos?", "O motor calcula a Taxa Interna de Retorno (TIR) real do fluxo de parcelas sobre o valor efetivamente liberado (expurgando seguros e tarifas embutidas) e compara diretamente com a Taxa Média de Mercado oficial divulgada pelo Banco Central do Brasil (API SGS) para a mesma modalidade e mês da contratação, seguindo o parâmetro de referência do STJ (REsp 1.061.530/RS)."),
-            ("Quais metodologias de recálculo o sistema apresenta?", "Apresentamos três cenários auditáveis lado a lado: (1) Recálculo pela Taxa Média Oficial do BACEN na Tabela Price; (2) Recálculo pela Taxa Média BACEN no Sistema SAC; e (3) Recálculo pelo Método de Gauss / MAJS (juros simples lineares, sem capitalização composta)."),
-            ("A Planilha Excel exportada tem fórmulas abertas?", "Sim. A planilha exportada inclui 3 abas completas (Resumo Pericial, Evolução Price BACEN e Evolução Gauss/MAJS) com fórmulas nativas abertas conferíveis no Microsoft Excel e no LibreOffice Calc."),
+            ("Como funciona a Impugnação Automática de Cálculos (Sentença × Laudo)?", "O advogado envia o PDF da sentença e do laudo/planilha contrária (100% local no navegador). O motor determinístico confronta taxa, capitalização, índice de correção, tarifas expurgadas e Súmula 472/STJ, apurando o Excesso de Execução exato (art. 525, § 4º CPC) e redigindo automaticamente os tópicos da impugnação com apoio de IA."),
+            ("O VERITAXA gera visualização gráfica em Grafo para leigos e clientes?", "Sim. Todos os módulos principais geram um Grafo Forense Interativo de alto padrão explicando visualmente cada rubrica em linguagem simples ao clicar nos nós, com exportação em PNG/SVG para petições e atendimento ao cliente."),
+            ("Os planos têm liberação automática sem atendimento humano?", "Sim. O pagamento via Pix (Mercado Pago) libera automaticamente seu código pessoal VTX-... em cerca de 2 segundos, sem filas e sem reuniões comerciais."),
+        ],
+    ),
+    PageSpec(
+        slug="impugnacao-de-calculos",
+        lang="pt",
+        title="Impugnação Automática de Cálculos e Excesso de Execução com IA (Art. 525 CPC) — VERITAXA",
+        meta_desc="Suba a sentença e o laudo do perito ou cálculo da parte contrária: aponte excesso de execução (art. 525 CPC), violações à coisa julgada, anatocismo e gere os tópicos da impugnação + Grafo visual.",
+        badge="Produto Carro-Chefe • Sentença × Laudo/Planilha • Excesso Art. 525 CPC • IA Híbrida",
+        h1="Impugnação Automática de Cálculos & Detecção de Excesso de Execução",
+        subtitle="Suba o PDF da Sentença e o Cálculo da Parte Contrária ou Laudo Pericial: o motor determinístico apura cada centavo de excesso (art. 525, § 4º CPC), desenha o Grafo de Divergências e redige os tópicos da impugnação.",
+        default_modality="consignado_inss",
+        default_mode="impugnacao",
+        sample_label="Cumprimento de Sentença — Impugnação de Excesso",
+        sample_principal=45000.00,
+        sample_fees=2800.00,
+        sample_installment=1380.00,
+        sample_n=60,
+        sample_paid=24,
+        sample_date="2024-06",
+        sample_declared="2.45",
+        offer_price="97.00",
+        faqs=[
+            ("Quais divergências a Impugnação Automática detecta?", "Detecta ofensa à coisa julgada na taxa de juros, aplicação de capitalização composta (anatocismo) quando a sentença fixou juros simples/Gauss, manutenção de seguro prestamista e tarifas já expurgadas (efeito cascata), cumulação ilícita (Súmula 472/STJ), divergência de índice de correção monetária e erro aritmético residual."),
+            ("A IA pode errar as contas da impugnação?", "Não. Todas as contas (valor incontroverso, valor cobrado e excesso por rubrica) são calculadas por motor matemático determinístico auditável com planilha Excel de fórmulas abertas; a IA atua apenas na redação jurídica estruturada preservando os números verificados."),
+        ],
+    ),
+    PageSpec(
+        slug="revisao-em-lote",
+        lang="pt",
+        title="Revisão Bancária e Superendividamento em Lote com Petição Integrada — VERITAXA",
+        meta_desc="Audite múltiplos contratos bancários (consignados, CDC, cartões) de uma só vez contra a Taxa Média Oficial do BACEN, gere a Petição Inicial integrada ao lote, Grafo da Carteira e Plano 60m.",
+        badge="Assinatura para Escritórios • Multi-PDF CCB & CSV • Petição Integrada + Plano 60m",
+        h1="Revisão Bancária & Superendividamento em Lote para Escritórios",
+        subtitle="Suba vários contratos de uma só vez, cruze todos automaticamente com as séries oficiais do Banco Central (SGS), visualize o Grafo Consolidado e gere a Petição Inicial integrada + Excel em lote.",
+        default_modality="consignado_inss",
+        default_mode="batch",
+        sample_label="Carteira Revisional em Lote — 5 Contratos",
+        sample_principal=32450.00,
+        sample_fees=2650.00,
+        sample_installment=968.40,
+        sample_n=84,
+        sample_paid=24,
+        sample_date="2024-06",
+        sample_declared="2.14",
+        offer_price="59.90",
+        faqs=[
+            ("Quantos contratos posso auditar no modo Lote?", "Você pode subir múltiplos arquivos PDF de CCBs simultaneamente ou importar linhas via CSV/planilha, consultando a Taxa Média do BACEN individualmente para a data-base e modalidade de cada contrato."),
+            ("O lote integra automaticamente com a Lei do Superendividamento?", "Sim. Com 1 clique o botão 'Enviar Lote para Plano 60m' transfere os saldos revisados dos credores diretamente para o Plano de Pagamento da Lei nº 14.181/2021 (art. 104-A CDC)."),
         ],
     ),
     PageSpec(
         slug="consignado",
         lang="pt",
-        title="Calculadora de Juros Abusivos em Empréstimo Consignado INSS e Servidor — VERITAXA",
-        meta_desc="Calcule juros abusivos em empréstimo consignado INSS, servidor público e CLT comparando com as séries oficiais 25468, 25467 e 25466 do Banco Central. Recálculo Price, SAC e Gauss com planilha aberta.",
+        title="Perícia de Juros Abusivos em Empréstimo Consignado INSS e Servidor — VERITAXA",
+        meta_desc="Audite empréstimo consignado INSS, servidor público e CLT contra as séries oficiais 25468, 25467 e 25466 do Banco Central com Grafo Forense, Price/SAC/Gauss, Excel aberto e Petição + 8 Quesitos.",
         badge="Séries Oficiais BACEN 25468 (INSS) • 25467 (Público) • 25466 (Privado)",
-        h1="Calculadora Pericial de Empréstimo Consignado (INSS, Público e Privado)",
-        subtitle="Verifique se a taxa efetiva do consignado superou a Taxa Média Oficial do BACEN na data da contratação, expurgue seguro prestamista embutido e simule a restituição simples e em dobro (CDC).",
+        h1="Auditoria Pericial de Empréstimo Consignado (INSS, Público e Privado)",
+        subtitle="Verifique se a taxa efetiva do consignado superou a Taxa Média Oficial do BACEN, expurgue seguro prestamista embutido (efeito cascata) e gere Grafo visual + Excel aberto + Petição.",
         default_modality="consignado_inss",
         default_mode="contract",
         sample_label="Consignado INSS — Revisão de Taxa + Seguro Prestamista",
@@ -79,19 +130,20 @@ PAGES: list[PageSpec] = [
         sample_paid=30,
         sample_date="2023-10",
         sample_declared="1.95",
+        offer_price="29.90",
         faqs=[
-            ("Qual série do BACEN é usada na perícia de consignado INSS?", "Para aposentados e pensionistas do INSS utiliza-se a Série SGS 25468 (Taxa média mensal de juros — Crédito pessoal consignado para aposentados e pensionistas do INSS). Para servidores públicos utiliza-se a Série 25467 e para setor privado a Série 25466."),
-            ("Seguro prestamista embutido altera a taxa efetiva real?", "Sim. Quando o banco financia seguro prestamista ou tarifas sem escolha livre do consumidor (venda casada), o valor efetivamente liberado na conta é menor que o valor financiado no contrato — elevando a taxa real (TIR) cobrada sobre o dinheiro recebido."),
+            ("Qual série do BACEN é usada na perícia de consignado INSS?", "Para aposentados e pensionistas do INSS utiliza-se a Série SGS 25468; para servidores públicos a Série 25467 e para setor privado a Série 25466."),
+            ("Seguro prestamista embutido altera a taxa efetiva real?", "Sim. O financiamento compulsório do seguro reduz o valor líquido liberado na conta e multiplica o custo final pelo efeito cascata dos juros compostos (Tema 972/STJ)."),
         ],
     ),
     PageSpec(
         slug="rmc-rcc",
         lang="pt",
-        title="Simulador de Revisão RMC e RCC (Cartão de Crédito Consignado INSS) — VERITAXA",
-        meta_desc="Calcule a conversão de Cartão de Crédito Consignado (RMC / RCC) em Empréstimo Consignado Tradicional com a Série 25468 do BACEN. Veja quanto já foi descontado a maior e o indébito simples e em dobro.",
+        title="Perícia de Revisão RMC e RCC (Cartão de Crédito Consignado INSS) — VERITAXA",
+        meta_desc="Calcule a conversão de Cartão de Crédito Consignado (RMC / RCC) em Empréstimo Consignado Tradicional com a Série 25468 do BACEN e apure o indébito simples e em dobro (CDC).",
         badge="Revisão RMC & RCC • Conversão em Consignado Tradicional (SGS 25468)",
-        h1="Simulador Pericial de Revisão de RMC e RCC (Cartão Consignado)",
-        subtitle="Compare os descontos perpétuos do cartão consignado (RMC/RCC) no benefício com um empréstimo consignado tradicional à Taxa Média do BACEN e apure o saldo justo ou a restituição devida.",
+        h1="Auditoria Pericial de Revisão de RMC e RCC (Cartão Consignado)",
+        subtitle="Confronte os descontos contínuos do cartão consignado (RMC/RCC) contra um empréstimo consignado tradicional à Taxa Média do BACEN e apure saldo justo e restituição em dobro.",
         default_modality="consignado_inss",
         default_mode="rmc",
         sample_label="Revisão RMC / RCC — Benefício INSS",
@@ -102,19 +154,19 @@ PAGES: list[PageSpec] = [
         sample_paid=48,
         sample_date="2022-05",
         sample_declared="3.06",
+        offer_price="29.90",
         faqs=[
-            ("Como funciona o cálculo revisional de RMC e RCC?", "Na revisão judicial de Reserva de Margem Consignável (RMC) ou Cartão Consignado de Benefício (RCC), converte-se o saque inicial realizado pelo beneficiário em um empréstimo consignado comum de prazo determinado (ex.: 84 meses) à taxa média do BACEN (SGS 25468), confrontando o total já descontado no contracheque com o valor devido na modalidade tradicional."),
-            ("O desconto de RMC nunca acaba?", "Quando o desconto mensal cobre apenas o pagamento mínimo da fatura rotativa do cartão consignado, o saldo devedor principal praticamente não reduz, gerando cobrança por anos sem amortização efetiva."),
+            ("Como funciona o cálculo revisional de RMC e RCC?", "Converte-se o saque inicial em um empréstimo consignado comum de prazo fixo à Taxa Média do BACEN (SGS 25468), confrontando o total já descontado no benefício com o devido na modalidade tradicional."),
         ],
     ),
     PageSpec(
         slug="veiculos-cdc",
         lang="pt",
-        title="Calculadora Revisional de Financiamento de Veículos (CDC — BACEN 25471) — VERITAXA",
-        meta_desc="Audite financiamento de veículos (CDC) com a Série Oficial 25471 do Banco Central. Apure taxa efetiva real, tarifas de avaliação/registro, seguro embutido e economia total em Price, SAC e Gauss.",
+        title="Perícia Revisional de Financiamento de Veículos (CDC — BACEN 25471) — VERITAXA",
+        meta_desc="Audite financiamento de veículos (CDC) com a Série Oficial 25471 do Banco Central, expurgue tarifas de avaliação/registro (Tema 958 STJ) e seguro prestamista com Grafo Forense e Excel aberto.",
         badge="Série Oficial BACEN 25471 • Aquisição de Veículos Pessoa Física (CDC)",
-        h1="Calculadora Revisional de Financiamento de Veículos (CDC)",
-        subtitle="Confira se os juros do financiamento automotivo superaram a média do BACEN na data da assinatura e quantifique o impacto de tarifas de avaliação, registro de contrato e seguro prestamista.",
+        h1="Auditoria Revisional de Financiamento de Veículos (CDC)",
+        subtitle="Apure a TIR efetiva do financiamento automotivo, quantifique o efeito cascata de tarifas de avaliação/registro e seguro prestamista e exporte Excel + Grafo + Petição.",
         default_modality="veiculos_pf",
         default_mode="contract",
         sample_label="CDC Veículo — 48 parcelas",
@@ -125,19 +177,19 @@ PAGES: list[PageSpec] = [
         sample_paid=18,
         sample_date="2024-03",
         sample_declared="2.49",
+        offer_price="29.90",
         faqs=[
-            ("Qual série do Banco Central vale para financiamento de carro?", "A série oficial mensal do Banco Central para aquisição de veículos por pessoas físicas é o código SGS 25471."),
-            ("Como detectar tarifas embutidas no financiamento de veículos?", "Verifique na Cédula de Crédito Bancário (CCB) a diferença entre o valor entregue à concessionária/vendedor e o Valor Total Financiado: itens como Seguro Prestamista, Tarifa de Avaliação de Bem (sem comprovação de serviço) e serviços de terceiros entram no campo 'Tarifas/Seguros Embutidos' para recalcular a TIR real."),
+            ("Qual série do Banco Central vale para financiamento de veículo?", "A série oficial mensal do Banco Central para aquisição de veículos por pessoas físicas é o código SGS 25471."),
         ],
     ),
     PageSpec(
         slug="capital-de-giro",
         lang="pt",
         title="Perícia em Capital de Giro Empresarial (PJ — BACEN 25441 e 25442) — VERITAXA",
-        meta_desc="Auditoria econômico-financeira de contratos de Capital de Giro PJ, CCB e empréstimos empresariais com as séries 25441, 25442 e 25444 do Banco Central. Planilha auditável com fórmulas abertas.",
+        meta_desc="Auditoria econômico-financeira de contratos de Capital de Giro PJ, CCB e empréstimos empresariais com as séries 25441, 25442 e 25444 do Banco Central, Lei de Benford e Grafo Forense.",
         badge="Séries Oficiais BACEN 25441 (<=365d) • 25442 (>365d) • 25444 (Total PJ)",
         h1="Auditoria Pericial de Capital de Giro e Contratos Empresariais (PJ)",
-        subtitle="Apure o Custo Efetivo real de CCBs e linhas de Capital de Giro para empresas, compare com a média oficial de mercado do BACEN e gere memória de cálculo completa para renegociação ou revisão.",
+        subtitle="Apure o custo efetivo real de CCBs empresariais contra a média do BACEN, rode testes da Lei de Benford em extratos e apresente os números em Grafo visual executivo.",
         default_modality="capital_giro_acima_365",
         default_mode="contract",
         sample_label="CCB Capital de Giro PJ — 36 meses",
@@ -148,19 +200,19 @@ PAGES: list[PageSpec] = [
         sample_paid=12,
         sample_date="2024-08",
         sample_declared="2.65",
+        offer_price="29.90",
         faqs=[
-            ("Qual série BACEN usar para Capital de Giro PJ?", "Para operações com prazo até 365 dias utiliza-se a Série SGS 25441; para prazos superiores a 365 dias utiliza-se a Série SGS 25442 (ou 25444 para o consolidado total de Capital de Giro PJ)."),
-            ("O VERITAXA inclui auditoria forense de extratos empresariais?", "Sim. Na aba 'Auditoria Forense (Lei de Benford)' você pode colar séries de débitos, tarifas ou lançamentos financeiros para rodar o teste estatístico de primeiro dígito (critério de Nigrini — MAD e Qui-Quadrado)."),
+            ("Qual série BACEN usar para Capital de Giro PJ?", "Para operações até 365 dias utiliza-se a Série SGS 25441; acima de 365 dias a Série SGS 25442 (ou 25444 para o consolidado total PJ)."),
         ],
     ),
     PageSpec(
         slug="imobiliario",
         lang="pt",
         title="Perícia de Financiamento Imobiliário SFH e SFI (SAC, Price e Gauss) — VERITAXA",
-        meta_desc="Simule e audite financiamentos imobiliários SFH (Série BACEN 25498) e SFI (Série 25497). Compare amortização Price, SAC e Método de Gauss (MAJS) com planilha Excel de fórmulas abertas.",
+        meta_desc="Audite financiamentos imobiliários SFH (Série BACEN 25498) e SFI (Série 25497) comparando Price, SAC e Método de Gauss (MAJS) com Grafo Interativo e Excel com fórmulas abertas.",
         badge="Séries Oficiais BACEN 25498 (SFH Regulado) • 25497 (SFI Mercado)",
-        h1="Perícia de Financiamento Imobiliário — SFH e SFI (SAC vs. Price vs. Gauss)",
-        subtitle="Compare a taxa efetiva do contrato habitacional com as séries oficiais do Banco Central para taxas reguladas (SFH) e de mercado (SFI) e visualize a curva de evolução do saldo devedor.",
+        h1="Perícia de Financiamento Imobiliário — SFH e SFI (SAC, Price e Gauss)",
+        subtitle="Confronte a taxa do financiamento habitacional com as séries oficiais do BACEN e demonstre visualmente a curva de amortização e a economia em contratos longos.",
         default_modality="imobiliario_sfh",
         default_mode="contract",
         sample_label="Financiamento Imobiliário SFH — 240 meses",
@@ -171,22 +223,22 @@ PAGES: list[PageSpec] = [
         sample_paid=36,
         sample_date="2023-06",
         sample_declared="0.95",
+        offer_price="29.90",
         faqs=[
-            ("Qual a diferença entre as séries 25498 e 25497 do BACEN?", "A Série SGS 25498 registra a taxa média mensal de financiamentos imobiliários com taxas reguladas (Sistema Financeiro da Habitação — SFH), enquanto a Série SGS 25497 registra financiamentos imobiliários com taxas de mercado (SFI)."),
-            ("Por que comparar Price, SAC e Método de Gauss em contratos longos?", "Em prazos de 180 a 360 meses, pequenas diferenças na taxa efetiva ou no critério de amortização produzem variações de dezenas ou centenas de milhares de reais no total pago e no saldo devedor intermediário."),
+            ("Qual a diferença entre as séries 25498 e 25497 do BACEN?", "A Série SGS 25498 refere-se a financiamentos imobiliários com taxas reguladas (SFH) e a Série SGS 25497 a financiamentos com taxas de mercado (SFI)."),
         ],
     ),
     PageSpec(
         slug="superendividamento",
         lang="pt",
-        title="Calculadora de Superendividamento (Lei 14.181/2021) — Plano de 5 Anos e Mínimo Existencial | VERITAXA",
-        meta_desc="Gere o Plano de Pagamento de Superendividamento em até 60 meses (art. 104-A do CDC) preservando o Mínimo Existencial com rateio proporcional entre bancos, minuta pronta e Excel aberto.",
-        badge="Lei nº 14.181/2021 (Art. 104-A CDC) • Plano em Bloco 60 Meses • Mínimo Existencial",
-        h1="Calculadora de Superendividamento — Plano de Pagamento em 5 Anos (Lei 14.181/2021)",
-        subtitle="Calcule o comprometimento atual da renda, preserve o Mínimo Existencial, faça o rateio proporcional entre múltiplos bancos em até 60 meses (com carência de até 180 dias) e exporte a minuta e a planilha para audiência em bloco.",
+        title="Plano de Superendividamento (Lei 14.181/2021) + Grafo Didático — VERITAXA",
+        meta_desc="Gere o Plano de Pagamento de Superendividamento em 60 meses (art. 104-A CDC) com preservação do Mínimo Existencial, rateio proporcional, Grafo visual para audiência, minuta pronta e Excel.",
+        badge="Lei nº 14.181/2021 (Art. 104-A CDC) • Plano em Bloco 60 Meses • Grafo Familiar",
+        h1="Plano de Superendividamento (Lei 14.181/2021) & Grafo para Audiência",
+        subtitle="Preserve o Mínimo Existencial, distribua a capacidade de pagamento proporcionalmente entre os bancos em até 60 meses e gere Grafo explicativo + Minuta + Excel aberto.",
         default_modality="consignado_inss",
         default_mode="super",
-        sample_label="Revisão Complementar de Contrato — Superendividamento",
+        sample_label="Plano de Superendividamento — Art. 104-A CDC",
         sample_principal=28000.00,
         sample_fees=1500.00,
         sample_installment=1120.00,
@@ -194,22 +246,21 @@ PAGES: list[PageSpec] = [
         sample_paid=12,
         sample_date="2024-06",
         sample_declared="2.30",
+        offer_price="29.90",
         faqs=[
-            ("Qual o prazo máximo e a carência do Plano de Superendividamento na Lei 14.181/2021?", "Nos termos do art. 104-A, § 1º, do Código de Defesa do Consumidor (incluído pela Lei nº 14.181/2021), o plano judicial de pagamento tem prazo máximo de 5 anos (60 meses), preservando o mínimo existencial e admitindo carência inicial de até 180 dias para o pagamento da primeira parcela."),
-            ("Como é feito o rateio entre múltiplos bancos no plano de repactuação?", "O VERITAXA distribui a capacidade mensal disponível (renda líquida menos despesas essenciais, respeitado o teto percentual de comprometimento) de forma proporcional (pari passu) ao saldo devedor de cada credor, gerando tabela aberta em Excel e minuta pronta para audiência de conciliação em bloco."),
-            ("Quais dívidas podem entrar no plano de superendividamento?", "Em geral, entram dívidas de consumo vencidas e vincendas (empréstimos pessoais, cartões, cheque especial, crediários e consignados sob avaliação judicial), excluídas dívidas com garantia real, financiamentos imobiliários, crédito rural e obrigações alimentares (art. 104-A, § 1º, CDC)."),
+            ("Qual o prazo máximo e a carência do Plano de Superendividamento?", "Nos termos do art. 104-A, § 1º do CDC (Lei nº 14.181/2021), o plano tem prazo máximo de 5 anos (60 meses), preservando o mínimo existencial e admitindo carência de até 180 dias."),
         ],
     ),
     PageSpec(
         slug="en",
         lang="en",
-        title="VERITAXA — Global Forensic Loan, APR & Interest-Rate Auditor",
-        meta_desc="Deterministic forensic loan auditing engine: compute true effective APR/IRR on net cash released, detect hidden fees, compare Fixed/SAC/Simple-Interest amortization, run Benford's Law tests, and export auditable Excel spreadsheets.",
-        badge="Deterministic Math Engine • Zero-Hallucination Loan & APR Forensics",
-        h1="VERITAXA — Forensic Loan, APR & Interest-Rate Auditor",
-        subtitle="Verify true effective interest rates (IRR/APR) on net proceeds, expose hidden embedded fees, compare amortization schedules (Price, Constant Principal SAC, Linear Simple-Interest Gauss), and run Benford's Law forensic tests on statements.",
+        title="VERITAXA PRO — Forensic Loan Auditor, Judgment Challenge (AI) & Interactive Graph",
+        meta_desc="Professional forensic loan auditing suite: AI-assisted calculation challenges (Judgment vs. Claim), multi-contract batch auditing, interactive layperson forensic graphs, and open-formula Excel exports.",
+        badge="VERITAXA PRO v3.0 • Deterministic Math + AI Drafting + Interactive Forensic Graph",
+        h1="VERITAXA PRO — Forensic Loan, Judgment Challenge & Graph Suite",
+        subtitle="Audit banking contracts individually or in batch, detect execution overcharges against court judgments with hybrid AI drafting, and present every finding via an interactive forensic graph.",
         default_modality="consignado_inss",
-        default_mode="contract",
+        default_mode="impugnacao",
         sample_label="Consumer Installment Loan — Forensic APR Audit",
         sample_principal=30000.00,
         sample_fees=1800.00,
@@ -218,9 +269,9 @@ PAGES: list[PageSpec] = [
         sample_paid=24,
         sample_date="2024-06",
         sample_declared="2.10",
+        offer_price="29.90",
         faqs=[
-            ("Why use a deterministic forensic engine instead of asking an LLM to check loan math?", "Large Language Models routinely hallucinate compound-interest IRR and amortization tables. VERITAXA performs exact numerical root-finding (IRR/APR) and generates full row-by-row schedules with open Excel formulas that any auditor or court expert can independently verify."),
-            ("What does the embedded fee audit reveal?", "When origination fees, credit insurance, or bundled add-ons are financed into the loan principal rather than disbursed to the borrower, the true effective APR on net cash received can be substantially higher than the headline stated rate."),
+            ("Why combine deterministic math with hybrid AI drafting?", "LLMs hallucinate compound-interest schedules. VERITAXA computes all exact IRR, amortization, and excess-execution figures deterministically and uses AI solely for structured legal drafting anchored to verified numbers."),
         ],
     ),
 ]
@@ -234,12 +285,14 @@ def _render_page(spec: PageSpec) -> str:
 
     nav_items = [
         ("", "Início", "Hub"),
+        ("impugnacao-de-calculos/", "Impugnação (IA)", "Challenge AI"),
+        ("revisao-em-lote/", "Lote B2B", "Batch"),
         ("consignado/", "Consignado", "Payroll"),
-        ("rmc-rcc/", "RMC / RCC", "RMC/RCC"),
-        ("superendividamento/", "Superendividamento", "Debt Plan"),
-        ("veiculos-cdc/", "Veículos CDC", "Auto CDC"),
-        ("capital-de-giro/", "Capital de Giro PJ", "Corporate"),
-        ("imobiliario/", "Imobiliário", "Mortgage"),
+        ("rmc-rcc/", "RMC/RCC", "RMC/RCC"),
+        ("superendividamento/", "Superendiv.", "Debt Plan"),
+        ("veiculos-cdc/", "Veículos", "Auto"),
+        ("capital-de-giro/", "PJ", "Corp"),
+        ("imobiliario/", "Imob.", "Mortgage"),
     ]
     nav_html = []
     for path, lbl_pt, lbl_en in nav_items:
@@ -248,30 +301,23 @@ def _render_page(spec: PageSpec) -> str:
         nav_html.append(f'<a href="{href}" class="{active}">{lbl_en if is_en else lbl_pt}</a>')
 
     lang_href = f"{prefix}index.html" if is_en else f"{prefix}en/"
-    lang_lbl = "PT-BR" if is_en else "EN (Global)"
+    lang_lbl = "PT-BR" if is_en else "EN"
     nav_html.append(f'<a href="{lang_href}" class="lang-pill">{lang_lbl}</a>')
 
     faq_ld = {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": q,
-                "acceptedAnswer": {"@type": "Answer", "text": a},
-            }
-            for q, a in spec.faqs
-        ],
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in spec.faqs],
     }
     app_ld = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "VERITAXA",
+        "name": "VERITAXA PRO",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
         "url": canonical,
         "description": spec.meta_desc,
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD" if is_en else "BRL"},
+        "offers": {"@type": "Offer", "price": spec.offer_price, "priceCurrency": "BRL"},
     }
 
     faqs_html = "\n".join(
@@ -280,21 +326,15 @@ def _render_page(spec: PageSpec) -> str:
     )
 
     page_cfg_json = json.dumps(
-        {
-            "lang": spec.lang,
-            "defaultModality": spec.default_modality,
-            "defaultMode": spec.default_mode,
-            "assetBase": asset_base,
-        }
+        {"lang": spec.lang, "defaultModality": spec.default_modality, "defaultMode": spec.default_mode, "assetBase": asset_base}
     )
 
-    currency_unit = "USD" if is_en else "R$"
     return f"""<!DOCTYPE html>
 <html lang="{ 'en' if is_en else 'pt-BR' }">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="google-site-verification" content="qMlfA9Z-RoUoKCqY-fnS0aMi3BN7A_kAeBvF-9k6fK0">
+  <meta name="google-site-verification" content="{GSC_TOKEN}">
   <title>{spec.title}</title>
   <meta name="description" content="{spec.meta_desc}">
   <link rel="canonical" href="{canonical}">
@@ -313,11 +353,12 @@ def _render_page(spec: PageSpec) -> str:
         <div class="brand-mark">V</div>
         <div>
           <span class="brand-name">VERITAXA</span>
-          <span class="brand-sub">{'Forensic Loan & APR Auditor' if is_en else 'Perícia Bancária & Auditoria de Juros'}</span>
+          <span class="brand-sub">{'Forensic Legal-Financial Suite' if is_en else 'Suíte Jurídico-Pericial Bancária'}</span>
         </div>
       </a>
       <nav class="nav-links" aria-label="Navegação principal">
         {''.join(nav_html)}
+        <button id="vtxTopLicenseBtn" type="button" class="license-topbar-pill">&#128274; Liberar Acesso / Código VTX</button>
       </nav>
     </div>
   </header>
@@ -334,457 +375,502 @@ def _render_page(spec: PageSpec) -> str:
     <div class="print-only-header" id="printMeta"></div>
 
     <div class="mode-tabs" role="tablist">
-      <button class="mode-tab active" data-mode="contract" type="button">
-        {'1. Loan & APR Forensic Audit' if is_en else '1. Auditoria de Contrato & BACEN'}
-      </button>
-      <button class="mode-tab" data-mode="rmc" type="button">
-        {'2. RMC/RCC Conversion' if is_en else '2. Conversão RMC / RCC'}
-      </button>
-      <button class="mode-tab" data-mode="super" type="button">
-        {'3. 60-Mo Debt Plan (Law 14.181)' if is_en else '3. Superendividamento (Lei 14.181)'}
-      </button>
-      <button class="mode-tab" data-mode="benford" type="button">
-        {'4. Benford Law Forensics' if is_en else '4. Auditoria Forense (Benford)'}
-      </button>
+      <button class="mode-tab" data-mode="impugnacao" type="button">1. Impugnação de Cálculos (IA)<span class="tab-badge-gold">PREMIUM</span></button>
+      <button class="mode-tab" data-mode="batch" type="button">2. Revisão &amp; Superendiv. em Lote</button>
+      <button class="mode-tab" data-mode="contract" type="button">3. Auditoria de Contrato &amp; BACEN</button>
+      <button class="mode-tab" data-mode="rmc" type="button">4. Conversão RMC / RCC</button>
+      <button class="mode-tab" data-mode="super" type="button">5. Superendividamento (60m)</button>
+      <button class="mode-tab" data-mode="benford" type="button">6. Lei de Benford</button>
     </div>
 
-    <!-- ==================== PAINEL 1: AUDITORIA DE CONTRATO ==================== -->
-    <section id="panelContract">
+    <!-- ==================== PAINEL 1: IMPUGNAÇÃO AUTOMÁTICA DE CÁLCULOS (CARRO-CHEFE) ==================== -->
+    <section id="panelImpugnacao">
       <div class="grid-main">
         <div class="card input-panel">
-          <h2 class="card-title">{'Contract Parameters' if is_en else 'Dados do Contrato Bancário'}</h2>
+          <h2 class="card-title">Sentença × Laudo / Cálculo Impugnado</h2>
 
           <div class="ccb-box no-print">
             <div class="ccb-box-head">
-              <strong style="font-size:12.5px;color:#0b1d2e;">{'Smart Loan PDF Reader' if is_en else 'Leitor Automático de PDF da CCB / Contrato'}</strong>
-              <span class="ccb-badge">{'100% Local • Privacy' if is_en else '100% Local • LGPD'}</span>
+              <strong style="font-size:12.5px;color:#0b1d2e;">Upload Local de PDFs (Sentença + Cálculo)</strong>
+              <span class="ccb-badge">100% LGPD</span>
             </div>
-            <div class="hint" style="margin:0 0 8px;">{'Drop a loan PDF to auto-fill values & hidden fees. Your file never leaves your browser.' if is_en else 'Selecione o PDF da CCB para extrair valores, taxa e seguros automaticamente. O arquivo não sai do seu computador.'}</div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="impSentPdf">1. PDF da Sentença / Acórdão (opcional)</label>
+              <input id="impSentPdf" type="file" accept=".pdf,application/pdf" style="padding:5px;font-size:12px;">
+              <div id="impSentStatus" class="ccb-status"></div>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="impCalcPdf">2. PDF do Laudo Pericial / Cálculo Contrário (opcional)</label>
+              <input id="impCalcPdf" type="file" accept=".pdf,application/pdf" style="padding:5px;font-size:12px;">
+              <div id="impCalcStatus" class="ccb-status"></div>
+            </div>
+            <button id="btnImpSample" class="btn btn-sm btn-outline" type="button" style="width:100%;">Carregar Caso Exemplo (Sentença × Cálculo do Banco)</button>
+          </div>
+
+          <div class="form-group">
+            <label for="impProcessRef">Nº do Processo / Referência</label>
+            <input id="impProcessRef" type="text" value="Cumprimento de Sentença — Processo Exemplo">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impPrincipal">Principal Base (R$)</label>
+              <input id="impPrincipal" type="number" step="100" value="45000.00">
+            </div>
+            <div class="form-group">
+              <label for="impMonths">Prazo / Meses</label>
+              <input id="impMonths" type="number" step="1" value="60">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impSentRate">Taxa da Sentença (% a.m.)</label>
+              <input id="impSentRate" type="number" step="0.01" value="1.63">
+            </div>
+            <div class="form-group">
+              <label for="impClaimRate">Taxa Aplicada no Cálculo (% a.m.)</label>
+              <input id="impClaimRate" type="number" step="0.01" value="2.45">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impSentCap">Capitalização (Sentença)</label>
+              <select id="impSentCap"><option value="simples" selected>Juros Simples (Gauss)</option><option value="composta">Juros Compostos (Price)</option></select>
+            </div>
+            <div class="form-group">
+              <label for="impClaimCap">Capitalização (Impugnado)</label>
+              <select id="impClaimCap"><option value="composta" selected>Juros Compostos (Anatocismo)</option><option value="simples">Juros Simples</option></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impSentIdx">Índice (Sentença)</label>
+              <select id="impSentIdx"><option>IPCA-E</option><option>INPC</option><option>SELIC</option><option>TR</option><option>IGP-M</option></select>
+            </div>
+            <div class="form-group">
+              <label for="impClaimIdx">Índice (Impugnado)</label>
+              <select id="impClaimIdx"><option selected>IGP-M</option><option>IPCA-E</option><option>INPC</option><option>SELIC</option><option>TR</option></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impSentMora">Início Mora (Sentença)</label>
+              <select id="impSentMora"><option value="citacao" selected>Citação</option><option value="contrato">Contrato / Evento</option></select>
+            </div>
+            <div class="form-group">
+              <label for="impClaimMora">Início Mora (Impugnado)</label>
+              <select id="impClaimMora"><option value="contrato" selected>Contrato / Evento</option><option value="citacao">Citação</option></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impUndueFees">Tarifas Expurgadas Mantidas (R$)</label>
+              <input id="impUndueFees" type="number" step="50" value="2800.00">
+            </div>
+            <div class="form-group">
+              <label for="impCumulation">Cumulação Súm. 472/STJ (R$)</label>
+              <input id="impCumulation" type="number" step="50" value="3450.00">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="impIdxDivPct">Excesso Índice Correção (%)</label>
+              <input id="impIdxDivPct" type="number" step="0.1" value="6.2">
+            </div>
+            <div class="form-group">
+              <label for="impClaimedTotal">Total Cobrado Exequente (R$)</label>
+              <input id="impClaimedTotal" type="number" step="100" value="104850.00">
+            </div>
+          </div>
+
+          <details class="stj-accordion">
+            <summary><span>Colar Trechos da Sentença e do Laudo (opcional para IA)</span><span>&#9662;</span></summary>
+            <div style="margin-top:8px;">
+              <div class="form-group"><label for="impSentText">Trecho da Sentença</label><textarea id="impSentText" rows="3" placeholder="Cole o dispositivo da sentença..."></textarea></div>
+              <div class="form-group" style="margin-bottom:0;"><label for="impCalcText">Trecho do Laudo / Cálculo Impugnado</label><textarea id="impCalcText" rows="3" placeholder="Cole o resumo do cálculo contrário..."></textarea></div>
+            </div>
+          </details>
+
+          <button id="btnImpRun" class="btn btn-primary" type="button">Auditar Excesso de Execução &amp; Redigir Impugnação</button>
+        </div>
+
+        <div>
+          <div id="impVault"></div>
+          <div id="impResultsContent" class="hidden">
+            <div class="card">
+              <div id="impVerdictBanner" class="verdict-banner INDICIO_FORTE">
+                <div>
+                  <div id="impVerdictTitle" class="verdict-title">—</div>
+                  <div id="impVerdictSub" class="verdict-sub">—</div>
+                </div>
+                <div id="impVerdictRatio" class="verdict-ratio">+0%</div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi bad"><div class="kpi-label">Cobrado / Impugnado</div><div id="impKpiClaimed" class="kpi-val">—</div></div>
+                <div class="kpi good"><div class="kpi-label">Incontroverso (Sentença)</div><div id="impKpiFair" class="kpi-val">—</div></div>
+                <div class="kpi bad accent"><div class="kpi-label">Excesso de Execução</div><div id="impKpiExcess" class="kpi-val">—</div></div>
+                <div class="kpi"><div class="kpi-label">Divergências</div><div id="impKpiCount" class="kpi-val">0</div></div>
+              </div>
+
+              <div id="impGraphBox"></div>
+
+              <h3 class="card-title" style="margin-top:18px;">Matriz de Divergências (Coisa Julgada × Cálculo Impugnado)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Divergência / Base Legal</th><th>Comando da Sentença</th><th>Prática no Cálculo</th><th>Gravidade</th><th>Excesso (R$)</th></tr>
+                  </thead>
+                  <tbody id="impDivergencesBody"></tbody>
+                </table>
+              </div>
+
+              <div class="btn-row no-print" style="margin-top:16px;">
+                <button id="btnImpExcel" class="btn btn-gold" type="button">Baixar Planilha Excel de Excesso (.xls)</button>
+                <button id="btnImpCopy" class="btn btn-outline" type="button">Copiar Peça de Impugnação</button>
+                <button id="btnImpTxt" class="btn btn-outline" type="button">Baixar .txt</button>
+              </div>
+            </div>
+
+            <div class="card no-print">
+              <div class="card-title">
+                <span>Peça de Impugnação ao Cumprimento de Sentença / Laudo (Art. 525 CPC)</span>
+                <span id="impAiStatus" class="ccb-badge">Motor Híbrido</span>
+              </div>
+              <textarea id="impDraftOutput" class="petition-textarea" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 2: REVISÃO BANCÁRIA & SUPERENDIVIDAMENTO EM LOTE ==================== -->
+    <section id="panelBatch" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Carteira de Contratos em Lote (Multi-PDF / CSV)</h2>
+          <div class="ccb-box no-print">
+            <div class="ccb-box-head">
+              <strong style="font-size:12.5px;color:#0b1d2e;">Upload Múltiplo de PDFs de CCBs</strong>
+              <span class="ccb-badge">100% Local • LGPD</span>
+            </div>
+            <input id="batchPdfMulti" type="file" multiple accept=".pdf,application/pdf" style="padding:5px;font-size:12px;">
+            <div id="batchStatus" class="ccb-status"></div>
+          </div>
+
+          <details class="stj-accordion">
+            <summary><span>Importar Carteira via CSV / Planilha (colar linhas)</span><span>&#9662;</span></summary>
+            <div style="margin-top:8px;">
+              <textarea id="batchCsvInput" rows="4" placeholder="Banco A;consignado_inss;2024-06;32450;2650;968.40;84;24"></textarea>
+              <button id="btnBatchCsvLoad" type="button" class="btn btn-sm btn-outline" style="margin-top:6px;">Carregar Linhas CSV</button>
+            </div>
+          </details>
+
+          <div class="card-title" style="margin-bottom:8px;">
+            <span style="font-size:14px;">Contratos no Lote</span>
+            <button id="btnBatchAdd" class="btn btn-sm btn-outline" type="button">+ Adicionar Contrato</button>
+          </div>
+          <div id="batchListInputs"></div>
+          <button id="btnBatchRun" class="btn btn-primary" type="button" style="margin-top:10px;">Auditar Lote no BACEN &amp; Gerar Petição Integrada</button>
+        </div>
+
+        <div>
+          <div id="batchVault"></div>
+          <div id="batchResultsContent" class="hidden">
+            <div class="card">
+              <div class="kpi-grid">
+                <div class="kpi bad"><div class="kpi-label">Abusivos / Total</div><div id="batchKpiCount" class="kpi-val">—</div></div>
+                <div class="kpi good accent"><div class="kpi-label">Economia Global (Price)</div><div id="batchKpiSavings" class="kpi-val">—</div></div>
+                <div class="kpi good"><div class="kpi-label">Alívio Mensal Imediato</div><div id="batchKpiRelief" class="kpi-val">—</div></div>
+                <div class="kpi good"><div class="kpi-label">Restituição Dobro CDC</div><div id="batchKpiDouble" class="kpi-val">—</div></div>
+              </div>
+
+              <div id="batchGraphBox"></div>
+
+              <h3 class="card-title" style="margin-top:18px;">Ranking de Abusividade por Contrato (API Oficial BACEN)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Contrato / Série BACEN</th><th>TIR Real</th><th>BACEN</th><th>Razão</th><th>Cascata STJ</th><th>Economia Price</th><th>Indébito 2x</th></tr>
+                  </thead>
+                  <tbody id="batchTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="btn-row no-print" style="margin-top:16px;">
+                <button id="btnBatchExcel" class="btn btn-gold" type="button">Baixar Excel Consolidado do Lote (.xls)</button>
+                <button id="btnBatchSendSuper" class="btn btn-outline" type="button">Enviar Lote para Plano Superendividamento (60m)</button>
+                <button id="btnBatchCopyPet" class="btn btn-outline" type="button">Copiar Petição Inicial Integrada</button>
+              </div>
+            </div>
+
+            <div class="card no-print">
+              <h3 class="card-title">Petição Inicial Completa Integrada ao Lote</h3>
+              <textarea id="batchPetitionOutput" class="petition-textarea" readonly></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAINEL 3: AUDITORIA INDIVIDUAL DE CONTRATO ==================== -->
+    <section id="panelContract" class="hidden">
+      <div class="grid-main">
+        <div class="card input-panel">
+          <h2 class="card-title">Dados do Contrato Bancário</h2>
+
+          <div class="ccb-box no-print">
+            <div class="ccb-box-head">
+              <strong style="font-size:12.5px;color:#0b1d2e;">Leitor Automático de PDF da CCB / Contrato</strong>
+              <span class="ccb-badge">100% Local • LGPD</span>
+            </div>
+            <div class="hint" style="margin:0 0 8px;">Selecione o PDF da CCB para extrair valores, taxa e seguros localmente.</div>
             <div class="btn-row" style="align-items:center;">
               <input id="ccbPdfInput" type="file" accept=".pdf,application/pdf" style="padding:5px;font-size:12px;flex:1;">
-              <button id="btnCcbSample" class="btn btn-sm btn-outline" type="button">{'Demo PDF' if is_en else 'Testar CCB'}</button>
+              <button id="btnCcbSample" class="btn btn-sm btn-outline" type="button">Testar CCB</button>
             </div>
             <div id="ccbStatus" class="ccb-status"></div>
           </div>
 
-          <div class="form-group">
-            <label for="contractLabel">{'Contract Reference' if is_en else 'Identificação do Contrato (opcional)'}</label>
-            <input id="contractLabel" type="text" value="{spec.sample_label}">
-          </div>
-
-          <div class="form-group">
-            <label for="modality">{'Credit Modality (Official BCB Series)' if is_en else 'Modalidade de Crédito (Série Oficial BACEN)'}</label>
-            <select id="modality"></select>
-          </div>
+          <div class="form-group"><label for="contractLabel">Identificação do Contrato</label><input id="contractLabel" type="text" value="{spec.sample_label}"></div>
+          <div class="form-group"><label for="modality">Modalidade de Crédito (Série Oficial BACEN)</label><select id="modality"></select></div>
 
           <div class="form-row">
-            <div class="form-group">
-              <label for="contractDate">{'Origination Month' if is_en else 'Mês/Ano Contratação'}</label>
-              <input id="contractDate" type="month" value="{spec.sample_date}">
-            </div>
-            <div class="form-group">
-              <label for="bacenRate">{'Benchmark Rate (% mo)' if is_en else 'Taxa Média BACEN (% a.m.)'}</label>
-              <input id="bacenRate" type="number" step="0.01" min="0.01" value="1.80">
-            </div>
+            <div class="form-group"><label for="contractDate">Mês/Ano Contratação</label><input id="contractDate" type="month" value="{spec.sample_date}"></div>
+            <div class="form-group"><label for="bacenRate">Taxa Média BACEN (% a.m.)</label><input id="bacenRate" type="number" step="0.01" min="0.01" value="1.80"></div>
           </div>
-
-          <div id="bacenStatus" class="bacen-pill loading">
-            {'Loading official Central Bank rate...' if is_en else 'Carregando taxa média oficial do BACEN...'}
-          </div>
+          <div id="bacenStatus" class="bacen-pill loading">Carregando série oficial do BACEN...</div>
 
           <div class="form-row">
-            <div class="form-group">
-              <label for="principal">{f'Contracted Principal ({currency_unit})' if is_en else 'Valor Financiado (R$)'}</label>
-              <input id="principal" type="number" step="100" min="1" value="{spec.sample_principal:.2f}">
-            </div>
-            <div class="form-group">
-              <label for="embeddedFees">{f'Hidden Fees/Insurance ({currency_unit})' if is_en else 'Total Tarifas/Seguros (R$)'}</label>
-              <input id="embeddedFees" type="number" step="50" min="0" value="{spec.sample_fees:.2f}">
-            </div>
+            <div class="form-group"><label for="principal">Valor Financiado (R$)</label><input id="principal" type="number" step="100" min="1" value="{spec.sample_principal:.2f}"></div>
+            <div class="form-group"><label for="embeddedFees">Total Tarifas/Seguros (R$)</label><input id="embeddedFees" type="number" step="50" min="0" value="{spec.sample_fees:.2f}"></div>
           </div>
 
           <details id="stjAccordion" class="stj-accordion">
-            <summary>
-              <span>{'Itemize Undue Fees / Insurance (Cascade Audit)' if is_en else 'Detalhar Tarifas Indevidas (Temas STJ 972, 958 e 618)'}</span>
-              <span>&#9662;</span>
-            </summary>
+            <summary><span>Detalhar Tarifas Indevidas (Temas STJ 972, 958 e 618)</span><span>&#9662;</span></summary>
             <div style="margin-top:10px;">
               <div class="form-row">
-                <div class="form-group">
-                  <label for="feeSeguro">{'Credit Insurance' if is_en else 'Seguro Prestamista (T. 972)'}</label>
-                  <input id="feeSeguro" type="number" step="50" min="0" value="{spec.sample_fees:.2f}">
-                </div>
-                <div class="form-group">
-                  <label for="feeAvaliacao">{'Appraisal Fee' if is_en else 'Tarifa Avaliação (T. 958)'}</label>
-                  <input id="feeAvaliacao" type="number" step="50" min="0" value="0.00">
-                </div>
+                <div class="form-group"><label for="feeSeguro">Seguro Prestamista (T. 972)</label><input id="feeSeguro" type="number" step="50" min="0" value="{spec.sample_fees:.2f}"></div>
+                <div class="form-group"><label for="feeAvaliacao">Tarifa Avaliação (T. 958)</label><input id="feeAvaliacao" type="number" step="50" min="0" value="0.00"></div>
               </div>
               <div class="form-row">
-                <div class="form-group">
-                  <label for="feeRegistro">{'Registration Fee' if is_en else 'Registro Contrato (T. 958)'}</label>
-                  <input id="feeRegistro" type="number" step="50" min="0" value="0.00">
-                </div>
-                <div class="form-group">
-                  <label for="feeTerceiros">{'3rd-Party Services' if is_en else 'Serv. Terceiros (T. 958)'}</label>
-                  <input id="feeTerceiros" type="number" step="50" min="0" value="0.00">
-                </div>
+                <div class="form-group"><label for="feeRegistro">Registro Contrato (T. 958)</label><input id="feeRegistro" type="number" step="50" min="0" value="0.00"></div>
+                <div class="form-group"><label for="feeTerceiros">Serv. Terceiros (T. 958)</label><input id="feeTerceiros" type="number" step="50" min="0" value="0.00"></div>
               </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label for="feeTac">{'Origination / Other Fees' if is_en else 'TAC / TEC / Cadastro / Outras (T. 618)'}</label>
-                <input id="feeTac" type="number" step="50" min="0" value="0.00">
-              </div>
+              <div class="form-group" style="margin-bottom:0;"><label for="feeTac">TAC / TEC / Cadastro (T. 618)</label><input id="feeTac" type="number" step="50" min="0" value="0.00"></div>
             </div>
           </details>
 
           <div class="form-row">
-            <div class="form-group">
-              <label for="installment">{f'Monthly Payment ({currency_unit})' if is_en else 'Valor da Parcela (R$)'}</label>
-              <input id="installment" type="number" step="10" min="1" value="{spec.sample_installment:.2f}">
-            </div>
-            <div class="form-group">
-              <label for="declaredRate">{'Stated Rate (% mo, opt.)' if is_en else 'Taxa Informada no Contrato (% a.m.)'}</label>
-              <input id="declaredRate" type="number" step="0.01" min="0" value="{spec.sample_declared}">
-            </div>
+            <div class="form-group"><label for="installment">Valor da Parcela (R$)</label><input id="installment" type="number" step="10" min="1" value="{spec.sample_installment:.2f}"></div>
+            <div class="form-group"><label for="declaredRate">Taxa Informada (% a.m.)</label><input id="declaredRate" type="number" step="0.01" min="0" value="{spec.sample_declared}"></div>
           </div>
-
           <div class="form-row">
-            <div class="form-group">
-              <label for="totalInstallments">{'Total Term (months)' if is_en else 'Prazo Total (parcelas)'}</label>
-              <input id="totalInstallments" type="number" step="1" min="1" max="600" value="{spec.sample_n}">
-            </div>
-            <div class="form-group">
-              <label for="paidInstallments">{'Installments Paid' if is_en else 'Parcelas Já Pagas'}</label>
-              <input id="paidInstallments" type="number" step="1" min="0" max="600" value="{spec.sample_paid}">
-            </div>
+            <div class="form-group"><label for="totalInstallments">Prazo Total (parcelas)</label><input id="totalInstallments" type="number" step="1" min="1" max="600" value="{spec.sample_n}"></div>
+            <div class="form-group"><label for="paidInstallments">Parcelas Já Pagas</label><input id="paidInstallments" type="number" step="1" min="0" max="600" value="{spec.sample_paid}"></div>
           </div>
 
-          <button id="btnCalculate" class="btn btn-primary" type="button">
-            {'Run Forensic Recalculation' if is_en else 'Auditar Contrato e Recalcular Agora'}
-          </button>
+          <button id="btnCalculate" class="btn btn-primary" type="button">Auditar Contrato &amp; Gerar Grafo + Laudo</button>
         </div>
 
         <div>
-          <div class="card">
-            <div id="verdictBanner" class="verdict-banner CONFORME">
-              <div>
-                <div id="verdictTitle" class="verdict-title">...</div>
-                <div id="verdictSub" class="verdict-sub">...</div>
+          <div id="contractVault"></div>
+          <div id="contractResultsContent" class="hidden">
+            <div class="card">
+              <div id="verdictBanner" class="verdict-banner CONFORME">
+                <div><div id="verdictTitle" class="verdict-title">—</div><div id="verdictSub" class="verdict-sub">—</div></div>
+                <div id="verdictRatio" class="verdict-ratio">1,00x</div>
               </div>
-              <div id="verdictRatio" class="verdict-ratio">1,00x</div>
+              <div id="cascadeAlert" class="cascade-banner hidden"></div>
+              <div class="kpi-grid">
+                <div class="kpi bad"><div class="kpi-label">Taxa Efetiva Real</div><div id="kpiRealRate" class="kpi-val">—</div><div id="kpiRealRateSub" class="kpi-sub">—</div></div>
+                <div class="kpi"><div class="kpi-label">Taxa Média BACEN</div><div id="kpiBacenRate" class="kpi-val">—</div><div id="kpiBacenRateSub" class="kpi-sub">—</div></div>
+                <div class="kpi good accent"><div class="kpi-label">Economia Total (Price)</div><div id="kpiSavings" class="kpi-val">—</div><div id="kpiSavingsSub" class="kpi-sub">—</div></div>
+                <div class="kpi good"><div class="kpi-label">Indébito Pago Simples</div><div id="kpiRefund" class="kpi-val">—</div><div id="kpiRefundSub" class="kpi-sub">—</div></div>
+              </div>
+
+              <div id="contractGraphBox"></div>
+
+              <h3 class="card-title" style="margin-top:18px;">Comparativo Pericial dos 3 Cenários de Recálculo</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Cenário Metodológico</th><th>1ª Parcela</th><th>Total Banco</th><th>Total Recalc.</th><th>Economia Total</th><th>Indébito (1x)</th><th>Dobro CDC (2x)</th></tr></thead>
+                  <tbody id="scenariosBody"></tbody>
+                </table>
+              </div>
+
+              <div class="chart-box">
+                <div class="chart-legend">
+                  <span><i class="dot" style="background:#b91c1c"></i>Saldo Banco (Original)</span>
+                  <span><i class="dot" style="background:#0f766e"></i>Recálculo BACEN (Price)</span>
+                  <span><i class="dot" style="background:#c89b3c"></i>Método de Gauss (Simples)</span>
+                </div>
+                <div id="balanceChart"></div>
+              </div>
+
+              <div class="btn-row no-print" style="margin-top:16px;">
+                <button id="btnDownloadExcel" class="btn btn-gold" type="button">Baixar Planilha Excel com Fórmulas (.xls)</button>
+                <button id="btnPrintPdf" class="btn btn-outline" type="button">Imprimir / Salvar Memória em PDF</button>
+              </div>
             </div>
 
-            <div id="cascadeAlert" class="cascade-banner hidden"></div>
-
-            <div class="kpi-grid">
-              <div class="kpi bad">
-                <div class="kpi-label">{'True Effective IRR' if is_en else 'Taxa Efetiva Real'}</div>
-                <div id="kpiRealRate" class="kpi-val">—</div>
-                <div id="kpiRealRateSub" class="kpi-sub">—</div>
+            <div class="card no-print">
+              <div class="card-title">
+                <span>Bloco Técnico para Petição Inicial + 8 Quesitos Periciais</span>
+                <div class="btn-row">
+                  <button id="btnCopyPetition" class="btn btn-sm btn-gold" type="button">Copiar Minuta e Quesitos</button>
+                  <button id="btnDownloadPetition" class="btn btn-sm btn-outline" type="button">Baixar .txt</button>
+                </div>
               </div>
-              <div class="kpi">
-                <div class="kpi-label">{'Benchmark Rate' if is_en else 'Taxa Média BACEN'}</div>
-                <div id="kpiBacenRate" class="kpi-val">—</div>
-                <div id="kpiBacenRateSub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi good accent">
-                <div class="kpi-label">{'Total Contract Savings' if is_en else 'Economia Total (Price BACEN)'}</div>
-                <div id="kpiSavings" class="kpi-val">—</div>
-                <div id="kpiSavingsSub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi good">
-                <div class="kpi-label">{'Paid Overcharge (1x)' if is_en else 'Indébito Pago Simples'}</div>
-                <div id="kpiRefund" class="kpi-val">—</div>
-                <div id="kpiRefundSub" class="kpi-sub">—</div>
-              </div>
+              <textarea id="petitionOutput" class="petition-textarea" readonly></textarea>
             </div>
 
-            <h3 class="card-title">{'Recalculation Scenarios Comparison' if is_en else 'Comparativo Pericial dos 3 Cenários de Recálculo'}</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{'Scenario' if is_en else 'Cenário Metodológico'}</th>
-                    <th>{'1st Payment' if is_en else '1ª Parcela'}</th>
-                    <th>{'Bank Total' if is_en else 'Total Banco'}</th>
-                    <th>{'Fair Total' if is_en else 'Total Recalc.'}</th>
-                    <th>{'Total Savings' if is_en else 'Economia Total'}</th>
-                    <th>{'Paid Overcharge (1x)' if is_en else 'Indébito Pago (1x)'}</th>
-                    <th>{'Double (2x)' if is_en else 'Dobro CDC (2x)'}</th>
-                  </tr>
-                </thead>
-                <tbody id="scenariosBody"></tbody>
-              </table>
-            </div>
-
-            <div class="chart-box">
-              <div class="chart-legend">
-                <span><i class="dot" style="background:#b91c1c"></i>{'Bank Original Balance' if is_en else 'Saldo Devedor Banco (Original)'}</span>
-                <span><i class="dot" style="background:#0f766e"></i>{'Benchmark Rate (Price)' if is_en else 'Recálculo Taxa Média BACEN (Price)'}</span>
-                <span><i class="dot" style="background:#c89b3c"></i>{'Simple Interest (Gauss/MAJS)' if is_en else 'Método de Gauss / MAJS (Juros Simples)'}</span>
+            <div class="card">
+              <div class="card-title">
+                <span>Evolução Parcela a Parcela (Banco vs. Taxa Média BACEN)</span>
+                <label class="no-print" style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer;"><input id="showAllRows" type="checkbox" style="width:auto;"><span>Mostrar todas</span></label>
               </div>
-              <div id="balanceChart"></div>
-            </div>
-
-            <div class="pro-box no-print">
-              <h3>{'Auditable Forensic Package (Open Formulas Excel + PDF Memo)' if is_en else 'Pacote Pericial Auditável (Planilha Excel com Fórmulas Abertas + Laudo PDF)'}</h3>
-              <p>{'Instant self-service export — no meetings or manual turnaround. Every formula is unlocked for independent audit.' if is_en else 'Exportação instantânea 100% self-service. Planilha completa com 3 abas de fórmulas abertas conferíveis no Excel + Memória de Cálculo formatada em PDF.'}</p>
-              <div class="pro-features">
-                <div>&#10003; {'3-Tab Excel Workbook with live formulas' if is_en else 'Planilha Excel 3 abas com fórmulas abertas'}</div>
-                <div>&#10003; {'Price + SAC + Gauss/MAJS side-by-side' if is_en else 'Evolução parcela a parcela (Price e Gauss)'}</div>
-                <div>&#10003; {'Printable Executive PDF Technical Memo' if is_en else 'Memória de Cálculo Técnica em PDF'}</div>
+              <div id="scheduleLimitNote" class="hint" style="margin-bottom:8px;"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Nº</th><th>Parc. Banco</th><th>Juros Banco</th><th>Saldo Banco</th><th>Parc. BACEN</th><th>Juros BACEN</th><th>Saldo BACEN</th><th>Dif. Mês</th><th>Dif. Acum.</th></tr></thead>
+                  <tbody id="scheduleBody"></tbody>
+                </table>
               </div>
-              <div class="btn-row">
-                <button id="btnDownloadExcel" class="btn btn-gold" type="button">
-                  {'Download Open-Formula Excel (.xls)' if is_en else 'Baixar Planilha Excel com Fórmulas (.xls)'}
-                </button>
-                <button id="btnPrintPdf" class="btn btn-outline" type="button">
-                  {'Export / Print Technical PDF' if is_en else 'Imprimir / Salvar Memória em PDF'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card no-print">
-            <div class="card-title">
-              <span>{'Ready-to-Use Legal Technical Memo & Expert Questions' if is_en else 'Bloco Técnico Pronto para Petição Inicial + 8 Quesitos Periciais'}</span>
-              <div class="btn-row">
-                <button id="btnCopyPetition" class="btn btn-sm btn-gold" type="button">{'Copy Text' if is_en else 'Copiar Minuta e Quesitos'}</button>
-                <button id="btnDownloadPetition" class="btn btn-sm btn-outline" type="button">{'Download .txt' if is_en else 'Baixar .txt'}</button>
-              </div>
-            </div>
-            <p class="hint" style="margin:0 0 8px;">{'Auto-filled with this contract’s exact IRR, official BCB series, fee cascade, and tailored technical questions.' if is_en else 'Preenchido automaticamente com a TIR exata, a série oficial do BACEN, o efeito cascata de tarifas e quesitos adaptados às irregularidades deste contrato.'}</p>
-            <textarea id="petitionOutput" class="petition-textarea" readonly></textarea>
-          </div>
-
-          <div class="card">
-            <div class="card-title">
-              <span>{'Installment-by-Installment Audit Table (Benchmark Price)' if is_en else 'Evolução Parcela a Parcela (Banco vs. Taxa Média BACEN)'}</span>
-              <label class="no-print" style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer;">
-                <input id="showAllRows" type="checkbox" style="width:auto;">
-                <span>{'Show all rows' if is_en else 'Mostrar todas'}</span>
-              </label>
-            </div>
-            <div id="scheduleLimitNote" class="hint" style="margin-bottom:8px;"></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nº</th>
-                    <th>{'Bank Pmt' if is_en else 'Parc. Banco'}</th>
-                    <th>{'Bank Int.' if is_en else 'Juros Banco'}</th>
-                    <th>{'Bank Bal.' if is_en else 'Saldo Banco'}</th>
-                    <th>{'Fair Pmt' if is_en else 'Parc. BACEN'}</th>
-                    <th>{'Fair Int.' if is_en else 'Juros BACEN'}</th>
-                    <th>{'Fair Bal.' if is_en else 'Saldo BACEN'}</th>
-                    <th>{'Diff/Mo' if is_en else 'Dif. Mês'}</th>
-                    <th>{'Cumul. Diff' if is_en else 'Dif. Acum.'}</th>
-                  </tr>
-                </thead>
-                <tbody id="scheduleBody"></tbody>
-              </table>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAINEL 2: CONVERSÃO RMC / RCC ==================== -->
+    <!-- ==================== PAINEL 4: CONVERSÃO RMC / RCC ==================== -->
     <section id="panelRmc" class="hidden">
       <div class="grid-main">
         <div class="card input-panel">
-          <h2 class="card-title">{'RMC / RCC to Standard Payroll Loan Conversion' if is_en else 'Simulador de Conversão RMC / RCC em Consignado'}</h2>
-          <div class="form-group">
-            <label for="rmcWithdrawn">{'Initial Cash Withdrawn' if is_en else 'Valor do Saque Inicial Liberado (R$)'}</label>
-            <input id="rmcWithdrawn" type="number" step="100" value="4500.00">
+          <h2 class="card-title">Conversão RMC / RCC em Consignado</h2>
+          <div class="form-group"><label for="rmcWithdrawn">Valor do Saque Inicial Liberado (R$)</label><input id="rmcWithdrawn" type="number" step="100" value="4500.00"></div>
+          <div class="form-row">
+            <div class="form-group"><label for="rmcDeduction">Desconto Mensal RMC/RCC (R$)</label><input id="rmcDeduction" type="number" step="10" value="180.00"></div>
+            <div class="form-group"><label for="rmcMonths">Meses Já Descontados</label><input id="rmcMonths" type="number" step="1" value="48"></div>
           </div>
           <div class="form-row">
-            <div class="form-group">
-              <label for="rmcDeduction">{'Monthly Deduction' if is_en else 'Desconto Mensal RMC/RCC (R$)'}</label>
-              <input id="rmcDeduction" type="number" step="10" value="180.00">
-            </div>
-            <div class="form-group">
-              <label for="rmcMonths">{'Months Already Deducted' if is_en else 'Meses Já Descontados'}</label>
-              <input id="rmcMonths" type="number" step="1" value="48">
-            </div>
+            <div class="form-group"><label for="rmcBacenRate">Taxa Média Consignado BACEN (% a.m.)</label><input id="rmcBacenRate" type="number" step="0.01" value="1.80"></div>
+            <div class="form-group"><label for="rmcTerm">Prazo Padrão Consignado (meses)</label><input id="rmcTerm" type="number" step="1" value="84"></div>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="rmcBacenRate">{'Payroll Benchmark Rate (% mo)' if is_en else 'Taxa Média Consignado BACEN (% a.m.)'}</label>
-              <input id="rmcBacenRate" type="number" step="0.01" value="1.80">
-            </div>
-            <div class="form-group">
-              <label for="rmcTerm">{'Target Standard Term (mo)' if is_en else 'Prazo Padrão Consignado (meses)'}</label>
-              <input id="rmcTerm" type="number" step="1" value="84">
-            </div>
-          </div>
+          <button id="btnRmcRun" class="btn btn-primary" type="button">Calcular Conversão RMC / RCC</button>
         </div>
-
-        <div class="card">
-          <h2 class="card-title">{'RMC / RCC Forensic Diagnosis' if is_en else 'Diagnóstico Pericial — Conversão RMC / RCC'}</h2>
-          <div class="kpi-grid">
-            <div class="kpi bad">
-              <div class="kpi-label">{'Total Deducted So Far' if is_en else 'Total Já Descontado'}</div>
-              <div id="rmcTotalDeducted" class="kpi-val">—</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">{'Fair Payroll Payment' if is_en else 'Parcela Justa Consignado'}</div>
-              <div id="rmcFairPmt" class="kpi-val">—</div>
-              <div class="kpi-sub">{'Total justo contrato: '}<span id="rmcFairTotal">—</span></div>
-            </div>
-            <div class="kpi good accent">
-              <div class="kpi-label">{'Overpayment Paid (1x)' if is_en else 'Indébito Pago Simples'}</div>
-              <div id="rmcExcessSimple" class="kpi-val">—</div>
-              <div class="kpi-sub">{'Em dobro (CDC): '}<span id="rmcExcessDouble">—</span></div>
-            </div>
-            <div class="kpi good">
-              <div class="kpi-label">{'Surplus After Full Payoff' if is_en else 'Excedente Pós-Quitação'}</div>
-              <div id="rmcFullPayoff" class="kpi-val">—</div>
-              <div class="kpi-sub">{'Saldo justo remanescente: '}<span id="rmcRemBal">—</span></div>
+        <div>
+          <div id="rmcVault"></div>
+          <div id="rmcResultsContent" class="hidden">
+            <div class="card">
+              <h2 class="card-title">Diagnóstico Pericial — Conversão RMC / RCC</h2>
+              <div class="kpi-grid">
+                <div class="kpi bad"><div class="kpi-label">Total Já Descontado</div><div id="rmcTotalDeducted" class="kpi-val">—</div></div>
+                <div class="kpi"><div class="kpi-label">Parcela Justa Consignado</div><div id="rmcFairPmt" class="kpi-val">—</div><div class="kpi-sub">Total justo: <span id="rmcFairTotal">—</span></div></div>
+                <div class="kpi good accent"><div class="kpi-label">Indébito Pago Simples</div><div id="rmcExcessSimple" class="kpi-val">—</div><div class="kpi-sub">Dobro (CDC): <span id="rmcExcessDouble">—</span></div></div>
+                <div class="kpi good"><div class="kpi-label">Excedente Pós-Quitação</div><div id="rmcFullPayoff" class="kpi-val">—</div><div class="kpi-sub">Saldo justo: <span id="rmcRemBal">—</span></div></div>
+              </div>
             </div>
           </div>
-          <p class="hint">
-            {'Compares perpetual minimum-payment revolving deductions against a standard fixed-term payroll loan at the official Central Bank average rate (SGS 25468).' if is_en else 'Metodologia: compara os descontos contínuos da reserva de margem (RMC/RCC) contra um empréstimo consignado tradicional de prazo fixo na Taxa Média Oficial do BACEN (SGS 25468).'}
-          </p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAINEL 3: SUPERENDIVIDAMENTO (LEI 14.181/2021) ==================== -->
+    <!-- ==================== PAINEL 5: SUPERENDIVIDAMENTO (LEI 14.181/2021) ==================== -->
     <section id="panelSuper" class="hidden">
       <div class="grid-main">
         <div class="card input-panel">
-          <h2 class="card-title">{'Household Budget & Plan Rules (Law 14.181/2021)' if is_en else 'Orçamento Familiar & Regras do Plano (Art. 104-A CDC)'}</h2>
+          <h2 class="card-title">Orçamento Familiar &amp; Regras (Art. 104-A CDC)</h2>
           <div class="form-row">
-            <div class="form-group">
-              <label for="superIncome">{'Net Monthly Income' if is_en else 'Renda Líquida Mensal (R$)'}</label>
-              <input id="superIncome" type="number" step="100" value="4800.00">
-            </div>
-            <div class="form-group">
-              <label for="superEssentials">{'Essential Living Costs' if is_en else 'Despesas Essenciais / Mínimo Existencial (R$)'}</label>
-              <input id="superEssentials" type="number" step="100" value="3200.00">
-            </div>
+            <div class="form-group"><label for="superIncome">Renda Líquida Mensal (R$)</label><input id="superIncome" type="number" step="100" value="4800.00"></div>
+            <div class="form-group"><label for="superEssentials">Mínimo Existencial / Essenciais (R$)</label><input id="superEssentials" type="number" step="100" value="3200.00"></div>
           </div>
           <div class="form-row">
-            <div class="form-group">
-              <label for="superMonths">{'Plan Term (max 60 mo)' if is_en else 'Prazo do Plano (máx. 60m)'}</label>
-              <input id="superMonths" type="number" min="1" max="60" value="60">
-            </div>
-            <div class="form-group">
-              <label for="superGrace">{'Initial Grace (0-6 mo)' if is_en else 'Carência Inicial (0 a 6m)'}</label>
-              <input id="superGrace" type="number" min="0" max="6" value="3">
-            </div>
+            <div class="form-group"><label for="superMonths">Prazo do Plano (máx. 60m)</label><input id="superMonths" type="number" min="1" max="60" value="60"></div>
+            <div class="form-group"><label for="superGrace">Carência Inicial (0 a 6m)</label><input id="superGrace" type="number" min="0" max="6" value="3"></div>
           </div>
-          <div class="form-group">
-            <label for="superMaxPct">{'Max Income Commitment (%)' if is_en else 'Teto Máximo de Comprometimento da Renda (%)'}</label>
-            <input id="superMaxPct" type="number" min="10" max="60" value="30">
-          </div>
-
-          <div class="card-title" style="margin-top:16px;margin-bottom:8px;">
-            <span style="font-size:14px;">{'Creditors / Debts Included' if is_en else 'Credores e Dívidas no Plano'}</span>
-            <button id="btnAddDebt" class="btn btn-sm btn-outline" type="button">+ {'Add Creditor' if is_en else 'Adicionar Banco'}</button>
+          <div class="form-group"><label for="superMaxPct">Teto Máximo da Renda (%)</label><input id="superMaxPct" type="number" min="10" max="60" value="30"></div>
+          <div class="card-title" style="margin-top:14px;margin-bottom:8px;">
+            <span style="font-size:14px;">Credores no Plano</span>
+            <button id="btnAddDebt" class="btn btn-sm btn-outline" type="button">+ Adicionar Banco</button>
           </div>
           <div id="superDebtsList"></div>
+          <button id="btnSuperRun" class="btn btn-primary" type="button" style="margin-top:10px;">Gerar Plano 60m + Grafo Familiar</button>
         </div>
 
         <div>
-          <div class="card">
-            <div id="superBanner" class="verdict-banner INDICIO_FORTE">
-              <div>
-                <div id="superBannerTitle" class="verdict-title">...</div>
-                <div id="superBannerSub" class="verdict-sub">...</div>
+          <div id="superVault"></div>
+          <div id="superResultsContent" class="hidden">
+            <div class="card">
+              <div id="superBanner" class="verdict-banner INDICIO_FORTE">
+                <div><div id="superBannerTitle" class="verdict-title">—</div><div id="superBannerSub" class="verdict-sub">—</div></div>
+                <div id="superBannerRatio" class="verdict-ratio">0%</div>
               </div>
-              <div id="superBannerRatio" class="verdict-ratio">0%</div>
-            </div>
+              <div class="kpi-grid">
+                <div class="kpi bad"><div class="kpi-label">Passivo Consolidado</div><div id="superTotalDebt" class="kpi-val">—</div><div id="superHaircutSub" class="kpi-sub">—</div></div>
+                <div class="kpi good accent"><div class="kpi-label">Nova Parcela do Plano</div><div id="superProposedPmt" class="kpi-val">—</div><div id="superProposedSub" class="kpi-sub">—</div></div>
+                <div class="kpi good"><div class="kpi-label">Alívio Mensal Imediato</div><div id="superRelief" class="kpi-val">—</div></div>
+                <div class="kpi"><div class="kpi-label">Renda Preservada</div><div id="superPreserved" class="kpi-val">—</div></div>
+              </div>
 
-            <div class="kpi-grid">
-              <div class="kpi bad">
-                <div class="kpi-label">{'Total Consolidated Debt' if is_en else 'Passivo Consolidado'}</div>
-                <div id="superTotalDebt" class="kpi-val">—</div>
-                <div id="superHaircutSub" class="kpi-sub">—</div>
+              <div id="superGraphBox"></div>
+
+              <h3 class="card-title" style="margin-top:18px;">Rateio Proporcional por Credor (Pari Passu — 60 Meses)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Credor</th><th>Saldo</th><th>Parcela Atual</th><th>Rateio %</th><th>Nova Parcela</th><th>Total Plano</th><th>Alívio/Mês</th></tr></thead>
+                  <tbody id="superAllocBody"></tbody>
+                </table>
               </div>
-              <div class="kpi good accent">
-                <div class="kpi-label">{'New Consolidated Payment' if is_en else 'Nova Parcela Total do Plano'}</div>
-                <div id="superProposedPmt" class="kpi-val">—</div>
-                <div id="superProposedSub" class="kpi-sub">—</div>
-              </div>
-              <div class="kpi good">
-                <div class="kpi-label">{'Immediate Monthly Relief' if is_en else 'Alívio Mensal Imediato'}</div>
-                <div id="superRelief" class="kpi-val">—</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">{'Protected Living Income' if is_en else 'Renda Preservada (Sobrevivência)'}</div>
-                <div id="superPreserved" class="kpi-val">—</div>
+              <div class="btn-row no-print" style="margin-top:16px;">
+                <button id="btnDownloadSuperExcel" class="btn btn-gold" type="button">Baixar Planilha Excel do Plano (.xls)</button>
+                <button id="btnCopySuperMinute" class="btn btn-outline" type="button">Copiar Minuta Art. 104-A CDC</button>
               </div>
             </div>
-
-            <h3 class="card-title">{'Proportional Creditor Allocation (Pari Passu — 60 Months)' if is_en else 'Rateio Proporcional por Credor (Pari Passu — Plano de 5 Anos)'}</h3>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{'Creditor' if is_en else 'Credor / Modalidade'}</th>
-                    <th>{'Balance' if is_en else 'Saldo Dívida'}</th>
-                    <th>{'Current Pmt' if is_en else 'Parcela Atual'}</th>
-                    <th>{'Share %' if is_en else 'Rateio %'}</th>
-                    <th>{'New Plan Pmt' if is_en else 'Nova Parcela'}</th>
-                    <th>{'Total in Plan' if is_en else 'Total no Plano'}</th>
-                    <th>{'Monthly Relief' if is_en else 'Alívio/Mês'}</th>
-                  </tr>
-                </thead>
-                <tbody id="superAllocBody"></tbody>
-              </table>
+            <div class="card no-print">
+              <h3 class="card-title">Minuta do Plano de Pagamento em Bloco (Art. 104-A CDC)</h3>
+              <textarea id="superMinute" class="petition-textarea" readonly></textarea>
             </div>
-
-            <div class="btn-row no-print" style="margin-top:16px;">
-              <button id="btnDownloadSuperExcel" class="btn btn-gold" type="button">{'Download Debt Plan Excel (.xls)' if is_en else 'Baixar Planilha Excel do Plano (Fórmulas Abertas)'}</button>
-              <button id="btnCopySuperMinute" class="btn btn-outline" type="button">{'Copy Block-Conciliation Proposal' if is_en else 'Copiar Minuta do Plano (Art. 104-A CDC)'}</button>
-            </div>
-          </div>
-
-          <div class="card no-print">
-            <h3 class="card-title">{'Ready-to-File Block Repayment Proposal' if is_en else 'Minuta da Proposta de Plano de Pagamento em Bloco (Art. 104-A CDC)'}</h3>
-            <textarea id="superMinute" class="petition-textarea" readonly></textarea>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAINEL 4: LEI DE BENFORD ==================== -->
+    <!-- ==================== PAINEL 6: LEI DE BENFORD ==================== -->
     <section id="panelBenford" class="hidden">
       <div class="grid-main">
         <div class="card input-panel">
-          <h2 class="card-title">{'Benford Law First-Digit Forensic Audit' if is_en else 'Auditoria Forense de Extratos — Lei de Benford'}</h2>
-          <div class="form-group">
-            <label for="benfordInput">{'Paste transaction amounts (one per line or separated by spaces/semicolons)' if is_en else 'Cole os valores de lançamentos/faturas/tarifas (um por linha ou separados por espaço)'}</label>
-            <textarea id="benfordInput" rows="10" placeholder="1250.40&#10;3490.00&#10;890.50"></textarea>
-          </div>
+          <h2 class="card-title">Auditoria Forense — Lei de Benford</h2>
+          <div class="form-group"><label for="benfordInput">Cole os valores de lançamentos/extratos</label><textarea id="benfordInput" rows="10" placeholder="1250.40&#10;3490.00&#10;890.50"></textarea></div>
           <div class="btn-row">
-            <button id="btnBenfordRun" class="btn btn-primary" style="flex:1" type="button">{'Run Benford Audit' if is_en else 'Executar Teste de Benford'}</button>
-            <button id="btnBenfordSample" class="btn btn-outline" type="button">{'Load Sample' if is_en else 'Carregar Exemplo'}</button>
+            <button id="btnBenfordRun" class="btn btn-primary" style="flex:1" type="button">Executar Teste de Benford</button>
+            <button id="btnBenfordSample" class="btn btn-outline" type="button">Carregar Exemplo</button>
           </div>
         </div>
-
-        <div class="card">
-          <h2 class="card-title">{'Statistical Conformity (Nigrini MAD & Chi-Square)' if is_en else 'Conformidade Estatística (Critério de Nigrini — MAD e Qui-Quadrado)'}</h2>
-          <div class="kpi-grid">
-            <div class="kpi"><div class="kpi-label">{'Sample Size (N)' if is_en else 'Amostra (N)'}</div><div id="benfordN" class="kpi-val">0</div></div>
-            <div class="kpi"><div class="kpi-label">MAD</div><div id="benfordMad" class="kpi-val">0.00000</div></div>
-            <div class="kpi"><div class="kpi-label">Chi-Square</div><div id="benfordChi" class="kpi-val">0.00</div></div>
-            <div class="kpi accent"><div class="kpi-label">{'Forensic Verdict' if is_en else 'Classificação'}</div><div id="benfordStatus" class="kpi-val" style="font-size:14px">—</div></div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>{'Digit' if is_en else '1º Dígito'}</th>
-                  <th>{'Count' if is_en else 'Freq.'}</th>
-                  <th>{'Observed %' if is_en else 'Observado %'}</th>
-                  <th>{'Benford Expected %' if is_en else 'Esperado Benford %'}</th>
-                  <th>{'Deviation (p.p.)' if is_en else 'Desvio (p.p.)'}</th>
-                </tr>
-              </thead>
-              <tbody id="benfordBody"></tbody>
-            </table>
+        <div>
+          <div id="benfordVault"></div>
+          <div id="benfordResultsContent" class="hidden">
+            <div class="card">
+              <h2 class="card-title">Conformidade Estatística (Critério de Nigrini — MAD e Qui-Quadrado)</h2>
+              <div class="kpi-grid">
+                <div class="kpi"><div class="kpi-label">Amostra (N)</div><div id="benfordN" class="kpi-val">0</div></div>
+                <div class="kpi"><div class="kpi-label">MAD</div><div id="benfordMad" class="kpi-val">0.00000</div></div>
+                <div class="kpi"><div class="kpi-label">Chi-Square</div><div id="benfordChi" class="kpi-val">0.00</div></div>
+                <div class="kpi accent"><div class="kpi-label">Classificação</div><div id="benfordStatus" class="kpi-val" style="font-size:14px">—</div></div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>1º Dígito</th><th>Freq.</th><th>Observado %</th><th>Esperado Benford %</th><th>Desvio (p.p.)</th></tr></thead>
+                  <tbody id="benfordBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -801,13 +887,13 @@ def _render_page(spec: PageSpec) -> str:
   <footer class="footer">
     <div class="footer-inner">
       <div style="max-width:740px;">
-        <strong>VERITAXA — {'Deterministic Financial-Forensic Software' if is_en else 'Plataforma Automatizada de Cálculos Bancários e Periciais'}</strong><br>
-        {'VERITAXA is an automated mathematical software tool based on public Central Bank series (BCB/SGS). It provides independent preliminary calculations and auditable spreadsheets; it does not constitute legal advice or individual judicial technical-assistant representation.' if is_en else 'O VERITAXA é uma ferramenta tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios destinam-se a triagem técnica e memória de cálculo conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.'}
+        <strong>VERITAXA PRO — {'Deterministic Legal-Financial Software Suite' if is_en else 'Suíte Automatizada de Cálculos Bancários, Impugnação e Grafos Forenses'}</strong><br>
+        {'VERITAXA is an automated mathematical software suite powered by official public Central Bank series (BCB/SGS). It does not constitute legal advice or individual judicial technical-assistant representation.' if is_en else 'O VERITAXA é uma suíte tecnológica automatizada de cálculos financeiro-matemáticos alimentada pelas séries públicas oficiais do Banco Central do Brasil (API SGS). Os relatórios, grafos e minutas destinam-se a subsídio técnico conferível, não configurando prestação de serviços advocatícios nem atuação pessoal de assistência técnica judicial.'}
       </div>
       <div>
-        <strong>{'Official Data Source' if is_en else 'Fonte Oficial de Dados'}:</strong><br>
+        <strong>Fonte Oficial de Dados:</strong><br>
         Banco Central do Brasil (API Pública SGS)<br>
-        &copy; {datetime.now(timezone.utc).year} VERITAXA
+        &copy; {datetime.now(timezone.utc).year} VERITAXA PRO
       </div>
     </div>
   </footer>
@@ -816,6 +902,9 @@ def _render_page(spec: PageSpec) -> str:
   <script src="{asset_base}math_engine.js"></script>
   <script src="{asset_base}bacen_client.js"></script>
   <script src="{asset_base}ccb_parser.js"></script>
+  <script src="{asset_base}impugnacao_engine.js"></script>
+  <script src="{asset_base}batch_engine.js"></script>
+  <script src="{asset_base}graph_engine.js"></script>
   <script src="{asset_base}app.js"></script>
 </body>
 </html>
@@ -840,10 +929,9 @@ def build_all(root_dir: Path, refresh_bacen: bool = True) -> None:
         urls.append(f"{BASE_URL}/" if spec.slug == "" else f"{BASE_URL}/{spec.slug}/")
         logger.info("Generated SEO page: %s", out_file)
 
-    # Sitemap.xml
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_entries = "\n".join(
-        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.85'}</priority></url>"
+        f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>{'1.0' if u == BASE_URL + '/' else '0.90' if ('impugnacao' in u or 'lote' in u) else '0.85'}</priority></url>"
         for u in urls
     )
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -853,7 +941,6 @@ def build_all(root_dir: Path, refresh_bacen: bool = True) -> None:
 """
     (web_dir / "sitemap.xml").write_text(sitemap, encoding="utf-8")
 
-    # robots.txt
     robots = f"""User-agent: *
 Allow: /
 

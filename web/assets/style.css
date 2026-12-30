@@ -622,41 +622,46 @@ details.stj-accordion summary {
 .vtx-plans-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 14px 0 16px;
+  gap: 10px;
+  margin: 14px 0 14px;
 }
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .vtx-plans-grid { grid-template-columns: 1fr; }
 }
 .vtx-plan-card {
   border: 2px solid var(--border);
   border-radius: 11px;
-  padding: 14px;
+  padding: 13px;
   cursor: pointer;
   transition: all 0.15s;
   background: #fafcff;
   text-align: left;
+  position: relative;
 }
 .vtx-plan-card:hover { border-color: var(--navy-2); }
 .vtx-plan-card.selected {
   border-color: var(--gold);
   background: var(--gold-soft);
-  box-shadow: 0 4px 14px rgba(200, 155, 60, 0.2);
+  box-shadow: 0 4px 14px rgba(200, 155, 60, 0.22);
+}
+.vtx-plan-card.flagship {
+  border-color: #c89b3c;
+  background: linear-gradient(180deg, #fffdf5 0%, #fef9e7 100%);
 }
 .vtx-plan-badge {
   display: inline-block;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   background: var(--navy);
   color: #f8de9d;
   padding: 2px 7px;
   border-radius: 999px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
-.vtx-plan-name { font-size: 15px; font-weight: 800; color: var(--navy); }
-.vtx-plan-old { font-size: 12px; color: var(--muted); text-decoration: line-through; margin-top: 6px; }
-.vtx-plan-price { font-size: 22px; font-weight: 900; color: var(--emerald); line-height: 1.15; }
-.vtx-plan-desc { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+.vtx-plan-name { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+.vtx-plan-old { font-size: 11.5px; color: var(--muted); text-decoration: line-through; margin-top: 5px; }
+.vtx-plan-price { font-size: 21px; font-weight: 900; color: var(--emerald); line-height: 1.15; }
+.vtx-plan-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
 .vtx-pix-box {
   background: #f0fdf4;
   border: 1.5px solid #86efac;
@@ -682,4 +687,151 @@ details.stj-accordion summary {
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+/* 100% Paid Vault Gate (Zero Free Outputs Leaked) */
+.vtx-locked-vault {
+  background: linear-gradient(145deg, #0b1d2e 0%, #132c47 65%, #1c3a59 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 32px 26px;
+  border: 1.5px solid rgba(200, 155, 60, 0.65);
+  box-shadow: 0 14px 36px rgba(11, 29, 46, 0.18);
+  text-align: center;
+}
+.vtx-vault-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: rgba(200, 155, 60, 0.2);
+  border: 1.5px solid rgba(200, 155, 60, 0.65);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.vtx-locked-vault h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: #f8de9d;
+}
+.vtx-locked-vault p {
+  margin: 0 auto 16px;
+  max-width: 560px;
+  font-size: 13.5px;
+  color: #d6e4f2;
+}
+.vtx-vault-bullets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 0 auto 18px;
+  max-width: 640px;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.vtx-vault-price-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  background: rgba(15, 118, 110, 0.25);
+  border: 1px solid rgba(94, 234, 212, 0.5);
+  padding: 8px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.vtx-vault-price-tag s { color: #cbd5e1; font-size: 13px; }
+.vtx-vault-price-tag strong { color: #fde68a; font-size: 22px; }
+
+/* Interactive Forensic SVG Graph Shell */
+.vtx-graph-shell {
+  background: #081524;
+  border: 1px solid #1e3a5f;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+.vtx-graph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0b1d2e;
+  border-bottom: 1px solid #1e3a5f;
+}
+.vtx-graph-hint { font-size: 12px; color: #f8de9d; }
+.vtx-graph-canvas { padding: 8px; }
+.vtx-graph-explainer {
+  background: #0f253d;
+  border-top: 1px solid #1e3a5f;
+  padding: 12px 16px;
+  color: #e2e8f0;
+}
+.vtx-exp-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #f8de9d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.vtx-exp-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 2px 0 4px;
+}
+.vtx-exp-text {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+/* Batch Contract Rows & Badges */
+.tab-badge-gold {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.sev-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.sev-CRITICA, .sev-INDICIO_FORTE { background: var(--crimson-bg); color: var(--crimson); }
+.sev-ALTA, .sev-INDICIO_MODERADO { background: #fff1e6; color: #c2410c; }
+.sev-MEDIA, .sev-ATENCAO { background: var(--amber-bg); color: var(--amber); }
+.sev-CONFORME { background: var(--emerald-bg); color: var(--emerald); }
+.license-topbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(200, 155, 60, 0.18);
+  border: 1px solid rgba(200, 155, 60, 0.55);
+  color: #fde68a;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.license-topbar-pill.active {
+  background: rgba(15, 118, 110, 0.35);
+  border-color: #5eead4;
+  color: #ccfbf1;
 }

@@ -1,4 +1,4 @@
-"""Validação do site estático SEO (7 páginas BR + EN), sitemap, robots e snapshot oficial BACEN."""
+"""Validação do site estático SEO v3.0 (10 páginas BR + EN), sitemap, robots, módulos v3.0 e snapshot BACEN."""
 from __future__ import annotations
 
 import json
@@ -16,12 +16,14 @@ def test_bacen_snapshot_integrity() -> None:
     assert len(series) == 15
     for key in ("consignado_inss", "veiculos_pf", "capital_giro_acima_365", "imobiliario_sfh", "cartao_rotativo_pf"):
         assert key in series
-        assert len(series[key]["values"]) >= 60  # Pelo menos 5 anos de histórico real
+        assert len(series[key]["values"]) >= 60
 
 
 def test_seo_pages_and_structured_data() -> None:
     expected_pages = [
         WEB / "index.html",
+        WEB / "impugnacao-de-calculos" / "index.html",
+        WEB / "revisao-em-lote" / "index.html",
         WEB / "consignado" / "index.html",
         WEB / "rmc-rcc" / "index.html",
         WEB / "superendividamento" / "index.html",
@@ -39,9 +41,14 @@ def test_seo_pages_and_structured_data() -> None:
         assert "math_engine.js" in html
         assert "bacen_client.js" in html
         assert "ccb_parser.js" in html
-        assert "petitionOutput" in html
+        assert "impugnacao_engine.js" in html
+        assert "batch_engine.js" in html
+        assert "graph_engine.js" in html
+        assert "impVault" in html
+        assert "batchVault" in html
+        assert "contractGraphBox" in html
 
     sitemap = (WEB / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<url>") == 8
+    assert sitemap.count("<url>") == 10
     robots = (WEB / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots

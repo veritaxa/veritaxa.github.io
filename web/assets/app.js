@@ -16,6 +16,7 @@
       promoActive: true,
       promoLabelPt: "Oferta de Inauguração — Preço Fundador (30 dias)",
       promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
+      promoEndsAt: "2027-01-29T23:59:59-03:00",
       plans: {
         pass24h: { id: "pass24h", namePt: "Passe Pericial 24h", nameEn: "24h Forensic Pass", badgePt: "Avulso • Sem Assinatura", price: 19.90, regularPrice: 39.90, durationLabelPt: "24h de exportações ilimitadas" },
         monthly: { id: "monthly", namePt: "PRO Mensal Ilimitado", nameEn: "PRO Monthly", badgePt: "80% abaixo da concorrência", price: 39.90, regularPrice: 79.90, durationLabelPt: "30 dias ilimitados • Sem fidelidade" },
@@ -28,6 +29,7 @@
   let pendingProAction = null;
   let selectedPlanId = "monthly";
   let pixPollTimer = null;
+  let promoCountdownTimer = null;
 
   const pageCfg = window.VERITAXA_PAGE || {
     lang: "pt",
@@ -72,6 +74,43 @@
     return Boolean(activeLicense && activeLicense.expiresAt && Date.now() < activeLicense.expiresAt);
   }
 
+  function formatCountdownRemaining(endsAtIso) {
+    if (!endsAtIso) return "";
+    const diffMs = Date.parse(endsAtIso) - Date.now();
+    if (!isFinite(diffMs) || diffMs <= 0) return "";
+    const totalSec = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return isEn
+      ? `Ends in ${days}d ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`
+      : `Encerra em ${days}d ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
+  }
+
+  function tickPromoCountdown() {
+    const p = VERITAXA_PAYWALL.pricing;
+    const txt = p && p.promoActive ? formatCountdownRemaining(p.promoEndsAt) : "";
+    const elInline = $("vtxCountdownInline");
+    const elModal = $("vtxCountdownModal");
+    if (elInline) {
+      elInline.textContent = txt;
+      elInline.classList.toggle("hidden", !txt);
+    }
+    if (elModal) {
+      elModal.textContent = txt;
+      elModal.classList.toggle("hidden", !txt);
+    }
+  }
+
+  function ensureCountdownTicker() {
+    tickPromoCountdown();
+    if (!promoCountdownTimer) {
+      promoCountdownTimer = setInterval(tickPromoCountdown, 1000);
+    }
+  }
+
   function renderProStrip() {
     const proBox = document.querySelector(".pro-box");
     if (!proBox) return;
@@ -87,9 +126,13 @@
     const licHtml = lic
       ? `<span class="pro-status-pill">&#10003; ${isEn ? "PRO Active" : "Acesso PRO Ativo"} (${lic.code})</span>`
       : `<button id="btnOpenPlansInline" type="button" class="btn btn-sm btn-outline" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);padding:3px 10px;">${isEn ? "View Plans / Enter Code" : "Ver Planos (a partir de R$ 19,90) / Já tenho código"}</button>`;
-    strip.innerHTML = `<span class="pro-promo-badge">${isEn ? p.promoLabelEn : p.promoLabelPt}</span>${licHtml}`;
+    const cdHtml = p && p.promoActive && p.promoEndsAt
+      ? `<span id="vtxCountdownInline" class="pro-countdown-pill"></span>`
+      : "";
+    strip.innerHTML = `<span class="pro-promo-badge">${isEn ? p.promoLabelEn : p.promoLabelPt}</span>${cdHtml}${licHtml}`;
     const btn = $("btnOpenPlansInline");
     if (btn) btn.addEventListener("click", () => openPayModal());
+    ensureCountdownTicker();
   }
 
   async function initBillingConfig() {
@@ -157,7 +200,10 @@
     div.innerHTML = `
       <div class="vtx-modal" role="dialog" aria-modal="true" aria-labelledby="vtxModalTitle">
         <button id="vtxModalClose" class="vtx-modal-close" type="button" aria-label="Fechar">&times;</button>
-        <div class="pro-promo-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border-color:#f59e0b;margin-bottom:8px;" id="vtxModalPromoBadge"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;">
+          <div class="pro-promo-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border-color:#f59e0b;" id="vtxModalPromoBadge"></div>
+          <span id="vtxCountdownModal" class="modal-countdown-pill" style="margin:0;"></span>
+        </div>
         <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">${isEn ? "Unlock VERITAXA PRO Exports" : "Desbloqueie as Exportações Auditáveis do VERITAXA PRO"}</h2>
         <p style="margin:0;font-size:13px;color:#526377;">${isEn ? "Instant self-service unlock: open-formula Excel, printable PDF memo, legal memo + 8 expert questions, and 60-month Debt Plan." : "Liberação 100% automática em 2 segundos após o Pix: Planilha Excel com fórmulas abertas (3 abas), Memória em PDF, Petição + 8 Quesitos Sob Medida e Plano de Superendividamento 60m."}</p>
 
@@ -275,6 +321,7 @@
     $("vtxStepUnlocked").classList.add("hidden");
     $("vtxStepPlans").classList.remove("hidden");
     renderPlanCards();
+    ensureCountdownTicker();
     $("vtxPayModal").classList.remove("hidden");
   }
 

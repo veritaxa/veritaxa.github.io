@@ -17,15 +17,30 @@
     pricing: {
       zeroFreeTier: true,
       promoActive: true,
+      consentTermVersion: "VTX-TERMO-2026-V1",
       promoLabelPt: "Oferta de Inauguração — Preço Fundador (30 dias)",
       promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
       promoEndsAt: "2027-01-29T23:59:59-03:00",
+      directExpertHiring: {
+        hourlyRateBrl: 574.00,
+        basisPt: "Valor-piso da Hora de Trabalho do Economista (VHTE), corrigido anualmente por Portaria específica do Conselho Federal de Economia (COFECON).",
+        basisEn: "Economist Minimum Hourly Fee (VHTE), adjusted annually by official Ordinance of Brazil's Federal Council of Economics (COFECON).",
+        contactOnly: true,
+        email: "peritojudicialfinanceiro@gmail.com",
+        whatsappDigits: "5561983555185",
+        whatsappDisplayPt: "(61) 98355-5185",
+        whatsappDisplayEn: "+55 (61) 98355-5185",
+      },
       plans: {
-        pass24h: { id: "pass24h", namePt: "Passe Individual 24h", nameEn: "24h Individual Pass", badgePt: "Avulso Pix • 24h", badgeEn: "One-Time • 24h Access", price: 29.90, regularPrice: 49.90, durationLabelPt: "Contratos, RMC, Superendiv., Benford + Grafo", durationLabelEn: "24h: Loans, RMC, Debt Plan, Benford + Graph", entitlements: ["contract", "rmc", "super", "benford", "graph"] },
-        pro_lote: { id: "pro_lote", namePt: "PRO Lote & Recorrência", nameEn: "PRO Law Firm Batch", badgePt: "Escritórios • 70% abaixo da concorrência", badgeEn: "Law Firms • Best Recurring", price: 59.90, regularPrice: 119.90, durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo", durationLabelEn: "30 days: Multi-Loan Batch Audit + Brief + Graph", entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"] },
-        impugnacao: { id: "impugnacao", namePt: "Impugnação de Cálculos PRO", nameEn: "Calculation Challenge PRO (AI)", badgePt: "Carro-Chefe • Ticket Premium 48h", badgeEn: "Flagship • High-Value 48h", price: 97.00, regularPrice: 197.00, durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo", durationLabelEn: "48h: Judgment vs. Claim (AI) + Excess Audit + Graph", entitlements: ["impugnacao", "graph"] },
-        black_mensal: { id: "black_mensal", namePt: "VERITAXA BLACK Mensal", nameEn: "VERITAXA BLACK Monthly", badgePt: "Tudo Incluso • Impugnação + Lote", badgeEn: "All-Access Unlimited", price: 149.90, regularPrice: 279.90, durationLabelPt: "30 dias: Acesso Total Ilimitado (IA + Lote + Grafos)", durationLabelEn: "30 days: Full Suite (AI Challenge + Batch + Graphs)", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
-        black_anual: { id: "black_anual", namePt: "VERITAXA BLACK Anual", nameEn: "VERITAXA BLACK Annual", badgePt: "R$ 83,08/mês • 12 meses", badgeEn: "Best Annual Value (12m)", price: 997.00, regularPrice: 1797.00, durationLabelPt: "12 meses: Acesso Total Ilimitado para Escritórios", durationLabelEn: "12 months: Unlimited All-Access for Law Firms", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"] },
+        demo_impugnacao: { id: "demo_impugnacao", category: "demo", namePt: "Demo: Impugnação Art. 525 CPC", nameEn: "Demo: Calculation Challenge", badgePt: "Taxa Simbólica Admin • 24h", badgeEn: "Symbolic Admin Fee • 24h", price: 2.00, regularPrice: 2.00, refundable7d: false, durationLabelPt: "24h: Amostra real (caso fictício) com Grafo, Matriz e Excel aberto", durationLabelEn: "24h: Real sample (fictitious case) with Graph, Matrix & Open Excel", entitlements: ["demo_impugnacao"] },
+        demo_contrato: { id: "demo_contrato", category: "demo", namePt: "Demo: Auditoria Bancária & BACEN", nameEn: "Demo: Loan & Central Bank Audit", badgePt: "Taxa Simbólica Admin • 24h", badgeEn: "Symbolic Admin Fee • 24h", price: 2.00, regularPrice: 2.00, refundable7d: false, durationLabelPt: "24h: Amostra real Consignado SGS 25468, Cascata STJ e Excel", durationLabelEn: "24h: Real Loan Audit sample, Fee Cascade & 3-Tab Open Excel", entitlements: ["demo_contrato"] },
+        demo_super: { id: "demo_super", category: "demo", namePt: "Demo: Superendividamento (60m)", nameEn: "Demo: Over-Indebtedness (60m)", badgePt: "Taxa Simbólica Admin • 24h", badgeEn: "Symbolic Admin Fee • 24h", price: 2.00, regularPrice: 2.00, refundable7d: false, durationLabelPt: "24h: Amostra real Plano 60m, Grafo Familiar e Rateio Pari Passu", durationLabelEn: "24h: Real 60m Debt Plan sample, Family Graph & Pro-Rata Excel", entitlements: ["demo_super"] },
+        pass24h: { id: "pass24h", category: "suite", namePt: "Passe Individual 24h", nameEn: "24h Individual Pass", badgePt: "Consumo Imediato • Sem Devolução", badgeEn: "Instant Use • Non-Refundable", price: 29.90, regularPrice: 49.90, refundable7d: false, durationLabelPt: "24h: Contratos, RMC, Superendiv., Benford + Grafo (Demo R$ 2 disponível)", durationLabelEn: "24h: Loans, RMC, Debt Plan, Benford + Graph (R$ 2 Demo available)", entitlements: ["contract", "rmc", "super", "benford", "graph"] },
+        pro_lote: { id: "pro_lote", category: "suite", namePt: "PRO Lote & Recorrência", nameEn: "PRO Law Firm Batch", badgePt: "Consumo Imediato • 30 dias", badgeEn: "Instant Use • 30 Days", price: 59.90, regularPrice: 119.90, refundable7d: false, durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo", durationLabelEn: "30 days: Multi-Loan Batch Audit + Brief + Graph", entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"] },
+        impugnacao: { id: "impugnacao", category: "suite", namePt: "Impugnação de Cálculos PRO", nameEn: "Calculation Challenge PRO (AI)", badgePt: "Carro-Chefe • Consumo Imediato 48h", badgeEn: "Flagship • Instant Use 48h", price: 97.00, regularPrice: 197.00, refundable7d: false, durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo", durationLabelEn: "48h: Judgment vs. Claim (AI) + Excess Audit + Graph", entitlements: ["impugnacao", "graph"] },
+        black_mensal: { id: "black_mensal", category: "suite", namePt: "VERITAXA BLACK Mensal", nameEn: "VERITAXA BLACK Monthly", badgePt: "✓ Garantia 7 Dias • Demos Inclusas + Add-on Laudo", badgeEn: "✓ 7-Day Refund • All Demos + Expert Add-on", price: 149.90, regularPrice: 279.90, refundable7d: true, durationLabelPt: "30d: Acesso Total + 7d arrependimento + direito ao Laudo Assinado (R$ 274)", durationLabelEn: "30d: Full Suite + 7-day refund + Signed Expert Report add-on (R$ 274)", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph", "demo_impugnacao", "demo_contrato", "demo_super", "black_perks"] },
+        black_anual: { id: "black_anual", category: "suite", namePt: "VERITAXA BLACK Anual", nameEn: "VERITAXA BLACK Annual", badgePt: "✓ Garantia 7 Dias • R$ 83,08/mês + Add-on Laudo", badgeEn: "✓ 7-Day Refund • Best Annual + Expert Add-on", price: 997.00, regularPrice: 1797.00, refundable7d: true, durationLabelPt: "12m: Acesso Total + 7d arrependimento + direito ao Laudo Assinado (R$ 274)", durationLabelEn: "12m: Unlimited Suite + 7-day refund + Signed Expert Report add-on (R$ 274)", entitlements: ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph", "demo_impugnacao", "demo_contrato", "demo_super", "black_perks"] },
+        laudo_perito_black: { id: "laudo_perito_black", category: "black_addon", requiresBlack: true, namePt: "Laudo Técnico Assinado pelo Perito (Exclusivo BLACK)", nameEn: "Signed Forensic Expert Report (BLACK Exclusive)", badgePt: "Exclusivo BLACK • Assinatura Digital do Perito", badgeEn: "BLACK Exclusive • Digitally Signed by Expert", price: 274.00, regularPrice: 574.00, refundable7d: false, durationLabelPt: "1 Laudo Técnico do caso concreto com assinatura digital (CORECON-DF 6642 / CNPEF 1133)", durationLabelEn: "1 Concrete-Case Technical Report digitally signed by licensed Forensic Economist", entitlements: ["laudo_perito_black"] },
       },
     },
   };
@@ -180,9 +195,52 @@
   let activeLicense = null;
   let pendingProAction = null;
   let selectedPlanId = "impugnacao";
+  let selectedModalCategory = "suite";
   let currentMode = "contract";
   let pixPollTimer = null;
   let promoCountdownTimer = null;
+  const licenseListeners = [];
+
+  function isValidCpfCnpjClient(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (digits.length !== 11 && digits.length !== 14) return false;
+    if (/^(\d)\1+$/.test(digits)) return false;
+    if (digits.length === 11) {
+      let sum = 0;
+      for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
+      let d1 = (sum * 10) % 11;
+      if (d1 === 10) d1 = 0;
+      if (d1 !== Number(digits[9])) return false;
+      sum = 0;
+      for (let i = 0; i < 10; i++) sum += Number(digits[i]) * (11 - i);
+      let d2 = (sum * 10) % 11;
+      if (d2 === 10) d2 = 0;
+      return d2 === Number(digits[10]);
+    }
+    const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    let s1 = 0;
+    for (let i = 0; i < 12; i++) s1 += Number(digits[i]) * w1[i];
+    const r1 = s1 % 11 < 2 ? 0 : 11 - (s1 % 11);
+    if (r1 !== Number(digits[12])) return false;
+    let s2 = 0;
+    for (let i = 0; i < 13; i++) s2 += Number(digits[i]) * w2[i];
+    const r2 = s2 % 11 < 2 ? 0 : 11 - (s2 % 11);
+    return r2 === Number(digits[13]);
+  }
+
+  function isBlackActive() {
+    if (!activeLicense) activeLicense = loadSavedLicense();
+    if (!activeLicense || !activeLicense.expiresAt || Date.now() >= activeLicense.expiresAt) return false;
+    const ents = Array.isArray(activeLicense.entitlements) ? activeLicense.entitlements : [];
+    return activeLicense.planId === "black_mensal" || activeLicense.planId === "black_anual" || ents.includes("black_perks");
+  }
+
+  function notifyLicenseListeners() {
+    for (const fn of licenseListeners) {
+      try { fn(activeLicense); } catch (_) {}
+    }
+  }
 
   const pageCfg = window.VERITAXA_PAGE || {
     lang: "pt",
@@ -232,12 +290,14 @@
     activeLicense = lic;
     try { localStorage.setItem("veritaxa_pro_license", JSON.stringify(lic)); } catch (_) {}
     refreshAllAccessGates();
+    notifyLicenseListeners();
   }
 
   function hasEntitlement(moduleKey) {
     if (!activeLicense) activeLicense = loadSavedLicense();
     if (!activeLicense || !activeLicense.expiresAt || Date.now() >= activeLicense.expiresAt) return false;
     const ents = Array.isArray(activeLicense.entitlements) ? activeLicense.entitlements : [];
+    if (String(moduleKey).startsWith("demo_") && isBlackActive()) return true;
     return ents.includes(moduleKey);
   }
 
@@ -333,11 +393,11 @@
         </div>
         <div style="margin-top:14px;">
           <a href="${demoHref}" class="vtx-vault-demo-link">
-            &#128065; ${isEn ? "View Real Sample Output Generated by VERITAXA (Graph + Open Excel + Brief) &rarr;" : "Ver Exemplo Real Gerado pelo VERITAXA (Grafo + Excel Aberto + Peça) &rarr;"}
+            &#128065; ${isEn ? "Preview Real Output Sample — R$ 2.00 Symbolic Fee (Free with BLACK Plan) &rarr;" : "Ver Demonstração Real por R$ 2,00 (Taxa Simbólica • Grátis no Plano BLACK) &rarr;"}
           </a>
         </div>
         <div class="hint" style="color:#cbd5e1;margin-top:10px;">
-          ${isEn ? "100% self-service instant unlock via Mercado Pago (Pix in 2s or Card). Your contract PDFs never leave your browser." : "Acesso 100% self-service via Mercado Pago (Pix com liberação automática em 2 segundos). Nenhum dado de contrato sai do seu navegador."}
+          ${isEn ? "Only VERITAXA BLACK includes a 7-day refund guarantee & free demos; other tiers are instant-consumption digital products. 100% self-service via Mercado Pago." : "Apenas o Plano BLACK possui garantia de desistência de 7 dias e demos inclusas; demais planos são de consumo imediato (com opção de demonstração prévia por R$ 2,00)."}
         </div>
       </div>`;
     vaultEl.querySelectorAll(".js-unlock-module").forEach((btn) => {
@@ -394,6 +454,7 @@
             activeLicense = null;
             try { localStorage.removeItem("veritaxa_pro_license"); } catch (_) {}
             refreshAllAccessGates();
+            notifyLicenseListeners();
           }
         }
       } catch (_) {}
@@ -414,19 +475,58 @@
           entitlements: data.entitlements || (pl ? pl.entitlements : []),
           expiresAt: data.expiresAt,
         });
-        if (autoNotify) { openPayModal(); showUnlockedState(data.accessCode, data.expiresAt); }
+        if (autoNotify) { openPayModal(); showUnlockedState(data.accessCode, data.expiresAt, data.planId, data.consentHash); }
         return data;
       }
       return data;
     } catch (_) { return null; }
   }
 
-  // ==================== MODAL 5 PLANOS + PIX TRANSPARENTE ====================
+  // ==================== MODAL v3.5: PLANOS + ADD-ON LAUDO BLACK + DEMOS R$ 2 + TERMO ASSINADO ====================
+  function buildConsentTermHtml(plan) {
+    const isBlackPlan = Boolean(plan && plan.refundable7d);
+    const isDemoPlan = Boolean(plan && plan.category === "demo");
+    const isLaudoAddon = Boolean(plan && plan.id === "laudo_perito_black");
+    const planTitle = plan ? (isEn ? (plan.nameEn || plan.namePt) : plan.namePt) : "VERITAXA";
+    const planPrice = plan ? fmtBrl(plan.price) : "";
+
+    if (isEn) {
+      const policyHighlight = isBlackPlan
+        ? `<p><strong>1. 7-DAY WITHDRAWAL GUARANTEE (PLAN VERITAXA BLACK — ART. 49 BRAZILIAN CDC):</strong> Because you selected <strong>${planTitle} (${planPrice})</strong>, you expressly enjoy the <strong>7-calendar-day statutory withdrawal right</strong> from confirmation (Art. 49, Law 8.078/1990), plus automatic access to all product demonstrations at no extra cost and eligibility to hire the exclusive Digitally Signed Forensic Report add-on.</p>`
+        : isLaudoAddon
+          ? `<p><strong>1. BLACK-EXCLUSIVE SIGNED FORENSIC REPORT (${planTitle} — ${planPrice}):</strong> Exclusive add-on for active VERITAXA BLACK subscribers covering 1 concrete-case Technical Report digitally signed by Economist Diego Luis Pereira de Oliveira (CORECON-DF 6642 / CNPEF 1133). Delivery is conditioned upon prior conflict-of-interest and judicial impediment verification (Brazilian CPC Arts. 144, 145 &amp; 148). If an impediment is identified before work starts, the full amount is refunded immediately.</p>`
+          : isDemoPlan
+            ? `<p><strong>1. SYMBOLIC ADMINISTRATIVE FEE FOR REAL DEMONSTRATION (${planTitle} — ${planPrice}):</strong> Non-refundable symbolic fee covering cloud compute and payment processing to inspect real deterministic outputs (fictitious case) for 24h prior to purchasing any full plan. <strong>VERITAXA BLACK</strong> subscribers already receive all demos included at zero extra charge.</p>`
+            : `<p><strong>1. IMMEDIATE-CONSUMPTION DIGITAL DELIVERY — NO REFUND AFTER UNLOCK (${planTitle} — ${planPrice}):</strong> You expressly acknowledge that this tier delivers <strong>immediate, irrevocable digital execution</strong> (unlocking live Central Bank recalculations, interactive graphs, legal drafts, and open-formula Excel downloads within seconds). Unlike <strong>VERITAXA BLACK</strong> — the sole tier carrying a 7-day withdrawal guarantee — this plan is <strong>not eligible for post-unlock cancellation or refund</strong>. To inspect deliverables beforehand, VERITAXA provides real product demonstrations for a symbolic fee of <strong>R$ 2.00</strong>.</p>`;
+
+      return `
+        ${policyHighlight}
+        <p><strong>2. LEGAL &amp; NORMATIVE BASIS:</strong> This agreement is governed by: (i) <strong>Brazilian Consumer Defense Code — Law 8.078/1990</strong> (Arts. 4 III, 6 III, 27, 31 &amp; 49 — clear pre-contractual disclosure and objective good faith); (ii) <strong>E-Commerce Decree 7.962/2013</strong> (Art. 4); (iii) <strong>Brazilian Civil Code — Law 10.406/2002</strong> (Arts. 187, 422 &amp; 884 — prohibition of abuse of right and unjust enrichment after full consumption of digital deliverables); (iv) <strong>EU Directive 2011/83/EU (Art. 16(m))</strong> as comparative international standard for immediate digital content supplied with prior express consumer consent; (v) <strong>Law 14.063/2020 (Art. 4, I) &amp; Provisional Measure 2.200-2/2001 (Art. 10, § 2)</strong> recognizing the legal validity of this simple electronic signature; (vi) <strong>LGPD — Law 13.709/2018 (Art. 7, V &amp; VIII)</strong> for contract execution and anti-fraud audit logging; and (vii) <strong>Law 1.411/1951 (COFECON)</strong> for Economist technical reports and hourly VHTE fees.</p>
+        <p><strong>3. CRYPTOGRAPHIC AUDIT RECORD (5 YEARS — ART. 27 CDC):</strong> By entering your Full Name, valid CPF/CNPJ, and checking consent below, you electronically sign version <code>VTX-TERMO-2026-V1</code>, generating a tamper-evident <strong>SHA-256 hash</strong> stored with timestamp, IP address, and browser fingerprint for 5 years.</p>
+      `;
+    }
+
+    const policyHighlightPt = isBlackPlan
+      ? `<p><strong>1. GARANTIA DE DESISTÊNCIA EM 7 DIAS (EXCLUSIVA DO PLANO BLACK — ART. 49 DO CDC):</strong> Ao contratar <strong>${planTitle} (${planPrice})</strong>, o(a) consumidor(a) goza integralmente do <strong>direito de arrependimento em até 7 (sete) dias corridos</strong> contados da liberação (art. 49 da Lei nº 8.078/1990), além de acesso automático sem custo adicional a todas as demonstrações da plataforma e elegibilidade exclusiva para contratação do <em>Laudo Técnico Assinado pelo Perito</em> por valor promocional.</p>`
+      : isLaudoAddon
+        ? `<p><strong>1. ADD-ON EXCLUSIVO BLACK — LAUDO TÉCNICO ASSINADO PELO PERITO (${planTitle} — ${planPrice}):</strong> Benefício exclusivo para assinantes ativos do Plano VERITAXA BLACK, referente à elaboração de 01 (um) Laudo Técnico Extrajudicial / Parecer Econômico-Financeiro do caso concreto, com assinatura digital do Economista Diego Luis Pereira de Oliveira (CORECON-DF 6642 / CNPEF 1133). A execução está condicionada à <strong>verificação prévia de ausência de impedimento, suspeição ou conflito de interesses (arts. 144, 145 e 148 do CPC)</strong>; constatado eventual impedimento antes do início dos trabalhos, haverá estorno integral imediato.</p>`
+        : isDemoPlan
+          ? `<p><strong>1. TAXA SIMBÓLICA ADMINISTRATIVA DE DEMONSTRAÇÃO (${planTitle} — ${planPrice}):</strong> Valor simbólico destinado exclusivamente ao custeio administrativo, processamento de pagamento e infraestrutura em nuvem para inspeção real (por 24 horas) de uma amostra gerada pelo motor determinístico do VERITAXA em caso fictício, permitindo ao consumidor avaliar previamente a qualidade técnica antes de adquirir planos integrais. Por se tratar de serviço digital de consumo imediato e custo operacional irrisório, não há reembolso após a liberação. Assinantes <strong>VERITAXA BLACK</strong> já possuem todas as demonstrações inclusas sem custo adicional.</p>`
+          : `<p><strong>1. PRODUTO DIGITAL DE CONSUMO IMEDIATO — CIÊNCIA DE AUSÊNCIA DE DEVOLUÇÃO PÓS-LIBERAÇÃO (${planTitle} — ${planPrice}):</strong> O(A) contratante declara ciência inequívoca e consentimento expresso de que este plano proporciona <strong>entrega e fruição digital imediata e irretratável</strong> (acesso instantâneo a recálculos oficiais BACEN, grafos forenses exportáveis, minutas e planilhas Excel abertas). Diferentemente do <strong>Plano VERITAXA BLACK</strong> — único plano da plataforma com garantia expressa de desistência em 7 dias — este plano <strong>não contempla devolução ou reembolso após a geração e liberação do código VTX</strong>. Para avaliação prévia sem risco, o VERITAXA disponibiliza demonstrações reais de cada módulo pela taxa simbólica de <strong>R$ 2,00</strong>.</p>`;
+
+    return `
+      ${policyHighlightPt}
+      <p><strong>2. AMPARO, RESPALDO E FUNDAMENTO NORMATIVO:</strong> Este Termo de Consentimento fundamenta-se expressamente em: (i) <strong>Código de Defesa do Consumidor — Lei nº 8.078/1990</strong>, arts. 4º, III (boa-fé e equilíbrio contratual), 6º, III (informação prévia, clara e adequada), 27 (prazo prescricional de 5 anos), 31 (clareza ostensiva da oferta) e 49 (garantia de arrependimento resguardada expressamente na modalidade VERITAXA BLACK); (ii) <strong>Decreto nº 7.962/2013 (Decreto do E-Commerce)</strong>, art. 4º (transparência pré-contratual e confirmação imediata); (iii) <strong>Código Civil — Lei nº 10.406/2002</strong>, arts. 187 (vedação ao abuso de direito), 422 (boa-fé objetiva na conclusão e execução do contrato) e 884 (vedação ao enriquecimento sem causa após fruição integral de entregas digitais); (iv) <strong>Diretiva 2011/83/UE (art. 16, alínea "m")</strong>, adotada como padrão internacional de referência para fornecimento imediato de conteúdo digital mediante consentimento prévio expresso do consumidor; (v) <strong>Lei nº 14.063/2020 (art. 4º, I) e Medida Provisória nº 2.200-2/2001 (art. 10, § 2º)</strong>, que conferem plena validade jurídica e força probante à assinatura eletrônica aqui firmada; (vi) <strong>LGPD — Lei nº 13.709/2018 (art. 7º, V e VIII)</strong>, autorizando o registro comprobatório para execução contratual e prevenção à fraude; e (vii) <strong>Lei nº 1.411/1951 (COFECON)</strong> e <strong>CPC (arts. 144, 145 e 148)</strong> para serviços periciais assinados e honorários referenciados no VHTE.</p>
+      <p><strong>3. ASSINATURA ELETRÔNICA E REGISTRO CRIPTOGRÁFICO (5 ANOS):</strong> Ao preencher Nome Completo, CPF ou CNPJ válido e marcar o aceite abaixo, o(a) signatário(a) assina eletronicamente a versão <code>VTX-TERMO-2026-V1</code>, gerando <strong>protocolo SHA-256</strong> arquivado com data/hora UTC, IP e agente de navegação por 5 (cinco) anos.</p>
+    `;
+  }
+
   function ensurePayModal() {
     if ($("vtxPayModal")) return;
     const div = document.createElement("div");
     div.id = "vtxPayModal";
     div.className = "vtx-modal-backdrop hidden";
+    const waDirectHref = `https://wa.me/5561983555185?text=${encodeURIComponent(isEn ? "Hello, I would like information about hiring the Economist Expert directly (VHTE R$ 574/h — COFECON)." : "Olá, gostaria de informações sobre a contratação direta do Perito Economista (VHTE R$ 574/h — COFECON).")}`;
     div.innerHTML = `
       <div class="vtx-modal" role="dialog" aria-modal="true" aria-labelledby="vtxModalTitle">
         <button id="vtxModalClose" class="vtx-modal-close" type="button" aria-label="${isEn ? "Close" : "Fechar"}">&times;</button>
@@ -434,25 +534,75 @@
           <div class="pro-promo-badge" style="display:inline-block;background:#fef3c7;color:#92400e;border-color:#f59e0b;" id="vtxModalPromoBadge"></div>
           <span class="modal-countdown-pill js-vtx-countdown"></span>
         </div>
-        <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">${isEn ? "Choose Your VERITAXA PRO Plan (100% Self-Service)" : "Escolha seu Plano VERITAXA PRO (100% Self-Service)"}</h2>
-        <p style="margin:0;font-size:13px;color:#526377;">${isEn ? "Automatic unlock in 2 seconds via Pix or Card (Mercado Pago). No manual calls, with a reusable personal access code across devices." : "Liberação automática em 2 segundos após o Pix via Mercado Pago. Sem atendimento manual, com código pessoal reutilizável em qualquer computador."}</p>
+        <h2 id="vtxModalTitle" style="margin:0 0 6px;color:#0b1d2e;font-size:20px;">${isEn ? "VERITAXA PRO — Plans, BLACK Signed Report & R$ 2 Demos" : "VERITAXA PRO — Planos, Laudo Assinado BLACK e Demos (R$ 2)"}</h2>
+        <p style="margin:0 0 10px;font-size:12.5px;color:#526377;">${isEn ? "Instant unlock in 2s via Pix or Card (Mercado Pago). 7-day refund guarantee & free demos apply exclusively to VERITAXA BLACK; other products are immediate-consumption (R$ 2 symbolic demo available)." : "Liberação automática em 2 segundos via Pix ou Cartão (Mercado Pago). Garantia de desistência em 7 dias e demos inclusas são exclusivas do Plano BLACK; demais itens são de consumo imediato (com demonstração prévia por R$ 2,00)."}</p>
 
         <div id="vtxStepPlans">
+          <div class="vtx-modal-cat-tabs" role="tablist">
+            <button type="button" class="vtx-cat-tab active" data-cat="suite">${isEn ? "Suite Plans (5)" : "Planos da Suíte (5)"}</button>
+            <button type="button" class="vtx-cat-tab" data-cat="black_addon">${isEn ? "BLACK Add-on: Signed Report (R$ 274)" : "Laudo Assinado Perito (BLACK • R$ 274)"}</button>
+            <button type="button" class="vtx-cat-tab" data-cat="demo">${isEn ? "Symbolic Demos (R$ 2.00)" : "Demonstrações (R$ 2,00)"}</button>
+          </div>
+
           <div id="vtxPlansGrid" class="vtx-plans-grid"></div>
+
+          <div id="vtxBlackCodeWrap" class="vtx-black-verify-box hidden">
+            <div style="font-size:12.5px;font-weight:800;color:#0b1d2e;margin-bottom:4px;">&#128273; ${isEn ? "Active VERITAXA BLACK Code Required (Server-Verified)" : "Código Ativo do Plano VERITAXA BLACK Obrigatório (Validado no Servidor)"}</div>
+            <div class="hint" style="margin:0 0 8px;">${isEn ? "This Signed Expert Report add-on (R$ 274 launch promo / R$ 574 regular) is exclusive to active VERITAXA BLACK Monthly or Annual subscribers." : "O Laudo Técnico do caso concreto com assinatura digital do perito (R$ 274 na promoção / R$ 574 fora da promoção) é exclusivo para assinantes ativos do Plano VERITAXA BLACK (Mensal ou Anual)."}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input id="vtxBlackCodeForLaudo" type="text" placeholder="VTX-XXXX-XXXX-XXXX" style="max-width:230px;padding:7px 10px;font-size:13px;text-transform:uppercase;">
+              <button id="vtxBtnSwitchToBlack" type="button" class="btn btn-sm btn-outline">${isEn ? "Not BLACK yet? View BLACK Plan" : "Ainda não é BLACK? Ver Plano BLACK"}</button>
+            </div>
+          </div>
+
+          <div id="vtxConsentSection" class="vtx-consent-box">
+            <div class="vtx-consent-head">
+              <strong>&#9878; ${isEn ? "Mandatory Pre-Purchase Consent Term & Electronic Signature" : "Termo de Consentimento, Ciência Prévia e Assinatura Eletrônica (Obrigatório)"}</strong>
+              <span class="vtx-term-ver">VTX-TERMO-2026-V1</span>
+            </div>
+            <div id="vtxConsentScroll" class="vtx-consent-scroll"></div>
+            <div class="vtx-signer-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="vtxSignerName">${isEn ? "Full Legal Name (Electronic Signature) *" : "Nome Completo (Assinatura Eletrônica) *"}</label>
+                <input id="vtxSignerName" type="text" autocomplete="name" placeholder="${isEn ? "e.g. Jane Doe Silva" : "Ex.: Maria Aparecida da Silva"}">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="vtxSignerDoc">${isEn ? "CPF or CNPJ (Tax ID) *" : "CPF ou CNPJ (Somente números ou formatado) *"}</label>
+                <input id="vtxSignerDoc" type="text" inputmode="numeric" maxlength="18" placeholder="000.000.000-00">
+              </div>
+            </div>
+            <label class="vtx-consent-check-label">
+              <input id="vtxConsentCheck" type="checkbox">
+              <span id="vtxConsentCheckText">${isEn ? "I have read, understood, and electronically sign Term VTX-TERMO-2026-V1, confirming awareness of the immediate-consumption / 7-day BLACK-only refund policy and normative basis above." : "Li integralmente, estou ciente da política de consumo imediato / garantia de 7 dias exclusiva do Plano BLACK, da opção prévia de demonstração por R$ 2,00 e assino eletronicamente o Termo VTX-TERMO-2026-V1."}</span>
+            </label>
+          </div>
+
           <div class="form-group" style="margin-bottom:10px;">
-            <label for="vtxBuyerEmail">${isEn ? "Receipt email (optional)" : "Seu e-mail para recibo (opcional)"}</label>
+            <label for="vtxBuyerEmail">${isEn ? "Receipt email (optional)" : "Seu e-mail para recibo e protocolo da assinatura (opcional)"}</label>
             <input id="vtxBuyerEmail" type="email" placeholder="${isEn ? "counsel@lawfirm.com" : "advogado@escritorio.com.br"}">
           </div>
           <div class="btn-row">
-            <button id="vtxBtnPayPix" class="btn btn-gold" style="flex:1" type="button">${isEn ? "Pay with Pix (Instant 2s Unlock)" : "Pagar com Pix (Liberação Automática em 2s)"}</button>
-            <button id="vtxBtnPayCard" class="btn btn-outline" type="button">${isEn ? "Pay with Card (Mercado Pago)" : "Pagar com Cartão (Mercado Pago)"}</button>
+            <button id="vtxBtnPayPix" class="btn btn-gold" style="flex:1" type="button">${isEn ? "Sign & Pay with Pix (Instant 2s Unlock)" : "Assinar e Pagar com Pix (Liberação em 2s)"}</button>
+            <button id="vtxBtnPayCard" class="btn btn-outline" type="button">${isEn ? "Sign & Pay with Card (Mercado Pago)" : "Assinar e Pagar com Cartão (Mercado Pago)"}</button>
           </div>
           <div id="vtxCheckoutErr" class="hint" style="color:#b91c1c;font-weight:700;margin-top:8px;"></div>
+
+          <div class="vtx-vhte-mini-strip">
+            <div>
+              <strong>&#128188; ${isEn ? "Direct Hiring of the Economist Expert — R$ 574.00 / worked hour (VHTE — COFECON)" : "Contratação Direta do Perito Economista — R$ 574,00 / hora trabalhada (VHTE — COFECON)"}</strong>
+              <span>${isEn ? "Economist Minimum Hourly Rate adjusted annually by official COFECON Ordinance. Contact required prior to engagement for scope & conflict check." : "Valor-piso da Hora de Trabalho do Economista corrigido anualmente por Portaria específica do COFECON. Contratação exclusivamente mediante contato prévio."}</span>
+            </div>
+            <div class="btn-row" style="margin:0;">
+              <a href="${waDirectHref}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" style="text-decoration:none;">WhatsApp ${isEn ? "+55 (61) 98355-5185" : "(61) 98355-5185"}</a>
+              <a href="mailto:peritojudicialfinanceiro@gmail.com?subject=${encodeURIComponent(isEn ? "Direct Expert Hiring Inquiry (VHTE R$ 574/h)" : "Consulta — Contratação Direta de Perito Economista (VHTE R$ 574/h)")}" class="btn btn-sm btn-outline" style="text-decoration:none;">${isEn ? "Email" : "E-mail"}</a>
+            </div>
+          </div>
         </div>
 
         <div id="vtxStepPix" class="vtx-pix-box hidden">
           <div style="font-weight:800;color:#14532d;font-size:16px;" id="vtxPixTitle">${isEn ? "Scan the Pix QR Code in your banking app" : "Escaneie o QR Code Pix no app do seu banco"}</div>
           <div class="hint" style="color:#166534;">${isEn ? "100% automatic confirmation via Mercado Pago — keep this window open." : "Confirmação 100% automática via Mercado Pago — não feche esta janela."}</div>
+          <div id="vtxPixConsentReceipt" class="vtx-consent-receipt hidden"></div>
           <img id="vtxPixImg" alt="QR Code Pix VERITAXA">
           <div class="btn-row" style="justify-content:center;margin-top:8px;">
             <button id="vtxBtnCopyPix" class="btn btn-gold btn-sm" type="button">${isEn ? "Copy Pix Code" : "Copiar Código Pix (Copia e Cola)"}</button>
@@ -463,12 +613,13 @@
 
         <div id="vtxStepUnlocked" class="vtx-pix-box hidden">
           <div style="font-weight:900;color:#0f766e;font-size:18px;">&#10003; ${isEn ? "VERITAXA Access Unlocked Successfully!" : "Acesso VERITAXA Liberado com Sucesso!"}</div>
-          <p style="font-size:13px;color:#166534;margin:6px 0 10px;">${isEn ? "Save your Access Code below to use on other devices as well:" : "Guarde seu Código de Acesso abaixo para utilizar também em outros dispositivos:"}</p>
+          <p id="vtxUnlockedSub" style="font-size:13px;color:#166534;margin:6px 0 10px;">${isEn ? "Save your Access Code below to use on other devices as well:" : "Guarde seu Código de Acesso abaixo para utilizar também em outros dispositivos:"}</p>
           <div id="vtxIssuedCode" style="font-family:monospace;font-size:20px;font-weight:900;background:#fff;padding:10px 16px;border-radius:8px;border:1.5px dashed #0f766e;display:inline-block;letter-spacing:1px;"></div>
           <div id="vtxIssuedExp" class="hint" style="margin-top:6px;"></div>
+          <div id="vtxUnlockedConsentReceipt" class="vtx-consent-receipt hidden"></div>
           <div class="btn-row" style="justify-content:center;margin-top:12px;">
             <button id="vtxBtnCopyCode" class="btn btn-outline btn-sm" type="button">${isEn ? "Copy Code" : "Copiar Código"}</button>
-            <button id="vtxBtnContinueAction" class="btn btn-gold btn-sm" type="button">${isEn ? "Open My Audits & Graphs Now" : "Ver Meus Cálculos e Grafo Agora"}</button>
+            <button id="vtxBtnContinueAction" class="btn btn-gold btn-sm" type="button">${isEn ? "Continue Now" : "Continuar Agora"}</button>
           </div>
         </div>
 
@@ -489,6 +640,25 @@
     document.body.appendChild(div);
     $("vtxModalClose").addEventListener("click", closePayModal);
     div.addEventListener("click", (e) => { if (e.target === div) closePayModal(); });
+    div.querySelectorAll(".vtx-cat-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        selectedModalCategory = tab.dataset.cat;
+        if (selectedModalCategory === "black_addon") selectedPlanId = "laudo_perito_black";
+        else if (selectedModalCategory === "demo") {
+          if (!String(selectedPlanId).startsWith("demo_")) selectedPlanId = "demo_impugnacao";
+        } else {
+          if (String(selectedPlanId).startsWith("demo_") || selectedPlanId === "laudo_perito_black") selectedPlanId = "impugnacao";
+        }
+        renderPlanCards();
+      });
+    });
+    if ($("vtxBtnSwitchToBlack")) {
+      $("vtxBtnSwitchToBlack").addEventListener("click", () => {
+        selectedModalCategory = "suite";
+        selectedPlanId = "black_mensal";
+        renderPlanCards();
+      });
+    }
     $("vtxBtnPayPix").addEventListener("click", () => startCheckout("pix"));
     $("vtxBtnPayCard").addEventListener("click", () => startCheckout("card"));
     $("vtxBtnBackPlans").addEventListener("click", () => { stopPixPolling(); $("vtxStepPix").classList.add("hidden"); $("vtxStepPlans").classList.remove("hidden"); });
@@ -496,6 +666,7 @@
     $("vtxBtnContinueAction").addEventListener("click", () => {
       closePayModal();
       refreshAllAccessGates();
+      notifyLicenseListeners();
       if (pendingProAction) { const fn = pendingProAction; pendingProAction = null; fn(); }
     });
   }
@@ -509,21 +680,52 @@
     const plans = VERITAXA_PAYWALL.pricing.plans;
     const badge = $("vtxModalPromoBadge");
     if (badge) badge.textContent = isEn ? VERITAXA_PAYWALL.pricing.promoLabelEn : VERITAXA_PAYWALL.pricing.promoLabelPt;
-    const order = ["pass24h", "pro_lote", "impugnacao", "black_mensal", "black_anual"];
+
+    const modal = $("vtxPayModal");
+    if (modal) {
+      modal.querySelectorAll(".vtx-cat-tab").forEach((t) => t.classList.toggle("active", t.dataset.cat === selectedModalCategory));
+    }
+
+    let order = ["pass24h", "pro_lote", "impugnacao", "black_mensal", "black_anual"];
+    if (selectedModalCategory === "black_addon") order = ["laudo_perito_black"];
+    else if (selectedModalCategory === "demo") order = ["demo_impugnacao", "demo_contrato", "demo_super"];
+
+    grid.className = selectedModalCategory === "black_addon" ? "vtx-plans-grid single-col" : "vtx-plans-grid";
     grid.innerHTML = order.map((id) => {
       const pl = plans[id];
       if (!pl) return "";
       const sel = id === selectedPlanId ? "selected" : "";
-      const flag = id === "impugnacao" || id === "black_mensal" ? "flagship" : "";
+      const flag = id === "impugnacao" || id === "black_mensal" || id === "laudo_perito_black" ? "flagship" : "";
+      const showOld = Number(pl.regularPrice) > Number(pl.price);
+      const refundTag = pl.refundable7d
+        ? `<span class="vtx-badge-7d">&#10003; ${isEn ? "7-Day Refund Guarantee (Art. 49 CDC) + Free Demos" : "Garantia 7 Dias (Art. 49 CDC) + Demos Inclusas"}</span>`
+        : pl.category === "demo"
+          ? `<span class="vtx-badge-instant">${isEn ? "R$ 2 Symbolic Admin Fee • Free in BLACK" : "Taxa Simbólica Admin • Grátis no BLACK"}</span>`
+          : pl.id === "laudo_perito_black"
+            ? `<span class="vtx-badge-7d">&#128221; ${isEn ? "Digitally Signed by Economist (CORECON-DF 6642 / CNPEF 1133)" : "Assinatura Digital do Perito (CORECON-DF 6642 / CNPEF 1133)"}</span>`
+            : `<span class="vtx-badge-instant">${isEn ? "Immediate Consumption • Non-Refundable" : "Consumo Imediato • Sem Devolução"}</span>`;
       return `<button type="button" class="vtx-plan-card ${flag} ${sel}" data-plan="${id}">
         <span class="vtx-plan-badge">${(isEn ? (pl.badgeEn || pl.badgePt) : pl.badgePt) || ""}</span>
         <div class="vtx-plan-name">${isEn ? (pl.nameEn || pl.namePt) : pl.namePt}</div>
-        <div class="vtx-plan-old">${fmtBrl(pl.regularPrice)}</div>
+        ${showOld ? `<div class="vtx-plan-old">${isEn ? "Regular:" : "Fora da promoção:"} ${fmtBrl(pl.regularPrice)}</div>` : `<div class="vtx-plan-old" style="text-decoration:none;color:#0f766e;">${isEn ? "Symbolic Administrative Cost" : "Valor Simbólico Administrativo"}</div>`}
         <div class="vtx-plan-price">${fmtBrl(pl.price)}</div>
         <div class="vtx-plan-desc">${(isEn ? (pl.durationLabelEn || pl.durationLabelPt) : pl.durationLabelPt) || ""}</div>
+        ${refundTag}
       </button>`;
     }).join("");
     grid.querySelectorAll(".vtx-plan-card").forEach((btn) => btn.addEventListener("click", () => { selectedPlanId = btn.dataset.plan; renderPlanCards(); }));
+
+    const currentPlan = plans[selectedPlanId];
+    const blackWrap = $("vtxBlackCodeWrap");
+    if (blackWrap) {
+      const needBlack = Boolean(currentPlan && currentPlan.requiresBlack);
+      blackWrap.classList.toggle("hidden", !needBlack);
+      if (needBlack && $("vtxBlackCodeForLaudo") && isBlackActive() && activeLicense && activeLicense.code && !$("vtxBlackCodeForLaudo").value.trim()) {
+        $("vtxBlackCodeForLaudo").value = activeLicense.code;
+      }
+    }
+    const consentBox = $("vtxConsentScroll");
+    if (consentBox) consentBox.innerHTML = buildConsentTermHtml(currentPlan);
   }
 
   function openPayModal(preselectPlanId) {
@@ -531,6 +733,10 @@
     stopPixPolling();
     if (preselectPlanId && VERITAXA_PAYWALL.pricing.plans[preselectPlanId]) selectedPlanId = preselectPlanId;
     else selectedPlanId = MODULE_RECOMMENDED_PLAN[currentMode] || "impugnacao";
+    const chosen = VERITAXA_PAYWALL.pricing.plans[selectedPlanId];
+    if (chosen && chosen.category === "black_addon") selectedModalCategory = "black_addon";
+    else if (chosen && chosen.category === "demo") selectedModalCategory = "demo";
+    else selectedModalCategory = "suite";
     $("vtxCheckoutErr").textContent = "";
     $("vtxVerifyMsg").textContent = "";
     $("vtxStepPix").classList.add("hidden");
@@ -541,28 +747,101 @@
     $("vtxPayModal").classList.remove("hidden");
   }
 
-  function showUnlockedState(code, expiresAt) {
+  function showUnlockedState(code, expiresAt, planId, consentHash) {
     stopPixPolling();
     $("vtxStepPlans").classList.add("hidden");
     $("vtxStepPix").classList.add("hidden");
     $("vtxStepUnlocked").classList.remove("hidden");
     $("vtxIssuedCode").textContent = code;
+    const isLaudo = planId === "laudo_perito_black";
+    if ($("vtxUnlockedSub")) {
+      $("vtxUnlockedSub").innerHTML = isLaudo
+        ? (isEn
+            ? `Your <strong>Signed Forensic Expert Report</strong> voucher is confirmed! Please send this code + your case documents to <a href="mailto:peritojudicialfinanceiro@gmail.com">peritojudicialfinanceiro@gmail.com</a> or WhatsApp <strong>+55 (61) 98355-5185</strong> for conflict check (CPC arts. 144/145/148) and formal delivery:`
+            : `Seu voucher do <strong>Laudo Técnico Assinado pelo Perito</strong> foi confirmado! Encaminhe este código junto com os documentos do caso para <a href="mailto:peritojudicialfinanceiro@gmail.com">peritojudicialfinanceiro@gmail.com</a> ou WhatsApp <strong>(61) 98355-5185</strong> para conferência de ausência de impedimentos (arts. 144/145/148 CPC) e emissão do laudo:`)
+        : (isEn
+            ? "Save your Access Code below to use on other devices as well:"
+            : "Guarde seu Código de Acesso abaixo para utilizar também em outros dispositivos:");
+    }
     $("vtxIssuedExp").textContent = expiresAt ? `${isEn ? "Valid until" : "Válido até"} ${new Date(expiresAt).toLocaleString(isEn ? "en-US" : "pt-BR")}` : "";
+    const recEl = $("vtxUnlockedConsentReceipt");
+    if (recEl) {
+      if (consentHash) {
+        recEl.textContent = isEn
+          ? `Electronic Signature Protocol (VTX-TERMO-2026-V1 • SHA-256): ${consentHash}`
+          : `Protocolo da Assinatura Eletrônica (VTX-TERMO-2026-V1 • SHA-256): ${consentHash}`;
+        recEl.classList.remove("hidden");
+      } else {
+        recEl.classList.add("hidden");
+      }
+    }
     $("vtxBtnCopyCode").onclick = () => { navigator.clipboard.writeText(code).catch(() => {}); $("vtxBtnCopyCode").textContent = isEn ? "Code Copied!" : "Código Copiado!"; };
   }
 
   async function startCheckout(method) {
     const errEl = $("vtxCheckoutErr");
     errEl.textContent = "";
+
+    const signerName = ($("vtxSignerName") && $("vtxSignerName").value.trim()) || "";
+    const signerDoc = ($("vtxSignerDoc") && $("vtxSignerDoc").value.trim()) || "";
+    const consentAccepted = Boolean($("vtxConsentCheck") && $("vtxConsentCheck").checked);
+
+    if (signerName.length < 5 || !signerName.includes(" ")) {
+      errEl.textContent = isEn
+        ? "Electronic signature required: enter your Full Name (first and last name) before completing purchase."
+        : "Assinatura eletrônica obrigatória: informe seu Nome Completo (nome e sobrenome) no Termo de Consentimento.";
+      if ($("vtxSignerName")) $("vtxSignerName").focus();
+      return;
+    }
+    if (!isValidCpfCnpjClient(signerDoc)) {
+      errEl.textContent = isEn
+        ? "Electronic signature required: enter a valid CPF (11 digits) or CNPJ (14 digits)."
+        : "Assinatura eletrônica obrigatória: informe um CPF ou CNPJ válido no Termo de Consentimento.";
+      if ($("vtxSignerDoc")) $("vtxSignerDoc").focus();
+      return;
+    }
+    if (!consentAccepted) {
+      errEl.textContent = isEn
+        ? "You must check the mandatory consent box to sign Term VTX-TERMO-2026-V1 before proceeding."
+        : "Marque a caixa de ciência e assinatura eletrônica do Termo VTX-TERMO-2026-V1 para concluir a compra.";
+      if ($("vtxConsentCheck")) $("vtxConsentCheck").focus();
+      return;
+    }
+
+    const plan = VERITAXA_PAYWALL.pricing.plans[selectedPlanId];
+    let blackCode = "";
+    if (plan && plan.requiresBlack) {
+      blackCode = (($("vtxBlackCodeForLaudo") && $("vtxBlackCodeForLaudo").value.trim()) || (isBlackActive() && activeLicense && activeLicense.code) || "").toUpperCase();
+      if (!/^VTX-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(blackCode)) {
+        errEl.textContent = isEn
+          ? "Active VERITAXA BLACK code required (VTX-XXXX-XXXX-XXXX) to hire the Signed Forensic Expert Report."
+          : "Informe seu código ativo do Plano VERITAXA BLACK (VTX-XXXX-XXXX-XXXX) para contratar o Laudo Técnico Assinado pelo Perito.";
+        if ($("vtxBlackCodeForLaudo")) $("vtxBlackCodeForLaudo").focus();
+        return;
+      }
+    }
+
     const btnPix = $("vtxBtnPayPix");
     const btnCard = $("vtxBtnPayCard");
     btnPix.disabled = true; btnCard.disabled = true;
     try {
       const email = ($("vtxBuyerEmail") && $("vtxBuyerEmail").value.trim()) || "";
+      const payload = {
+        planId: selectedPlanId,
+        method,
+        email,
+        blackCode: blackCode || undefined,
+        consent: {
+          accepted: true,
+          signerName,
+          signerDoc,
+          termVersion: VERITAXA_PAYWALL.pricing.consentTermVersion || "VTX-TERMO-2026-V1",
+        },
+      };
       const resp = await fetch(`${VERITAXA_PAYWALL.apiBase}/api/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: selectedPlanId, method, email }),
+        body: JSON.stringify(payload),
       });
       const data = await resp.json();
       if (!resp.ok) { errEl.textContent = data.message || data.detail || (isEn ? "Could not start checkout." : "Não foi possível iniciar o pagamento."); return; }
@@ -570,6 +849,13 @@
       $("vtxStepPlans").classList.add("hidden");
       $("vtxStepPix").classList.remove("hidden");
       $("vtxPixTitle").textContent = isEn ? `Pix ${fmtBrl(data.amount)} — ${data.planName}` : `Pix de ${fmtBrl(data.amount)} — ${data.planName}`;
+      const pixRec = $("vtxPixConsentReceipt");
+      if (pixRec && data.consentHash) {
+        pixRec.textContent = isEn
+          ? `Signed Term VTX-TERMO-2026-V1 • SHA-256: ${data.consentHash}`
+          : `Termo VTX-TERMO-2026-V1 Assinado • SHA-256: ${data.consentHash}`;
+        pixRec.classList.remove("hidden");
+      }
       if (data.qrCodeBase64) $("vtxPixImg").src = `data:image/png;base64,${data.qrCodeBase64}`;
       $("vtxBtnCopyPix").onclick = () => { navigator.clipboard.writeText(data.qrCode || "").catch(() => {}); $("vtxBtnCopyPix").textContent = isEn ? "Pix Copied! Paste in your bank app" : "Pix Copiado! Cole no app do banco"; };
       $("vtxPixPollStatus").textContent = isEn ? "Waiting for automatic Pix confirmation (checking every 3s)..." : "Aguardando confirmação automática do Pix (verificando a cada 3s)...";
@@ -577,7 +863,7 @@
       pixPollTimer = setInterval(async () => {
         const st = await checkOrderStatusOnce(data.orderId, false);
         if (st && st.status === "approved" && st.accessCode) {
-          showUnlockedState(st.accessCode, st.expiresAt);
+          showUnlockedState(st.accessCode, st.expiresAt, st.planId, st.consentHash || data.consentHash);
           if (pendingProAction) { const fn = pendingProAction; pendingProAction = null; setTimeout(fn, 600); }
         }
       }, 3000);
@@ -596,12 +882,20 @@
       if (data.valid) {
         saveLicense({ code: data.code, planId: data.planId, planName: data.planName, entitlements: data.entitlements, expiresAt: data.expiresAt });
         msg.style.color = "#0f766e"; msg.textContent = isEn ? "Valid code! Access unlocked." : "Código válido! Acesso liberado.";
-        showUnlockedState(data.code, data.expiresAt);
+        showUnlockedState(data.code, data.expiresAt, data.planId, "");
       } else {
         msg.style.color = "#b91c1c"; msg.textContent = isEn ? "Invalid or expired code." : "Código inválido ou expirado.";
       }
     } catch (_) { msg.style.color = "#b91c1c"; msg.textContent = isEn ? "Error validating code." : "Erro ao validar código."; }
   }
+
+  window.VeritaxaBilling = {
+    hasEntitlement,
+    isBlackActive,
+    openPayModal,
+    getActiveLicense: () => activeLicense || loadSavedLicense(),
+    onLicenseChange: (fn) => { if (typeof fn === "function") licenseListeners.push(fn); },
+  };
 
   function requireModule(moduleKey, actionFn) {
     if (hasEntitlement(moduleKey)) { actionFn(); return; }
@@ -1029,6 +1323,9 @@
 
   function bindEvents() {
     if ($("vtxTopLicenseBtn")) $("vtxTopLicenseBtn").addEventListener("click", () => openPayModal());
+    document.querySelectorAll(".js-demo-open-plans, .js-open-plan").forEach((btn) => {
+      btn.addEventListener("click", () => openPayModal(btn.dataset.plan || "impugnacao"));
+    });
     document.querySelectorAll(".mode-tab").forEach((btn) => btn.addEventListener("click", () => switchMode(btn.dataset.mode)));
 
     // Impugnação events
@@ -1150,7 +1447,7 @@
     if (pageCfg.isEducational) {
       if ($("vtxTopLicenseBtn")) $("vtxTopLicenseBtn").addEventListener("click", () => openPayModal("impugnacao"));
       if ($("btnEduOpenPlans")) $("btnEduOpenPlans").addEventListener("click", () => openPayModal("impugnacao"));
-      document.querySelectorAll(".js-demo-open-plans").forEach((btn) => {
+      document.querySelectorAll(".js-demo-open-plans, .js-open-plan").forEach((btn) => {
         btn.addEventListener("click", () => openPayModal(btn.dataset.plan || "impugnacao"));
       });
       if (window.VeritaxaGraph && $("eduEcosystemGraph")) {

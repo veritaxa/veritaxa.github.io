@@ -1,8 +1,10 @@
 /**
- * VERITAXA v3.0 Billing, License & Hybrid-AI API — Cloudflare Worker + KV (R$ 0/mês)
- * - 100% Paid Suite (5 tiers with strict per-module entitlements)
- * - Mercado Pago API v1 (Pix Transparente + Checkout Pro Cartão) + Webhook + Polling
- * - Authenticated Hybrid AI Drafting endpoint POST /api/ai/impugnacao (Gemini + deterministic fallback)
+ * VERITAXA v3.1 Billing, License, Signed Consent Audit & Hybrid-AI API — Cloudflare Worker + KV (R$ 0/mês)
+ * - 100% Paid Suite (9 SKUs: 3 R$ 2,00 symbolic demos + 5 suite tiers + 1 BLACK-exclusive Signed Expert Report add-on)
+ * - Mandatory Electronic Signature & Consent Term validation (server-side enforced + SHA-256 5-year audit trail in KV)
+ * - 7-day withdrawal policy strictly for VERITAXA BLACK (Mensal/Anual); immediate-consumption digital rules for other SKUs
+ * - BLACK subscription enforcement on `laudo_perito_black` (R$ 274 promo / R$ 574 regular)
+ * - Direct Expert Hiring metadata exposed at R$ 574/h (VHTE — COFECON, contact-only)
  */
 
 const ALLOWED_ORIGINS = new Set([
@@ -12,44 +14,114 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:8000",
 ]);
 
+const CONSENT_TERM_VERSION = "VTX-TERMO-2026-V1";
+const CONSENT_TTL_SECONDS = 157680000; // 5 anos (art. 27 CDC)
+
+const DEMO_MODULES = ["demo_impugnacao", "demo_contrato", "demo_super"];
 const ALL_MODULES = ["contract", "rmc", "super", "benford", "batch", "impugnacao", "graph"];
+const BLACK_ALL_MODULES = [...ALL_MODULES, ...DEMO_MODULES, "black_perks"];
 
 /**
- * Tabela central de preços v3.0 (100% Pago — Oferta de Inauguração 30 dias).
- * Fonte única da verdade no servidor.
+ * Tabela central de preços v3.1 (Fonte única da verdade no servidor).
  */
 const PRICING_CONFIG = {
   zeroFreeTier: true,
   promoActive: true,
+  consentTermVersion: CONSENT_TERM_VERSION,
   promoLabelPt: "Oferta de Inauguração — Preço Fundador (30 dias)",
   promoLabelEn: "Launch Offer — Founder Pricing (30 days)",
   promoEndsAt: "2027-01-29T23:59:59-03:00",
+  directExpertHiring: {
+    hourlyRateBrl: 574.00,
+    basisPt: "Valor-piso da Hora de Trabalho do Economista (VHTE), corrigido anualmente por Portaria específica do Conselho Federal de Economia (COFECON).",
+    basisEn: "Economist Minimum Hourly Fee (VHTE), adjusted annually by official Ordinance of Brazil's Federal Council of Economics (COFECON).",
+    contactOnly: true,
+    email: "peritojudicialfinanceiro@gmail.com",
+    whatsappDigits: "5561983555185",
+    whatsappDisplayPt: "(61) 98355-5185",
+    whatsappDisplayEn: "+55 (61) 98355-5185",
+  },
   plans: {
+    demo_impugnacao: {
+      id: "demo_impugnacao",
+      category: "demo",
+      namePt: "Demonstração: Impugnação Art. 525 CPC",
+      nameEn: "Demo: Calculation Challenge (Art. 525)",
+      badgePt: "Taxa Simbólica Administrativa • 24h",
+      badgeEn: "Symbolic Admin Fee • 24h",
+      price: 2.00,
+      regularPrice: 2.00,
+      currency: "BRL",
+      durationSeconds: 86400,
+      refundable7d: false,
+      durationLabelPt: "24h: Amostra real (caso fictício) com Grafo, Matriz e Excel aberto",
+      durationLabelEn: "24h: Real sample (fictitious case) with Graph, Matrix & Open Excel",
+      entitlements: ["demo_impugnacao"],
+      description: "VERITAXA — Taxa Simbólica de Demonstração: Impugnação de Cálculos Art. 525 CPC (24h)",
+    },
+    demo_contrato: {
+      id: "demo_contrato",
+      category: "demo",
+      namePt: "Demonstração: Auditoria Bancária & BACEN",
+      nameEn: "Demo: Loan & Central Bank Audit",
+      badgePt: "Taxa Simbólica Administrativa • 24h",
+      badgeEn: "Symbolic Admin Fee • 24h",
+      price: 2.00,
+      regularPrice: 2.00,
+      currency: "BRL",
+      durationSeconds: 86400,
+      refundable7d: false,
+      durationLabelPt: "24h: Amostra real Consignado SGS 25468, Efeito Cascata STJ e Excel",
+      durationLabelEn: "24h: Real Loan Audit sample, Fee Cascade & 3-Tab Open Excel",
+      entitlements: ["demo_contrato"],
+      description: "VERITAXA — Taxa Simbólica de Demonstração: Auditoria de Contrato & BACEN (24h)",
+    },
+    demo_super: {
+      id: "demo_super",
+      category: "demo",
+      namePt: "Demonstração: Superendividamento (60m)",
+      nameEn: "Demo: Over-Indebtedness Plan (60m)",
+      badgePt: "Taxa Simbólica Administrativa • 24h",
+      badgeEn: "Symbolic Admin Fee • 24h",
+      price: 2.00,
+      regularPrice: 2.00,
+      currency: "BRL",
+      durationSeconds: 86400,
+      refundable7d: false,
+      durationLabelPt: "24h: Amostra real Plano 60m, Grafo Familiar e Rateio Pari Passu",
+      durationLabelEn: "24h: Real 60m Debt Plan sample, Family Graph & Pro-Rata Excel",
+      entitlements: ["demo_super"],
+      description: "VERITAXA — Taxa Simbólica de Demonstração: Plano de Superendividamento 60m (24h)",
+    },
     pass24h: {
       id: "pass24h",
+      category: "suite",
       namePt: "Passe Individual 24h",
       nameEn: "24h Individual Pass",
-      badgePt: "Avulso Pix • Sem Assinatura",
-      badgeEn: "One-Time • 24h Access",
+      badgePt: "Consumo Imediato • Sem Assinatura",
+      badgeEn: "Instant Consumption • 24h",
       price: 29.90,
       regularPrice: 49.90,
       currency: "BRL",
       durationSeconds: 86400,
-      durationLabelPt: "24h: Contratos, RMC, Superendiv., Benford + Grafo",
-      durationLabelEn: "24h: Loans, RMC, Debt Plan, Benford + Interactive Graph",
+      refundable7d: false,
+      durationLabelPt: "24h: Contratos, RMC, Superendiv., Benford + Grafo (sem reembolso pós-liberação)",
+      durationLabelEn: "24h: Loans, RMC, Debt Plan, Benford + Graph (instant digital delivery)",
       entitlements: ["contract", "rmc", "super", "benford", "graph"],
       description: "VERITAXA — Passe Individual 24h (Perícia Bancária, Superendividamento, Grafo e Exportações)",
     },
     pro_lote: {
       id: "pro_lote",
+      category: "suite",
       namePt: "PRO Lote & Recorrência",
-      nameEn: "PRO Batch Monthly",
-      badgePt: "Escritórios • 70% abaixo da concorrência",
-      badgeEn: "Law Firms • Best Recurring",
+      nameEn: "PRO Law Firm Batch",
+      badgePt: "Escritórios • Consumo Imediato 30d",
+      badgeEn: "Law Firms • 30-Day Batch",
       price: 59.90,
       regularPrice: 119.90,
       currency: "BRL",
       durationSeconds: 2678400,
+      refundable7d: false,
       durationLabelPt: "30 dias: Revisão & Superendiv. em Lote + Petição + Grafo",
       durationLabelEn: "30 days: Law Firm Batch Audit + Integrated Brief + Graph",
       entitlements: ["contract", "rmc", "super", "benford", "batch", "graph"],
@@ -57,14 +129,16 @@ const PRICING_CONFIG = {
     },
     impugnacao: {
       id: "impugnacao",
+      category: "suite",
       namePt: "Impugnação de Cálculos PRO",
       nameEn: "Calculation Challenge PRO (AI)",
-      badgePt: "Carro-Chefe • Ticket Premium 48h",
-      badgeEn: "Flagship • High-Value 48h",
+      badgePt: "Carro-Chefe • Consumo Imediato 48h",
+      badgeEn: "Flagship • 48h AI Audit",
       price: 97.00,
       regularPrice: 197.00,
       currency: "BRL",
       durationSeconds: 172800,
+      refundable7d: false,
       durationLabelPt: "48h: Sentença x Laudo (IA) + Excesso Art. 525 + Grafo",
       durationLabelEn: "48h: Judgment vs. Claim (AI) + Excess Audit + Graph",
       entitlements: ["impugnacao", "graph"],
@@ -72,33 +146,55 @@ const PRICING_CONFIG = {
     },
     black_mensal: {
       id: "black_mensal",
+      category: "suite",
       namePt: "VERITAXA BLACK Mensal",
       nameEn: "VERITAXA BLACK Monthly",
-      badgePt: "Tudo Incluso • Impugnação + Lote Ilimitados",
-      badgeEn: "All-Access Unlimited",
+      badgePt: "Garantia 7 Dias • Demos Inclusas + Add-on Laudo",
+      badgeEn: "7-Day Refund Guarantee • All Demos + Expert Add-on",
       price: 149.90,
       regularPrice: 279.90,
       currency: "BRL",
       durationSeconds: 2678400,
-      durationLabelPt: "30 dias: Acesso Total (Impugnação IA + Lote + Grafos)",
-      durationLabelEn: "30 days: Full All-Access Suite (AI Challenge + Batch + Graphs)",
-      entitlements: ALL_MODULES,
-      description: "VERITAXA BLACK Mensal — Acesso Total Ilimitado (Impugnação IA + Lote + Superendividamento + Grafos)",
+      refundable7d: true,
+      durationLabelPt: "30 dias: Acesso Total + 7 dias desistência + direito ao Laudo Assinado (R$ 274)",
+      durationLabelEn: "30 days: Full Suite + 7-day refund right + Signed Expert Report add-on (R$ 274)",
+      entitlements: BLACK_ALL_MODULES,
+      description: "VERITAXA BLACK Mensal — Acesso Total Ilimitado + Garantia 7 Dias + Demos Inclusas",
     },
     black_anual: {
       id: "black_anual",
+      category: "suite",
       namePt: "VERITAXA BLACK Anual",
       nameEn: "VERITAXA BLACK Annual",
-      badgePt: "Equivale a R$ 83,08/mês • 12 meses",
-      badgeEn: "Best Annual Value",
+      badgePt: "Garantia 7 Dias • R$ 83,08/mês + Add-on Laudo",
+      badgeEn: "7-Day Refund • Best Annual + Expert Add-on",
       price: 997.00,
       regularPrice: 1797.00,
       currency: "BRL",
       durationSeconds: 31622400,
-      durationLabelPt: "12 meses: Acesso Total Ilimitado para Escritórios",
-      durationLabelEn: "12 months: Unlimited All-Access Suite for Law Firms",
-      entitlements: ALL_MODULES,
-      description: "VERITAXA BLACK Anual — 12 meses de Acesso Total Ilimitado (Impugnação IA + Lote + Grafos)",
+      refundable7d: true,
+      durationLabelPt: "12 meses: Acesso Total + 7 dias desistência + direito ao Laudo Assinado (R$ 274)",
+      durationLabelEn: "12 months: Unlimited Suite + 7-day refund + Signed Expert Report add-on (R$ 274)",
+      entitlements: BLACK_ALL_MODULES,
+      description: "VERITAXA BLACK Anual — 12 meses de Acesso Total Ilimitado + Garantia 7 Dias + Demos Inclusas",
+    },
+    laudo_perito_black: {
+      id: "laudo_perito_black",
+      category: "black_addon",
+      requiresBlack: true,
+      namePt: "Laudo Técnico Assinado pelo Perito (Exclusivo BLACK)",
+      nameEn: "Signed Forensic Expert Report (BLACK Exclusive)",
+      badgePt: "Exclusivo BLACK • Assinatura Digital do Perito",
+      badgeEn: "BLACK Exclusive • Digitally Signed by Expert",
+      price: 274.00,
+      regularPrice: 574.00,
+      currency: "BRL",
+      durationSeconds: 2678400,
+      refundable7d: false,
+      durationLabelPt: "1 Laudo Técnico do caso concreto com assinatura digital (CORECON-DF 6642 / CNPEF 1133)",
+      durationLabelEn: "1 Concrete-Case Technical Report digitally signed by licensed Forensic Economist",
+      entitlements: ["laudo_perito_black"],
+      description: "VERITAXA BLACK Add-on — Laudo Técnico de Caso Concreto com Assinatura Digital do Perito",
     },
   },
 };
@@ -121,13 +217,47 @@ function jsonResponse(request, data, status = 200) {
   });
 }
 
-function generateAccessCode() {
+function generateAccessCode(prefix = "VTX") {
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);
   let raw = "";
   for (let i = 0; i < 12; i++) raw += alphabet[bytes[i] % alphabet.length];
-  return `VTX-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+  return `${prefix}-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+}
+
+async function sha256Hex(str) {
+  const enc = new TextEncoder();
+  const digest = await crypto.subtle.digest("SHA-256", enc.encode(str));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function isValidCpfCnpj(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length !== 11 && digits.length !== 14) return false;
+  if (/^(\d)\1+$/.test(digits)) return false;
+  if (digits.length === 11) {
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += Number(digits[i]) * (10 - i);
+    let d1 = (sum * 10) % 11;
+    if (d1 === 10) d1 = 0;
+    if (d1 !== Number(digits[9])) return false;
+    sum = 0;
+    for (let i = 0; i < 10; i++) sum += Number(digits[i]) * (11 - i);
+    let d2 = (sum * 10) % 11;
+    if (d2 === 10) d2 = 0;
+    return d2 === Number(digits[10]);
+  }
+  const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  let s1 = 0;
+  for (let i = 0; i < 12; i++) s1 += Number(digits[i]) * w1[i];
+  const r1 = s1 % 11 < 2 ? 0 : 11 - (s1 % 11);
+  if (r1 !== Number(digits[12])) return false;
+  let s2 = 0;
+  for (let i = 0; i < 13; i++) s2 += Number(digits[i]) * w2[i];
+  const r2 = s2 % 11 < 2 ? 0 : 11 - (s2 % 11);
+  return r2 === Number(digits[13]);
 }
 
 async function signCode(code, expiresAt, secret) {
@@ -166,13 +296,16 @@ async function validateLicenseCode(env, rawCode) {
     crypto.subtle.digest("SHA-256", enc.encode(expectedSig)),
   ]);
   if (!crypto.subtle.timingSafeEqual(a, b)) return { valid: false, reason: "SIGNATURE_MISMATCH" };
+  const ents = resolvePlanEntitlements(rec.planId, rec.entitlements);
+  const isBlack = rec.planId === "black_mensal" || rec.planId === "black_anual";
   return {
     valid: true,
     code: rec.code,
     planId: rec.planId,
     planName: rec.planName,
+    isBlack,
     expiresAt: rec.expiresAt,
-    entitlements: resolvePlanEntitlements(rec.planId, rec.entitlements),
+    entitlements: isBlack ? [...new Set([...ents, ...DEMO_MODULES, "black_perks"])] : ents,
   };
 }
 
@@ -181,7 +314,7 @@ async function issueLicenseForOrder(env, order, mpPaymentId) {
   const plan = PRICING_CONFIG.plans[order.planId];
   if (!plan) throw new Error("Invalid plan on order");
 
-  const accessCode = generateAccessCode();
+  const accessCode = generateAccessCode("VTX");
   const expiresAt = Date.now() + plan.durationSeconds * 1000;
   const sig = await signCode(accessCode, expiresAt, env.LICENSE_SIGNING_SECRET);
 
@@ -193,6 +326,7 @@ async function issueLicenseForOrder(env, order, mpPaymentId) {
     orderId: order.orderId,
     mpPaymentId: String(mpPaymentId || order.mpPaymentId || ""),
     email: order.email || "",
+    consentHash: order.consentHash || "",
     issuedAt: Date.now(),
     expiresAt,
     sig,
@@ -216,7 +350,7 @@ async function issueLicenseForOrder(env, order, mpPaymentId) {
     expirationTtl: Math.max(86400 * 7, plan.durationSeconds),
   });
 
-  console.log(JSON.stringify({ event: "license_issued", orderId: order.orderId, planId: plan.id, mpPaymentId }));
+  console.log(JSON.stringify({ event: "license_issued", orderId: order.orderId, planId: plan.id, mpPaymentId, consentHash: order.consentHash || "" }));
   return updatedOrder;
 }
 
@@ -247,13 +381,75 @@ async function handleCheckout(request, env, workerOrigin) {
   try { body = await request.json(); } catch { return jsonResponse(request, { error: "INVALID_JSON" }, 400); }
 
   const plan = PRICING_CONFIG.plans[body.planId];
-  if (!plan) return jsonResponse(request, { error: "INVALID_PLAN" }, 400);
+  if (!plan) return jsonResponse(request, { error: "INVALID_PLAN", message: "Plano inválido." }, 400);
+
+  // 1) Validação obrigatória de assinatura eletrônica no Termo de Consentimento (servidor)
+  const consent = body.consent || {};
+  const signerName = String(consent.signerName || "").trim();
+  const signerDocDigits = String(consent.signerDoc || "").replace(/\D/g, "");
+  const termVersion = String(consent.termVersion || "").trim();
+  if (!consent.accepted || signerName.length < 5 || !signerName.includes(" ") || !isValidCpfCnpj(signerDocDigits) || termVersion !== CONSENT_TERM_VERSION) {
+    return jsonResponse(
+      request,
+      {
+        error: "CONSENT_REQUIRED",
+        message: "Assinatura eletrônica obrigatória no Termo de Consentimento (informe Nome Completo, CPF/CNPJ válido e marque o aceite antes de prosseguir).",
+      },
+      400
+    );
+  }
+
+  // 2) Se for Add-on Exclusivo BLACK (Laudo Técnico Assinado pelo Perito), exigir assinatura BLACK ativa
+  let validatedBlackCode = "";
+  if (plan.requiresBlack) {
+    const blackCodeInput = String(body.blackCode || request.headers.get("X-Veritaxa-Code") || "").trim().toUpperCase();
+    const blackLic = await validateLicenseCode(env, blackCodeInput);
+    if (!blackLic.valid || !blackLic.isBlack) {
+      return jsonResponse(
+        request,
+        {
+          error: "BLACK_SUBSCRIPTION_REQUIRED",
+          message: "O Laudo Técnico Assinado pelo Perito (R$ 274 na promoção / R$ 574 normal) é exclusivo para assinantes ativos do Plano VERITAXA BLACK (Mensal ou Anual). Informe seu código VTX do Plano BLACK ou assine o BLACK primeiro.",
+        },
+        403
+      );
+    }
+    validatedBlackCode = blackLic.code;
+  }
 
   const method = body.method === "card" ? "card" : "pix";
   const rawEmail = String(body.email || "").trim().toLowerCase();
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : "cliente@veritaxa.pages.dev";
   const orderId = crypto.randomUUID();
+  const signedAtIso = new Date().toISOString();
+  const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+  const userAgent = (request.headers.get("User-Agent") || "").slice(0, 220);
+
+  const consentHash = (await sha256Hex(`${orderId}|${termVersion}|${plan.id}|${signerName}|${signerDocDigits}|${email}|${signedAtIso}|${clientIp}`)).slice(0, 32);
+  const consentRecord = {
+    orderId,
+    planId: plan.id,
+    amount: plan.price,
+    refundable7d: Boolean(plan.refundable7d),
+    termVersion,
+    signerName,
+    signerDocMasked: signerDocDigits.length === 11
+      ? `***.${signerDocDigits.slice(3, 6)}.${signerDocDigits.slice(6, 9)}-**`
+      : `${signerDocDigits.slice(0, 2)}.***.***/${signerDocDigits.slice(8, 12)}-**`,
+    signerDocHash: (await sha256Hex(signerDocDigits)).slice(0, 32),
+    email,
+    validatedBlackCode,
+    signedAtIso,
+    clientIp,
+    userAgent,
+    consentHash,
+  };
+  await env.VERITAXA_LICENSES.put(`consent_log:${orderId}`, JSON.stringify(consentRecord), {
+    expirationTtl: CONSENT_TTL_SECONDS,
+  });
+
   const webhookUrl = `${workerOrigin}/api/webhook/mercadopago`;
+  const returnBase = plan.category === "demo" ? "https://veritaxa.pages.dev/demonstracao/" : "https://veritaxa.pages.dev/";
 
   if (method === "pix") {
     const mpResp = await fetch("https://api.mercadopago.com/v1/payments", {
@@ -269,7 +465,12 @@ async function handleCheckout(request, env, workerOrigin) {
         payment_method_id: "pix",
         external_reference: orderId,
         notification_url: webhookUrl,
-        payer: { email },
+        payer: {
+          email,
+          first_name: signerName.split(" ")[0],
+          last_name: signerName.split(" ").slice(1).join(" "),
+          identification: { type: signerDocDigits.length === 11 ? "CPF" : "CNPJ", number: signerDocDigits },
+        },
       }),
     });
     const mpData = await mpResp.json();
@@ -280,12 +481,14 @@ async function handleCheckout(request, env, workerOrigin) {
     const txData = (mpData.point_of_interaction && mpData.point_of_interaction.transaction_data) || {};
     const orderRecord = {
       orderId, planId: plan.id, amount: plan.price, method: "pix", email,
+      consentHash, signerName, validatedBlackCode,
       status: "pending", mpPaymentId: String(mpData.id), createdAt: Date.now(),
     };
     await env.VERITAXA_LICENSES.put(`order:${orderId}`, JSON.stringify(orderRecord), { expirationTtl: 86400 * 7 });
     return jsonResponse(request, {
       orderId, paymentId: String(mpData.id), method: "pix", planId: plan.id,
       planName: plan.namePt, amount: plan.price, status: mpData.status || "pending",
+      consentHash, consentSignedAt: signedAtIso,
       qrCode: txData.qr_code || "", qrCodeBase64: txData.qr_code_base64 || "", ticketUrl: txData.ticket_url || "",
     });
   }
@@ -295,13 +498,13 @@ async function handleCheckout(request, env, workerOrigin) {
     headers: { Authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       items: [{ id: plan.id, title: plan.namePt, description: plan.description, quantity: 1, currency_id: "BRL", unit_price: Number(plan.price.toFixed(2)) }],
-      payer: { email },
+      payer: { email, name: signerName },
       external_reference: orderId,
       notification_url: webhookUrl,
       back_urls: {
-        success: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
-        pending: `https://veritaxa.pages.dev/?mp_order=${orderId}`,
-        failure: "https://veritaxa.pages.dev/?mp_failed=1",
+        success: `${returnBase}?mp_order=${orderId}`,
+        pending: `${returnBase}?mp_order=${orderId}`,
+        failure: `${returnBase}?mp_failed=1`,
       },
       auto_return: "approved",
       statement_descriptor: "VERITAXA",
@@ -314,11 +517,13 @@ async function handleCheckout(request, env, workerOrigin) {
   }
   const orderRecord = {
     orderId, planId: plan.id, amount: plan.price, method: "card", email,
+    consentHash, signerName, validatedBlackCode,
     status: "pending", mpPreferenceId: String(mpData.id || ""), createdAt: Date.now(),
   };
   await env.VERITAXA_LICENSES.put(`order:${orderId}`, JSON.stringify(orderRecord), { expirationTtl: 86400 * 7 });
   return jsonResponse(request, {
-    orderId, method: "card", planId: plan.id, planName: plan.namePt, amount: plan.price, checkoutUrl: mpData.init_point,
+    orderId, method: "card", planId: plan.id, planName: plan.namePt, amount: plan.price,
+    consentHash, consentSignedAt: signedAtIso, checkoutUrl: mpData.init_point,
   });
 }
 
@@ -331,7 +536,8 @@ async function handleOrderStatus(request, env, url) {
   if (order.status === "approved" && order.accessCode) {
     return jsonResponse(request, {
       orderId: order.orderId, status: "approved", planId: order.planId,
-      accessCode: order.accessCode, entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
+      accessCode: order.accessCode, consentHash: order.consentHash || "",
+      entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
     });
   }
   if (env.MP_ACCESS_TOKEN) {
@@ -340,7 +546,8 @@ async function handleOrderStatus(request, env, url) {
       order = await issueLicenseForOrder(env, order, mpPayment.id);
       return jsonResponse(request, {
         orderId: order.orderId, status: "approved", planId: order.planId,
-        accessCode: order.accessCode, entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
+        accessCode: order.accessCode, consentHash: order.consentHash || "",
+        entitlements: resolvePlanEntitlements(order.planId, order.entitlements), expiresAt: order.expiresAt,
       });
     }
   }
@@ -478,7 +685,7 @@ export default {
         return jsonResponse(request, {
           ok: true,
           service: "veritaxa-api",
-          version: "3.0.2",
+          version: "3.1.0",
           mpConfigured: Boolean(env.MP_ACCESS_TOKEN),
           aiConfigured: Boolean(env.GEMINI_API_KEY),
           pricing: PRICING_CONFIG,

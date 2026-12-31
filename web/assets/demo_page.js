@@ -1,7 +1,9 @@
 /**
- * VERITAXA v3.4 — Dossiê Demonstrativo Interativo (Casos Fictícios Fixos — Zero Cálculo Gratuito de Terceiros)
- * Exibe outputs 100% reais gerados pelos motores determinísticos (Impugnação Art. 525, Contrato BACEN & Superendividamento 60m),
- * incluindo Grafos Forenses interativos, tabelas auditáveis, prévia de peças e download de planilhas Excel demonstrativas.
+ * VERITAXA v3.5 — Dossiê Demonstrativo Interativo (Taxa Simbólica R$ 2,00 por Módulo • Grátis no Plano BLACK)
+ * - Cada uma das 3 demonstrações (Impugnação Art. 525, Contrato BACEN SGS #25468 e Superendividamento 60m)
+ *   exige liberação via taxa simbólica administrativa de R$ 2,00 (Pix/Cartão + assinatura do Termo VTX-TERMO-2026-V1)
+ *   OU assinatura ativa do Plano VERITAXA BLACK (que já inclui todas as demonstrações + garantia de 7 dias).
+ * - Zero vazamento de resultados ou planilhas antes da liberação confirmada.
  */
 (function () {
   "use strict";
@@ -31,6 +33,74 @@
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  function hasDemoAccess(demoKey) {
+    if (!window.VeritaxaBilling) return false;
+    return window.VeritaxaBilling.isBlackActive() || window.VeritaxaBilling.hasEntitlement(demoKey);
+  }
+
+  const DEMO_GATE_META = {
+    demo_impugnacao: {
+      gateId: "demoImpGate",
+      contentId: "demoImpUnlocked",
+      titlePt: "Demonstração Real — Impugnação de Cálculos (Art. 525 CPC)",
+      titleEn: "Real Product Demo — Calculation Challenge (Excess Execution Audit)",
+      descPt: "Inspecione durante 24h um caso fictício completo auditado pelo motor determinístico: Grafo Interativo Sentença × Cálculo, Matriz de 6 Divergências, Peça de Impugnação completa e Planilha Excel com fórmulas abertas.",
+      descEn: "Inspect a complete fictitious case audited by our deterministic engine for 24h: Interactive Judgment × Claim Graph, 6-Divergence Matrix, complete Challenge Brief, and Open-Formula Excel Workbook.",
+      bulletsPt: [
+        "Grafo Forense Interativo clicável (exportável PNG/SVG)",
+        "Matriz com 6 divergências (Anatocismo, Taxa, Tarifas, Súm. 472, Índice)",
+        "Peça de Impugnação redigida pronta para conferência",
+        "Download real da Planilha Excel demonstrativa (.xls) com fórmulas abertas",
+      ],
+      bulletsEn: [
+        "Clickable Interactive Forensic Graph (PNG/SVG export)",
+        "6-Divergence Matrix (Compound Interest, Rate, Fees, Stacking, Index)",
+        "Structured Calculation Challenge Brief preview",
+        "Real download of sample open-formula Excel workbook (.xls)",
+      ],
+    },
+    demo_contrato: {
+      gateId: "demoConGate",
+      contentId: "demoConUnlocked",
+      titlePt: "Demonstração Real — Auditoria de Contrato & BACEN (SGS #25468)",
+      titleEn: "Real Product Demo — Payroll Loan & Central Bank Audit (SGS #25468)",
+      descPt: "Inspecione durante 24h um caso fictício completo de Consignado INSS: TIR efetiva real, Efeito Cascata de Seguro Prestamista (Tema 972 STJ), Grafo Forense, comparativo Price × SAC × Gauss, 3 abas Excel abertas e Petição + 8 Quesitos.",
+      descEn: "Inspect a complete fictitious payroll loan audit for 24h: True Effective IRR, Bundled Insurance Cascade Effect, Forensic Graph, Price × SAC × Gauss comparison, 3-tab open Excel, and Brief + 8 Expert Questions.",
+      bulletsPt: [
+        "TIR Real + Taxa Média Oficial BACEN SGS #25468 + Efeito Cascata STJ",
+        "Grafo Explicativo Interativo + Curva de Saldo Devedor (Price/SAC/Gauss)",
+        "Amostra parcela a parcela e Minuta Técnica com 8 Quesitos Periciais",
+        "Download real do Excel demonstrativo de 3 abas (.xls) com fórmulas abertas",
+      ],
+      bulletsEn: [
+        "True Effective IRR + Official Central Bank SGS #25468 + Fee Cascade",
+        "Interactive Layperson Graph + Principal Balance Trajectory Chart",
+        "Installment schedule preview & Technical Brief with 8 Expert Questions",
+        "Real download of 3-tab sample open-formula Excel workbook (.xls)",
+      ],
+    },
+    demo_super: {
+      gateId: "demoSupGate",
+      contentId: "demoSupUnlocked",
+      titlePt: "Demonstração Real — Plano de Superendividamento (60 Meses — Art. 104-A CDC)",
+      titleEn: "Real Product Demo — Over-Indebtedness Plan (60 Months)",
+      descPt: "Inspecione durante 24h um caso fictício completo com 4 bancos: preservação do Mínimo Existencial, rateio proporcional (pari passu) em 60 meses, Grafo Familiar didático para audiência e Planilha Excel aberta.",
+      descEn: "Inspect a complete 4-creditor fictitious restructuring plan for 24h: Essential Living Minimum preservation, pro-rata 60-month allocation, Hearing Graph, and Open-Formula Excel Workbook.",
+      bulletsPt: [
+        "Grafo Familiar Interativo ideal para audiências de conciliação",
+        "Rateio proporcional (Pari Passu) entre 4 credores em 60 parcelas",
+        "Alívio mensal imediato e preservação comprovada do Mínimo Existencial",
+        "Download real da Planilha Excel demonstrativa do Plano (.xls)",
+      ],
+      bulletsEn: [
+        "Interactive Family Graph designed for conciliation hearings",
+        "Pro-rata (Pari Passu) allocation across 4 creditors over 60 months",
+        "Immediate monthly debt relief & Essential Living Minimum protection",
+        "Real download of sample restructuring Excel workbook (.xls)",
+      ],
+    },
+  };
 
   const DIV_EN_MAP = {
     ANATOCISMO_NAO_AUTORIZADO: {
@@ -74,6 +144,69 @@
   let demoImpReport = null;
   let demoContractReport = null;
   let demoSuperPlan = null;
+  let renderedFlags = { demo_impugnacao: false, demo_contrato: false, demo_super: false };
+
+  function renderDemoGateCard(demoKey) {
+    const meta = DEMO_GATE_META[demoKey];
+    if (!meta) return;
+    const gateEl = $(meta.gateId);
+    const contentEl = $(meta.contentId);
+    if (!gateEl || !contentEl) return;
+
+    if (hasDemoAccess(demoKey)) {
+      gateEl.classList.add("hidden");
+      contentEl.classList.remove("hidden");
+      if (!renderedFlags[demoKey]) {
+        if (demoKey === "demo_impugnacao") renderImpugnacaoDemo();
+        else if (demoKey === "demo_contrato") renderContractDemo();
+        else if (demoKey === "demo_super") renderSuperDemo();
+        renderedFlags[demoKey] = true;
+      }
+      return;
+    }
+
+    contentEl.classList.add("hidden");
+    gateEl.classList.remove("hidden");
+    const bullets = isEn ? meta.bulletsEn : meta.bulletsPt;
+    gateEl.innerHTML = `
+      <div class="demo-pay-gate">
+        <div class="vtx-vault-icon">&#128274;</div>
+        <h2>${isEn ? meta.titleEn : meta.titlePt}</h2>
+        <p>${isEn ? meta.descEn : meta.descPt}</p>
+        <div class="vtx-vault-bullets">
+          ${bullets.map((b) => `<div>&#10003; ${b}</div>`).join("")}
+        </div>
+        <div class="demo-pay-gate-price">
+          <span>${isEn ? "Symbolic Administrative Fee (24h):" : "Taxa Simbólica Administrativa (24h):"}</span>
+          <strong>R$ 2,00</strong>
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" class="btn btn-gold js-unlock-demo" data-plan="${demoKey}">
+            ${isEn ? "Unlock This Demo for R$ 2.00 (Pix 2s)" : "Liberar Esta Demonstração por R$ 2,00 (Pix 2s)"}
+          </button>
+          <button type="button" class="btn btn-outline js-unlock-demo" data-plan="black_mensal">
+            ${isEn ? "Already BLACK? Activate Code / Subscribe BLACK (Free Demos + 7d Refund)" : "Assinar Plano BLACK (Demos Inclusas + Garantia 7 Dias)"}
+          </button>
+        </div>
+        <div class="demo-black-note">
+          &#10003; ${isEn
+            ? "Why R$ 2.00? Only VERITAXA BLACK offers a 7-day withdrawal guarantee (and includes all demos free). Other plans are instant-consumption digital tools — inspect this real sample first for just R$ 2.00!"
+            : "Por que R$ 2,00? Apenas o Plano BLACK oferece direito de desistência em 7 dias (e já libera todas as demos sem custo). Nos demais planos de consumo imediato não há devolução pós-liberação — teste a amostra real antes por apenas R$ 2,00!"}
+        </div>
+      </div>
+    `;
+    gateEl.querySelectorAll(".js-unlock-demo").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (window.VeritaxaBilling) window.VeritaxaBilling.openPayModal(btn.dataset.plan);
+      });
+    });
+  }
+
+  function refreshDemoGates() {
+    renderDemoGateCard("demo_impugnacao");
+    renderDemoGateCard("demo_contrato");
+    renderDemoGateCard("demo_super");
+  }
 
   function renderImpugnacaoDemo() {
     if (!window.VeritaxaImpugnacao || !window.VeritaxaMath) return;
@@ -193,7 +326,7 @@
     $("demoConKpiReal").textContent = `${fmtPct(report.impliedMonthlyRateOnNetPct)} ${isEn ? "/mo" : "a.m."}`;
     $("demoConKpiRealSub").textContent = `${fmtPct(report.impliedAnnualRateOnNetPct)} ${isEn ? "/yr" : "a.a."} (${isEn ? "net" : "líq."} ${fmtMoney(report.netPrincipalReleased)})`;
     $("demoConKpiBacen").textContent = `${fmtPct(report.bacenMonthlyPct)} ${isEn ? "/mo" : "a.m."}`;
-    $("demoConKpiBacenSub").textContent = `SGS #25468 (${isEn ? "Jun/2024" : "Jun/2024"} • +${report.excessOverBacenPct.toFixed(1)}%)`;
+    $("demoConKpiBacenSub").textContent = `SGS #25468 (Jun/2024 • +${report.excessOverBacenPct.toFixed(1)}%)`;
     $("demoConKpiSavings").textContent = fmtMoney(sp.totalSavings);
     $("demoConKpiSavingsSub").textContent = `${isEn ? "New fair payment:" : "Nova parcela BACEN:"} ${fmtMoney(sp.firstInstallment)}/${isEn ? "mo" : "mês"}`;
     $("demoConKpiRefund").textContent = fmtMoney(sp.overchargePaidSimple);
@@ -275,9 +408,10 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    renderImpugnacaoDemo();
-    renderContractDemo();
-    renderSuperDemo();
+    refreshDemoGates();
+    if (window.VeritaxaBilling && typeof window.VeritaxaBilling.onLicenseChange === "function") {
+      window.VeritaxaBilling.onLicenseChange(() => refreshDemoGates());
+    }
 
     document.querySelectorAll(".demo-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchDemoTab(btn.dataset.demo));
@@ -285,6 +419,10 @@
 
     if ($("btnDemoDownloadImpXls")) {
       $("btnDemoDownloadImpXls").addEventListener("click", () => {
+        if (!hasDemoAccess("demo_impugnacao")) {
+          if (window.VeritaxaBilling) window.VeritaxaBilling.openPayModal("demo_impugnacao");
+          return;
+        }
         if (demoImpReport) {
           triggerDownload(
             window.VeritaxaImpugnacao.buildImpugnacaoExcelXml(demoImpReport),
@@ -296,6 +434,10 @@
     }
     if ($("btnDemoDownloadConXls")) {
       $("btnDemoDownloadConXls").addEventListener("click", () => {
+        if (!hasDemoAccess("demo_contrato")) {
+          if (window.VeritaxaBilling) window.VeritaxaBilling.openPayModal("demo_contrato");
+          return;
+        }
         if (demoContractReport) {
           triggerDownload(
             window.VeritaxaMath.buildExcelXmlWorkbook(demoContractReport, isEn),
@@ -307,6 +449,10 @@
     }
     if ($("btnDemoDownloadSupXls")) {
       $("btnDemoDownloadSupXls").addEventListener("click", () => {
+        if (!hasDemoAccess("demo_super")) {
+          if (window.VeritaxaBilling) window.VeritaxaBilling.openPayModal("demo_super");
+          return;
+        }
         if (demoSuperPlan) {
           triggerDownload(
             window.VeritaxaMath.buildOverindebtednessExcelXml(demoSuperPlan),

@@ -336,6 +336,74 @@ def _build_nav_html(slug: str, is_en: bool, prefix: str, default_mode: str = "",
     return "".join(nav_html)
 
 
+def _render_expert_services_section(is_en: bool) -> str:
+    t = lambda pt, en: en if is_en else pt
+    wa_direct_text = (
+        "Hello%2C%20I%20would%20like%20more%20information%20about%20hiring%20the%20Economist%20Expert%20directly%20(VHTE%20R%24%20574%2Fh%20%E2%80%94%20COFECON)."
+        if is_en
+        else "Ol%C3%A1%2C%20gostaria%20de%20maiores%20informa%C3%A7%C3%B5es%20sobre%20a%20contrata%C3%A7%C3%A3o%20direta%20do%20Perito%20Economista%20(VHTE%20R%24%20574%2Fh%20%E2%80%94%20COFECON)."
+    )
+    wa_direct_href = f"https://wa.me/{SUPPORT_WA_DIGITS}?text={wa_direct_text}"
+    mail_subj = (
+        "Direct%20Expert%20Hiring%20Inquiry%20(VHTE%20R%24%20574%2Fh%20%E2%80%94%20COFECON)"
+        if is_en
+        else "Consulta%20%E2%80%94%20Contrata%C3%A7%C3%A3o%20Direta%20de%20Perito%20Economista%20(VHTE%20R%24%20574%2Fh)"
+    )
+    wa_disp = SUPPORT_WA_DISPLAY_EN if is_en else SUPPORT_WA_DISPLAY_PT
+    return f"""  <section class="vtx-expert-section">
+    <div class="vtx-expert-grid">
+      <article class="vtx-expert-card black-featured">
+        <div>
+          <span class="vtx-expert-kicker gold">{t('Exclusivo Assinantes VERITAXA BLACK • Garantia 7 Dias no BLACK', 'Exclusive for VERITAXA BLACK Subscribers • 7-Day BLACK Guarantee')}</span>
+          <h3>{t('Laudo Técnico do Caso Concreto com Assinatura Digital do Perito', 'Concrete-Case Technical Report Digitally Signed by the Expert')}</h3>
+          <p>{t('Além de ser o único plano com direito de desistência em 7 dias (art. 49 CDC) e todas as demonstrações inclusas sem custo extra, assinantes <strong>VERITAXA BLACK</strong> têm acesso exclusivo à contratação de Laudo Técnico individualizado com assinatura digital do Economista.', 'Beyond being the sole tier with a 7-day withdrawal guarantee and free access to all product demos, active <strong>VERITAXA BLACK</strong> subscribers unlock exclusive access to an individualized Technical Report digitally signed by our licensed Forensic Economist.')}</p>
+          <div class="vtx-expert-price-row">
+            <s>{t('R$ 574,00 fora da promoção', 'R$ 574.00 regular')}</s>
+            <strong>{t('R$ 274,00', 'R$ 274.00')}</strong>
+            <span style="font-size:12px;color:#fde68a;font-weight:700;">{t('na promoção de inauguração (exclusivo BLACK)', 'launch promo (BLACK exclusive)')}</span>
+          </div>
+          <ul>
+            <li>{t('Elaborado sobre o caso concreto com assinatura digital válida (CORECON-DF 6642 / CNPEF 1133)', 'Prepared on your concrete case with valid digital signature (CORECON-DF 6642 / CNPEF 1133)')}</li>
+            <li>{t('Conferência técnica das séries oficiais BACEN, memória de cálculo e fundamentação metodológica', 'Technical verification of official Central Bank series, calculation schedule, and methodology')}</li>
+            <li>{t('Exige código ativo do Plano VERITAXA BLACK (validado automaticamente no checkout)', 'Requires an active VERITAXA BLACK subscription code (automatically verified at checkout)')}</li>
+          </ul>
+        </div>
+        <div>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn btn-gold js-open-plan" data-plan="laudo_perito_black">{t('Contratar Laudo Assinado (R$ 274 BLACK)', 'Order Signed Report (R$ 274 BLACK)')}</button>
+            <button type="button" class="btn btn-outline js-open-plan" data-plan="black_mensal" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.3);">{t('Ver Plano VERITAXA BLACK', 'View VERITAXA BLACK Plan')}</button>
+          </div>
+          <div class="vtx-expert-footnote">{t('Sujeito à verificação prévia de ausência de impedimento, suspeição ou conflito de interesses (arts. 144, 145 e 148 do CPC). Parecer/Laudo Técnico Extrajudicial mediante validação do escopo.', 'Subject to prior conflict-of-interest and judicial impediment verification (Brazilian CPC Arts. 144, 145 & 148). Full immediate refund if any impediment is identified prior to work start.')}</div>
+        </div>
+      </article>
+
+      <article class="vtx-expert-card">
+        <div>
+          <span class="vtx-expert-kicker navy">{t('Atuação Profissional Direta • Sob Contato Prévio', 'Direct Professional Engagement • Contact Required')}</span>
+          <h3>{t('Contratação Direta do Profissional como Perito Economista', 'Direct Hiring of the Licensed Forensic Economist')}</h3>
+          <p>{t('Para demandas complexas, perícias empresariais, apuração de haveres, recuperações judiciais ou pareceres técnico-econômicos sob medida, contrate diretamente o Economista Perito (CORECON-DF 6642 / CNPEF 1133).', 'For complex disputes, corporate valuations, insolvency proceedings, or bespoke economic-financial reports, engage the licensed Forensic Economist directly (CORECON-DF 6642 / CNPEF 1133).')}</p>
+          <div class="vtx-expert-price-row">
+            <strong>{t('R$ 574,00', 'R$ 574.00')}</strong>
+            <span style="font-size:13.5px;color:#0b1d2e;font-weight:800;">{t('/ hora trabalhada (VHTE — COFECON)', '/ worked hour (VHTE — COFECON)')}</span>
+          </div>
+          <ul>
+            <li>{t('Valor referenciado no <strong>Valor-piso da Hora de Trabalho do Economista (VHTE)</strong>, corrigido anualmente através da publicação de <strong>Portaria específica do Conselho Federal de Economia (COFECON)</strong>', "Referenced to the official <strong>Economist Minimum Hourly Fee (VHTE)</strong>, adjusted annually by specific Ordinance of Brazil's <strong>Federal Council of Economics (COFECON)</strong>")}</li>
+            <li>{t('Orçamento transparente por estimativa de horas técnicas após análise documental inicial', 'Transparent hour-estimate proposal following preliminary document review')}</li>
+            <li>{t('<strong>Não disponível para checkout automático:</strong> entre em contato pelos canais abaixo para obter maiores informações e proposta formal', '<strong>Not available for instant checkout:</strong> contact us directly below for scope review and formal fee proposal')}</li>
+          </ul>
+        </div>
+        <div>
+          <div class="btn-row" style="margin:0;">
+            <a href="{wa_direct_href}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:auto;text-decoration:none;">&#128172; {t(f'Solicitar Informações via WhatsApp {wa_disp}', f'Inquire via WhatsApp {wa_disp}')}</a>
+            <a href="mailto:{SUPPORT_EMAIL}?subject={mail_subj}" class="btn btn-outline" style="text-decoration:none;">&#9993; {t('Consultar por E-mail', 'Inquire via Email')}</a>
+          </div>
+          <div class="vtx-expert-footnote">{t('Lei nº 1.411/1951 (COFECON). Contratação condicionada à triagem prévia de ausência de impedimento, suspeição ou conflito de interesses (arts. 144, 145 e 148 do CPC).', 'Law 1.411/1951 (COFECON). Subject to prior verification of absence of judicial impediment or conflict of interest (Brazilian CPC Arts. 144, 145 & 148).')}</div>
+        </div>
+      </article>
+    </div>
+  </section>"""
+
+
 def _render_footer(is_en: bool, prefix: str) -> str:
     t = lambda pt, en: en if is_en else pt
     year = datetime.now(timezone.utc).year
@@ -821,6 +889,8 @@ def _render_page(spec: PageSpec) -> str:
     </div>
   </section>
 
+{_render_expert_services_section(is_en)}
+
 {_render_footer(is_en, prefix)}
 
   <script>window.VERITAXA_PAGE = {page_cfg_json};</script>
@@ -1009,16 +1079,18 @@ def _render_educational_page(is_en: bool = False) -> str:
 
     <section class="edu-cta-banner">
       <h2>{t('Pronto para Auditar um Caso Real com Clareza Absoluta?', 'Ready to Audit a Real Case with Absolute Clarity?')}</h2>
-      <p>{t('Escolha o acesso ideal para a sua necessidade — desde passes avulsos para uma impugnação urgente até assinaturas completas para escritórios.', 'Choose the plan that fits your case — from one-time passes for urgent calculation challenges to full all-access subscriptions for law firms.')}</p>
+      <p>{t('Escolha o acesso ideal para a sua necessidade — teste demonstrações reais por apenas R$ 2,00 ou assine o VERITAXA BLACK (único plano com garantia de 7 dias, demos inclusas e direito ao Laudo Assinado pelo Perito).', 'Choose the right tier for your case — inspect real demonstrations for just R$ 2.00 or subscribe to VERITAXA BLACK (the sole plan with a 7-day refund guarantee, free demos, and Signed Expert Report access).')}</p>
       <div class="btn-row" style="justify-content:center;">
         <button id="btnEduOpenPlans" type="button" class="btn btn-gold">{t('Ver Planos &amp; Liberar Acesso', 'View Plans &amp; Unlock Access')}</button>
-        <a href="{t('../demonstracao/', '../demo/')}" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fde68a;border-color:rgba(253,230,138,0.45);text-decoration:none;">&#128065; {t('Ver Demonstração Real', 'View Real Sample Output')}</a>
+        <a href="{t('../demonstracao/', '../demo/')}" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fde68a;border-color:rgba(253,230,138,0.45);text-decoration:none;">&#128065; {t('Demonstração Real (R$ 2 • Grátis BLACK)', 'Real Demo (R$ 2 • Free in BLACK)')}</a>
         <a href="{suite_href}" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">{t('Ir para a Suíte de Ferramentas', 'Open the Forensic Suite')}</a>
         {'' if is_en else '<a href="../guias/" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">Guias &amp; Tabelas BACEN</a>'}
       </div>
       <div class="edu-support-note">{t('Dúvidas?', 'Questions?')} <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> &bull; <a href="https://wa.me/{SUPPORT_WA_DIGITS}?text={'Hello%2C%20I%20have%20a%20question%20about%20VERITAXA.' if is_en else 'Ol%C3%A1%2C%20tenho%20uma%20d%C3%BAvida%20sobre%20o%20VERITAXA.'}" target="_blank" rel="noopener noreferrer">WhatsApp: {SUPPORT_WA_DISPLAY_EN if is_en else SUPPORT_WA_DISPLAY_PT}</a></div>
     </section>
   </main>
+
+{_render_expert_services_section(is_en)}
 
 {_render_footer(is_en, '../../' if is_en else '../')}
 
@@ -1089,26 +1161,28 @@ def _render_demo_page(is_en: bool = False) -> str:
 
   <section class="hero">
     <div class="hero-inner">
-      <div class="hero-badge">{t('Dossiê Demonstrativo Real • 3 Casos Fictícios Fixos • Motor Determinístico', 'Real Sample Output Showcase • 3 Fixed Fictitious Cases • Deterministic Engine')}</div>
-      <h1>{t('Veja Exatamente o Que o VERITAXA PRO Entrega Antes de Assinar', 'Inspect Exact Deliverables Generated by VERITAXA PRO Before Unlocking')}</h1>
-      <p>{t('Explore abaixo outputs 100% reais gerados pelo nosso motor matemático em 3 casos fictícios fixos: clique nos nós dos Grafos Interativos, confira as tabelas e baixe as planilhas Excel demonstrativas com fórmulas abertas.', 'Explore 100% real outputs generated by our deterministic engine across 3 fixed fictitious cases: click interactive graph nodes, inspect forensic tables, and download sample open-formula Excel workbooks.')}</p>
+      <div class="hero-badge">{t('Demonstração Real por Módulo • Taxa Simbólica R$ 2,00 • Grátis no Plano BLACK', 'Real Module Demonstrations • R$ 2.00 Symbolic Fee • Free with BLACK Plan')}</div>
+      <h1>{t('Inspecione uma Demonstração Real Gerada pelo VERITAXA por R$ 2,00', 'Inspect Real Deliverables Generated by VERITAXA PRO for R$ 2.00')}</h1>
+      <p>{t('Apenas o <strong>Plano VERITAXA BLACK</strong> contempla direito de desistência em 7 dias (e já inclui todas as demonstrações). Nos demais planos de consumo imediato não há devolução pós-liberação — por isso oferecemos demonstrações reais de cada módulo pela taxa simbólica administrativa de <strong>R$ 2,00</strong>.', "Only <strong>VERITAXA BLACK</strong> includes a 7-day withdrawal guarantee (plus free access to all demos). All other plans are immediate-consumption digital tools with no post-unlock refund — inspect any module's real output beforehand for a symbolic administrative fee of <strong>R$ 2.00</strong>.")}</p>
     </div>
   </section>
 
   <main class="container" style="margin-top:24px;">
     <div class="demo-watermark-bar">
-      <div><strong>{t('AMOSTRA DEMONSTRATIVA (CASOS FICTÍCIOS FIXOS):', 'DEMONSTRATION SAMPLE (FIXED FICTITIOUS CASES):')}</strong> {t('Os números abaixo servem apenas para inspeção da qualidade pericial. Para auditar contratos ou cálculos reais do seu cliente, libere seu código VTX via Pix em 2 segundos.', 'The figures below are fixed fictitious examples to preview forensic quality. To audit real client loans or opposing calculations, unlock your VTX access code instantly.')}</div>
-      <button type="button" class="btn btn-gold btn-sm js-demo-open-plans" data-plan="impugnacao">{t('Liberar para Caso Real (Pix 2s)', 'Unlock for Real Case')}</button>
+      <div><strong>{t('POLÍTICA TRANSPARENTE (DEMOS R$ 2,00 • GRÁTIS NO BLACK):', 'TRANSPARENT DEMO POLICY (R$ 2.00 • FREE WITH BLACK):')}</strong> {t('Cada módulo abaixo é desbloqueado por 24h mediante taxa simbólica de R$ 2,00 (ou automaticamente se você possuir um código ativo VERITAXA BLACK). Todos os planos exigem assinatura eletrônica prévia do Termo de Consentimento.', 'Each module below unlocks for 24h via a R$ 2.00 symbolic admin fee (or automatically with an active VERITAXA BLACK code). All purchases require electronic signature of our Consent Term.')}</div>
+      <button type="button" class="btn btn-gold btn-sm js-demo-open-plans" data-plan="black_mensal">{t('Ver Plano BLACK (Demos Grátis + 7d)', 'View BLACK Plan (Free Demos + 7d)')}</button>
     </div>
 
     <div class="demo-tabs" role="tablist">
-      <button type="button" class="demo-tab active" data-demo="demoPanelImp">{t('1. Impugnação de Cálculos (Art. 525 CPC)', '1. Calculation Challenge (Excess Audit)')}</button>
-      <button type="button" class="demo-tab" data-demo="demoPanelCon">{t('2. Auditoria Consignado &amp; BACEN (SGS 25468)', '2. Payroll Loan &amp; Central Bank Audit')}</button>
-      <button type="button" class="demo-tab" data-demo="demoPanelSup">{t('3. Plano de Superendividamento (60 Meses)', '3. Over-Indebtedness Plan (60 Months)')}</button>
+      <button type="button" class="demo-tab active" data-demo="demoPanelImp">{t('1. Demo Impugnação Art. 525 (R$ 2)', '1. Challenge Demo (R$ 2)')}</button>
+      <button type="button" class="demo-tab" data-demo="demoPanelCon">{t('2. Demo Consignado BACEN (R$ 2)', '2. Loan Audit Demo (R$ 2)')}</button>
+      <button type="button" class="demo-tab" data-demo="demoPanelSup">{t('3. Demo Superendividamento 60m (R$ 2)', '3. Debt Plan Demo (R$ 2)')}</button>
     </div>
 
     <!-- DEMO 1: IMPUGNAÇÃO -->
     <section id="demoPanelImp">
+      <div id="demoImpGate"></div>
+      <div id="demoImpUnlocked" class="hidden">
       <div class="card">
         <div class="demo-case-strip">
           <span><strong>{t('Caso Fictício #1:', 'Fictitious Case #1:')}</strong> {t('Cumprimento de Sentença Bancária', 'Bank Judgment Enforcement')}</span>
@@ -1138,10 +1212,13 @@ def _render_demo_page(is_en: bool = False) -> str:
         <h2 class="card-title">{t('Prévia Real da Peça de Impugnação Gerada (Art. 525 CPC — Caso Fictício)', 'Real Sample Challenge Brief Generated (Fictitious Case)')}</h2>
         <textarea id="demoImpDraft" class="petition-textarea" readonly></textarea>
       </div>
+      </div>
     </section>
 
     <!-- DEMO 2: CONTRATO BACEN -->
     <section id="demoPanelCon" class="hidden">
+      <div id="demoConGate"></div>
+      <div id="demoConUnlocked" class="hidden">
       <div class="card">
         <div class="demo-case-strip">
           <span><strong>{t('Caso Fictício #2:', 'Fictitious Case #2:')}</strong> {t('Consignado INSS (Ref. 2024-06)', 'Payroll Loan (Ref. 2024-06)')}</span>
@@ -1175,10 +1252,13 @@ def _render_demo_page(is_en: bool = False) -> str:
         <h2 class="card-title">{t('Prévia da Minuta Técnica + 8 Quesitos Periciais (Caso Fictício)', 'Sample Technical Brief + 8 Expert Questions (Fictitious Case)')}</h2>
         <textarea id="demoConPetition" class="petition-textarea" readonly></textarea>
       </div>
+      </div>
     </section>
 
     <!-- DEMO 3: SUPERENDIVIDAMENTO -->
     <section id="demoPanelSup" class="hidden">
+      <div id="demoSupGate"></div>
+      <div id="demoSupUnlocked" class="hidden">
       <div class="card">
         <div class="demo-case-strip">
           <span><strong>{t('Caso Fictício #3:', 'Fictitious Case #3:')}</strong> {t('Plano em Bloco Art. 104-A CDC', '60-Month Restructuring Plan')}</span>
@@ -1204,18 +1284,21 @@ def _render_demo_page(is_en: bool = False) -> str:
           <button type="button" class="btn btn-primary js-demo-open-plans" style="width:auto;" data-plan="pro_lote">{t('Montar Plano Real para Meu Cliente (Pix 2s)', 'Build Real Client Plan Now')}</button>
         </div>
       </div>
+      </div>
     </section>
 
     <section class="edu-cta-banner" style="margin-top:34px;">
-      <h2>{t('Gostou do Padrão Pericial? Rode Agora no Caso Real do Seu Cliente', 'Ready to Generate This Exact Forensic Quality for Your Real Case?')}</h2>
-      <p>{t('Pagamento 100% self-service via Pix (liberação automática em 2 segundos) ou Cartão pelo Mercado Pago, com preço promocional de inauguração por tempo limitado.', '100% self-service instant unlock via Pix (2 seconds) or Card via Mercado Pago, with limited-time founder launch pricing.')}</p>
+      <h2>{t('Prefere Acesso Total com Garantia de 7 Dias e Todas as Demos Inclusas?', 'Prefer Full Access with a 7-Day Guarantee and All Demos Included?')}</h2>
+      <p>{t('O Plano <strong>VERITAXA BLACK</strong> libera todos os módulos e demonstrações sem custo extra, garante 7 dias de arrependimento (art. 49 CDC) e dá direito exclusivo ao Laudo Técnico Assinado pelo Perito por R$ 274 na promoção.', '<strong>VERITAXA BLACK</strong> unlocks every module and demo at no extra fee, includes a 7-day withdrawal guarantee, and unlocks exclusive access to the Signed Forensic Expert Report at R$ 274 launch promo.')}</p>
       <div class="btn-row" style="justify-content:center;">
-        <button id="btnEduOpenPlans" type="button" class="btn btn-gold">{t('Ver Planos &amp; Liberar Acesso Agora', 'View Plans &amp; Unlock Access Now')}</button>
+        <button id="btnEduOpenPlans" type="button" class="btn btn-gold">{t('Ver Planos &amp; Assinar Termo Agora', 'View Plans &amp; Unlock Access Now')}</button>
         <a href="{suite_href}" class="btn btn-outline" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.28);text-decoration:none;">{t('Abrir Suíte de Ferramentas', 'Open the Forensic Suite')}</a>
       </div>
       <div class="edu-support-note">{t('Dúvidas?', 'Questions?')} <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> &bull; <a href="https://wa.me/{SUPPORT_WA_DIGITS}?text={wa_text}" target="_blank" rel="noopener noreferrer">WhatsApp: {wa_disp}</a></div>
     </section>
   </main>
+
+{_render_expert_services_section(is_en)}
 
 {_render_footer(is_en, prefix)}
 

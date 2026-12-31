@@ -186,11 +186,21 @@ def test_live_demo_showcase_pages() -> None:
     assert demo_pt.exists(), "Missing /demonstracao/index.html"
     pt_html = demo_pt.read_text(encoding="utf-8")
     assert "demo_page.js" in pt_html
+    assert "demoImpGate" in pt_html
+    assert "demoConGate" in pt_html
+    assert "demoSupGate" in pt_html
+    assert "demoImpUnlocked" in pt_html
     assert "demoImpGraphBox" in pt_html
     assert "demoConGraphBox" in pt_html
     assert "demoSupGraphBox" in pt_html
     assert "btnDemoDownloadImpXls" in pt_html
     assert "btnDemoDownloadConXls" in pt_html
+    assert "R$ 2,00" in pt_html
+    assert "R$ 274,00" in pt_html
+    assert "R$ 574,00" in pt_html
+    assert "VHTE" in pt_html
+    assert "COFECON" in pt_html
+    assert 'data-plan="laudo_perito_black"' in pt_html
     assert "peritojudicialfinanceiro@gmail.com" in pt_html
     assert "https://wa.me/5561983555185" in pt_html
     assert "en/demo/" in pt_html
@@ -199,6 +209,14 @@ def test_live_demo_showcase_pages() -> None:
     assert demo_en.exists(), "Missing /en/demo/index.html"
     en_html = demo_en.read_text(encoding="utf-8")
     assert "demo_page.js" in en_html
+    assert "demoImpGate" in en_html
+    assert "demoConGate" in en_html
+    assert "demoSupGate" in en_html
+    assert "R$ 2.00" in en_html
+    assert "R$ 274.00" in en_html
+    assert "R$ 574.00" in en_html
+    assert "VHTE" in en_html
+    assert "COFECON" in en_html
     assert '"lang": "en"' in en_html
     assert "../../demonstracao/" in en_html
     assert "Support & Inquiries:" in en_html
@@ -208,11 +226,31 @@ def test_live_demo_showcase_pages() -> None:
         "Fonte Oficial de Dados:",
         "Caso Fictício #1:",
         "Acesso / Código VTX",
-        "Veja Exatamente o Que o VERITAXA PRO",
+        "Inspecione uma Demonstração Real",
+        "Contratação Direta do Profissional",
+        "Laudo Técnico do Caso Concreto",
     ):
         assert forbidden_pt not in en_html, f"Untranslated PT string found in /en/demo/: {forbidden_pt}"
 
     app_js = (WEB / "assets" / "app.js").read_text(encoding="utf-8")
     assert "vtx-vault-demo-link" in app_js
+    assert "VTX-TERMO-2026-V1" in app_js
+    assert "laudo_perito_black" in app_js
+    assert "demo_impugnacao" in app_js
+    assert "demo_contrato" in app_js
+    assert "demo_super" in app_js
+    assert "vtxSignerName" in app_js
+    assert "vtxSignerDoc" in app_js
+    assert "vtxConsentCheck" in app_js
+    assert "VeritaxaBilling" in app_js
     assert "demonstracao/" in app_js
     assert "en/demo/" in app_js
+
+    worker_js = (ROOT / "worker" / "veritaxa-api.js").read_text(encoding="utf-8")
+    assert "VTX-TERMO-2026-V1" in worker_js
+    assert "CONSENT_REQUIRED" in worker_js
+    assert "BLACK_SUBSCRIPTION_REQUIRED" in worker_js
+    assert "laudo_perito_black" in worker_js
+    assert "demo_impugnacao" in worker_js
+    assert "574.00" in worker_js
+    assert "274.00" in worker_js

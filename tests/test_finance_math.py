@@ -110,7 +110,10 @@ def test_excel_export_contains_open_formulas(tmp_path: Path) -> None:
     wb = load_workbook(xlsx_path, data_only=False)
     assert wb.sheetnames == ["Resumo Pericial", "Evolucao BACEN (Price)", "Evolucao Gauss (MAJS)"]
     ws_resumo = wb["Resumo Pericial"]
-    assert ws_resumo["B7"].value == "=B4-B5"
+    assert ws_resumo["B7"].value == "=B5-B6"
+    assert ws_resumo["B12"].value == "=(1+B11)^12-1"
+    assert ws_resumo["B14"].value == "=(1+B13)^12-1"
+    assert ws_resumo["B15"].value == '=IF(B13>0,B11/B13,1)'
     assert str(ws_resumo["E20"].value).startswith("=")
     ws_price = wb["Evolucao BACEN (Price)"]
     assert ws_price["J4"].value == "=B4-F4"
